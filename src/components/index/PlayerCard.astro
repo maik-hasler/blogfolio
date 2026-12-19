@@ -1,317 +1,100 @@
 ---
 import CardFront from './CardFront.astro';
+import CardBack from './CardBack.astro';
 
 /**
- * A custom, original Magic-style card of Maik. Tap or click it (or use the
- * button) to flip it over; on devices with a mouse it tilts toward the pointer.
- * The card is a physical object, so its colours don't follow the site theme.
+ * The hero card. With WebGL it becomes a 3D object you can spin by dragging
+ * (src/scripts/card3d.ts, loaded lazily). Without it, the same SVG faces
+ * flip in CSS. The card is a physical object, so its colours ignore the theme.
  */
-const notes = [
-  { label: 'Home', value: 'Oldenburg, Germany' },
-  { label: 'Colours', value: 'Blue for thinking, red for shipping' },
-  { label: 'Main deck', value: '.NET, TypeScript, PostgreSQL' },
-  { label: 'Sideboard', value: 'Docker, CI/CD, a whiteboard' },
-  { label: 'Weakness', value: 'A red pipeline on a Friday' },
-  { label: 'Side quest', value: 'Afunto, a volunteering platform' },
-];
 ---
 
-<figure class="player">
-  <div class="slot">
-  <!-- Sealed pack: only shown when JavaScript runs, so the card is never locked away. -->
-  <button type="button" class="booster" data-booster aria-label="Open the booster pack">
-    <span class="booster__top" aria-hidden="true"></span>
-    <span class="booster__body" aria-hidden="true">
-      <span class="booster__emblem">MH</span>
-      <span class="booster__name">Developer Edition</span>
-      <span class="booster__meta">1 legendary card inside</span>
-      <span class="booster__cta">Tap to open</span>
-    </span>
-  </button>
-
-  <div class="tilt" data-card>
-    <div class="flipper">
-      <!-- Front -->
-      <div class="face face--front" data-face="front">
-        <CardFront />
-      </div>
-
-      <!-- Back -->
-      <div class="face face--back" data-face="back" aria-hidden="true" inert>
-        <div class="back">
-          <span class="monogram" aria-hidden="true">MH</span>
-          <p class="back__title">Collector's notes</p>
-          <dl class="notes">
-            {notes.map((note) => (
-              <div>
-                <dt>{note.label}</dt>
-                <dd>{note.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+<figure class="player" data-player>
+  <div class="stage" data-stage>
+    <div class="flat" data-flat>
+      <div class="flat__flipper">
+        <div class="flat__face" data-face="front"><CardFront /></div>
+        <div class="flat__face flat__face--back" data-face="back" aria-hidden="true"><CardBack /></div>
       </div>
     </div>
   </div>
 
-  </div>
-
-  <figcaption>
+  <figcaption class="controls">
     <button type="button" class="flip" data-flip aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4" /></svg>
       <span data-flip-label>Flip the card</span>
     </button>
+    <span class="hint" data-hint hidden>or drag it to spin</span>
   </figcaption>
 </figure>
 
 <style>
   .player {
-    --w: clamp(16rem, 76vw, 21rem);
+    --w: clamp(15.5rem, 72vw, 20rem);
     display: grid;
     justify-items: center;
-    gap: 1.25rem;
-    perspective: 1200px;
+    gap: 0.5rem;
+    width: 100%;
   }
-
-  /* --- Booster pack ------------------------------------------------- */
-  .slot {
+  .stage {
+    position: relative;
     display: grid;
     place-items: center;
-    /* Room for the slightly taller pack, so opening it doesn't shift the page. */
-    min-height: calc(var(--w) * 88 / 63 * 1.06);
+    width: 100%;
+    height: calc(var(--w) * 88 / 63 * 1.22);
+    perspective: 1400px;
   }
-  .slot > * {
-    grid-area: 1 / 1;
+  .stage :global(.card3d) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+    cursor: grab;
+    animation: appear 500ms ease both;
   }
-  .booster {
-    display: none;
-    position: relative;
-    z-index: 2;
-    place-self: center;
-    width: calc(var(--w) * 1.04);
-    height: calc(var(--w) * 88 / 63 * 1.06);
-    cursor: pointer;
-    filter: drop-shadow(0 22px 22px rgb(0 0 0 / 0.3));
-    -webkit-tap-highlight-color: transparent;
+  .stage :global(.card3d:active) {
+    cursor: grabbing;
   }
-  :global(.js:not(.pack-opened)) .player:not(.is-open) .booster {
-    display: block;
-  }
-  :global(.js:not(.pack-opened)) .player:not(.is-open) .tilt,
-  :global(.js:not(.pack-opened)) .player:not(.is-open) figcaption {
+  .player.has-3d .flat {
     visibility: hidden;
   }
-  .booster__top,
-  .booster__body {
-    position: absolute;
-    inset-inline: 0;
-    background:
-      linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.35) 45%, transparent 60%),
-      linear-gradient(160deg, #3b7fbf, #1c4a7d 55%, #10284a);
-    background-size: 250% 100%, 100% 100%;
-    animation: sheen 3.5s ease-in-out infinite;
-  }
-  /* Crimped edges, like a heat-sealed foil wrapper. */
-  .booster__top {
-    top: 0;
-    height: 12%;
-    --crimp: conic-gradient(from 135deg at top, #0000 90deg, #000 0) 50% 0 / 12px 6px repeat-x,
-      linear-gradient(#000, #000) 0 100% / 100% calc(100% - 6px) no-repeat;
-    -webkit-mask: var(--crimp);
-    mask: var(--crimp);
-    border-bottom: 1px dashed rgb(255 255 255 / 0.35);
-    transform-origin: 85% 100%;
-    transition: transform 500ms cubic-bezier(0.5, 0, 0.75, 0), opacity 500ms ease;
-  }
-  .booster__body {
-    top: 12%;
-    bottom: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35em;
-    padding: 1rem;
-    color: #f1f5fa;
-    font-size: calc(var(--w) * 0.05);
-    text-align: center;
-    --crimp: conic-gradient(from -45deg at bottom, #0000 90deg, #000 0) 50% 100% / 12px 6px repeat-x,
-      linear-gradient(#000, #000) 0 0 / 100% calc(100% - 6px) no-repeat;
-    -webkit-mask: var(--crimp);
-    mask: var(--crimp);
-    transition: transform 650ms cubic-bezier(0.5, 0, 0.75, 0) 150ms, opacity 250ms ease 550ms;
-  }
-  .booster__emblem {
-    display: grid;
-    place-items: center;
-    width: 3.6em;
-    height: 3.6em;
-    margin-bottom: 0.5em;
-    border-radius: 50%;
-    border: 2px solid #e4cd8f;
-    font-family: var(--font-card);
-    font-weight: 700;
-    font-size: 1.3em;
-    color: #e4cd8f;
-    box-shadow: 0 0 0 6px rgb(228 205 143 / 0.15);
-  }
-  .booster__name {
-    font-family: var(--font-card);
-    font-weight: 700;
-    font-size: 1.15em;
-    letter-spacing: 0.02em;
-  }
-  .booster__meta {
-    font-size: 0.72em;
-    opacity: 0.75;
-  }
-  .booster__cta {
-    margin-top: 1.6em;
-    padding: 0.5em 1.1em;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.14);
-    font-size: 0.72em;
-    font-weight: 600;
-    animation: nudge 2.4s ease-in-out infinite;
-  }
-  .booster.is-tearing .booster__top {
-    transform: translate(30%, -140%) rotate(14deg);
-    opacity: 0;
-  }
-  .booster.is-tearing .booster__body {
-    transform: translateY(70%);
-    opacity: 0;
-  }
-  /* The card slides up out of the opened top while the wrapper drops away. */
-  .player.is-revealing .tilt {
-    z-index: 3;
-    animation: rise 750ms cubic-bezier(0.2, 0.9, 0.3, 1.15) 200ms both;
-  }
-  @keyframes sheen {
-    0%, 100% { background-position: 100% 0, 0 0; }
-    50% { background-position: 0% 0, 0 0; }
-  }
-  @keyframes nudge {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-3px); }
-  }
-  @keyframes rise {
-    from { transform: translateY(35%) scale(0.94); clip-path: inset(0 0 65% 0); }
-    40% { clip-path: inset(0 0 0 0); }
-    to { transform: none; clip-path: inset(0 0 0 0); }
-  }
 
-  /* --- Motion --------------------------------------------------------- */
-  .tilt {
+  /* --- Flat fallback (no WebGL) --------------------------------------- */
+  .flat {
     width: var(--w);
     aspect-ratio: 63 / 88;
-    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    transition: transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    transform-style: preserve-3d;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
   }
-  .tilt.is-tracking {
-    transition-duration: 80ms;
-  }
-  .flipper {
+  .flat__flipper {
     position: relative;
     height: 100%;
     transform-style: preserve-3d;
     transition: transform 700ms cubic-bezier(0.3, 1.3, 0.4, 1);
   }
-  .tilt.is-flipped .flipper {
+  .player.is-flipped .flat__flipper {
     transform: rotateY(180deg);
   }
-  .face {
+  .flat__face {
     position: absolute;
     inset: 0;
     border-radius: 5.08% / 3.64%;
+    overflow: hidden;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.2),
-      0 30px 50px -24px rgb(0 0 0 / 0.55);
-    overflow: hidden;
+    box-shadow: 0 30px 50px -24px rgb(0 0 0 / 0.55);
   }
-  .face--back {
-    padding: 3.5%;
-    background: #0b0b0c;
+  .flat__face--back {
     transform: rotateY(180deg);
   }
-  /* Keep the black border visible against a dark page. */
-  :global([data-theme='dark']) .face {
-    outline: 1px solid rgb(255 255 255 / 0.1);
-    outline-offset: -1px;
-  }
-  /* Light glare that follows the pointer. */
-  .face::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / 0.22), transparent 55%);
-    opacity: var(--glare, 0);
-    transition: opacity 300ms ease;
-    pointer-events: none;
-    mix-blend-mode: soft-light;
-  }
 
-  /* --- Back ----------------------------------------------------------- */
-  .back {
+  /* --- Controls ------------------------------------------------------- */
+  .controls {
     display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: 9% 8%;
-    border-radius: 3% / 2.1%;
-    background:
-      repeating-radial-gradient(circle at 50% 22%, rgb(255 255 255 / 0.045) 0 1px, transparent 1px 14px),
-      linear-gradient(170deg, #233448, #16212f);
-    color: #e9edf2;
-    font-size: calc(var(--w) * 0.043);
-    box-shadow: inset 0 0 0 1.5px #cfb06b;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem 0.5rem;
   }
-  .monogram {
-    display: grid;
-    place-items: center;
-    width: 3.4em;
-    height: 3.4em;
-    margin: 0 auto 0.9em;
-    border-radius: 50%;
-    border: 1.5px solid #cfb06b;
-    font-family: var(--font-card);
-    font-weight: 700;
-    font-size: 1.05em;
-    color: #e4cd8f;
-  }
-  .back__title {
-    margin-bottom: 0.8em;
-    text-align: center;
-    font-family: var(--font-card);
-    font-weight: 700;
-    font-size: 1.05em;
-    color: #e4cd8f;
-  }
-  .notes {
-    display: grid;
-    gap: 0.55em;
-    font-size: 0.82em;
-    line-height: 1.3;
-  }
-  .notes div {
-    padding-bottom: 0.55em;
-    border-bottom: 1px solid rgb(255 255 255 / 0.1);
-  }
-  .notes div:last-child {
-    border: 0;
-  }
-  .notes dt {
-    font-size: 0.78em;
-    letter-spacing: 0.04em;
-    color: #9fb0c3;
-  }
-
-  /* --- Flip button ---------------------------------------------------- */
   .flip {
     display: inline-flex;
     align-items: center;
@@ -341,78 +124,78 @@ const notes = [
   .flip[aria-pressed='true'] svg {
     transform: rotate(180deg);
   }
-
+  .hint {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  @keyframes appear {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .flipper {
+    .flat__flipper {
       transition: none;
     }
   }
 </style>
 
 <script>
-  const MAX_TILT = 10;
+  import type { CardControls } from '../../scripts/card3d';
 
-  const OPEN_MS = 900;
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  function supportsWebGL(): boolean {
+    try {
+      const canvas = document.createElement('canvas');
+      return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
+    } catch {
+      return false;
+    }
+  }
 
-  document.querySelectorAll<HTMLElement>('.player').forEach((player) => {
-    const booster = player.querySelector<HTMLButtonElement>('[data-booster]');
-    booster?.addEventListener('click', () => {
-      const reveal = () => {
-        player.classList.remove('is-revealing');
-        player.classList.add('is-open');
-        player.querySelector<HTMLElement>('[data-flip]')?.focus({ preventScroll: true });
-        try {
-          sessionStorage.setItem('pack-opened', '1');
-        } catch {
-          // No storage: the pack shows again on the next page load.
-        }
-      };
-      if (reduceMotion.matches) return reveal();
-      booster.classList.add('is-tearing');
-      player.classList.add('is-revealing');
-      player.querySelector<HTMLElement>('.tilt')?.style.setProperty('visibility', 'visible');
-      setTimeout(reveal, OPEN_MS);
-    });
-
-    const card = player.querySelector<HTMLElement>('[data-card]');
+  document.querySelectorAll<HTMLElement>('[data-player]').forEach((player) => {
+    const stage = player.querySelector<HTMLElement>('[data-stage]');
     const button = player.querySelector<HTMLButtonElement>('[data-flip]');
     const label = player.querySelector<HTMLElement>('[data-flip-label]');
-    const front = player.querySelector<HTMLElement>('[data-face="front"]');
-    const back = player.querySelector<HTMLElement>('[data-face="back"]');
-    if (!card || !button || !label || !front || !back) return;
+    const hint = player.querySelector<HTMLElement>('[data-hint]');
+    const front = player.querySelector<SVGSVGElement>('[data-face="front"] svg');
+    const back = player.querySelector<SVGSVGElement>('[data-face="back"] svg');
+    if (!stage || !button || !label || !front || !back) return;
 
-    const setFlipped = (flipped: boolean) => {
-      card.classList.toggle('is-flipped', flipped);
+    let controls: CardControls | null = null;
+
+    const showFace = (face: 'front' | 'back') => {
+      const flipped = face === 'back';
+      player.classList.toggle('is-flipped', flipped);
       button.setAttribute('aria-pressed', String(flipped));
       label.textContent = flipped ? 'Flip it back' : 'Flip the card';
-      front.toggleAttribute('inert', flipped);
-      back.toggleAttribute('inert', !flipped);
-      front.setAttribute('aria-hidden', String(flipped));
-      back.setAttribute('aria-hidden', String(!flipped));
+      player.querySelector('[data-face="front"]')?.setAttribute('aria-hidden', String(flipped));
     };
-    const toggle = () => setFlipped(!card.classList.contains('is-flipped'));
 
-    card.addEventListener('click', toggle);
-    button.addEventListener('click', toggle);
+    button.addEventListener('click', () => {
+      if (controls) return controls.flip();
+      showFace(player.classList.contains('is-flipped') ? 'front' : 'back');
+    });
 
-    // Tilt only where there's a real pointer and motion is welcome.
-    const canTilt = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-    card.addEventListener('pointermove', (event) => {
-      if (!canTilt.matches) return;
-      const rect = card.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width;
-      const y = (event.clientY - rect.top) / rect.height;
-      card.classList.add('is-tracking');
-      card.style.setProperty('--ry', `${(x - 0.5) * 2 * MAX_TILT}deg`);
-      card.style.setProperty('--rx', `${(0.5 - y) * 2 * MAX_TILT}deg`);
-      card.style.setProperty('--gx', `${x * 100}%`);
-      card.style.setProperty('--gy', `${y * 100}%`);
-      card.style.setProperty('--glare', '1');
-    });
-    card.addEventListener('pointerleave', () => {
-      card.classList.remove('is-tracking');
-      for (const prop of ['--rx', '--ry', '--glare']) card.style.removeProperty(prop);
-    });
+    if (!supportsWebGL()) return;
+
+    // Load three.js only once the card is about to be seen.
+    const loader = new IntersectionObserver(
+      async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        loader.disconnect();
+        try {
+          const { mountCard } = await import('../../scripts/card3d');
+          // The 3D card starts on the front, whatever the flat card showed.
+          showFace('front');
+          controls = await mountCard(stage, front, back);
+          controls.onFaceChange(showFace);
+          player.classList.add('has-3d');
+          if (hint) hint.hidden = false;
+        } catch (error) {
+          console.warn('3D card unavailable, keeping the flat one.', error);
+        }
+      },
+      { rootMargin: '200px' },
+    );
+    loader.observe(stage);
   });
 </script>
