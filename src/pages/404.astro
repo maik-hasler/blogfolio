@@ -1,17 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
-import Button from '../components/ui/Button.astro';
 ---
 
 <Base title="Page not found | Maik Hasler" description="The page you're looking for doesn't exist.">
-  <section class="playmat flex min-h-[calc(100svh-4rem)] items-center text-cream">
-    <div class="container-page flex flex-col items-start gap-6 py-20 lg:py-32">
-      <p class="font-mono text-label font-semibold uppercase text-accent-soft">404 · Card not in the deck</p>
-      <h1 class="font-display text-display-xl font-medium">Page not found</h1>
-      <p class="max-w-lg text-lg text-cream-muted">
-        That address doesn't lead anywhere. Check the URL or head back to the homepage.
-      </p>
-      <Button href="/">Go to homepage</Button>
-    </div>
+  <section class="container-page flex min-h-[calc(100svh-14rem)] flex-col items-start justify-center gap-5 py-20">
+    <p class="eyebrow">404</p>
+    <h1 class="text-display font-bold tracking-tight">This card isn't in the deck.</h1>
+    <p class="max-w-lg text-lg text-muted">
+      The page you're looking for doesn't exist, or it moved. Maybe it got exiled.
+    </p>
+    <a href="/" class="mt-2 inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-[0.9375rem] font-medium text-on-accent hover:brightness-110">
+      Back to the homepage
+    </a>
   </section>
 </Base>

@@ -1,62 +1,44 @@
 ---
 ---
 
-<section class="contact" aria-labelledby="contact-title">
-  <div class="container-page contact__inner">
-    <div>
-      <p class="eyebrow">Get in touch</p>
-      <h2 id="contact-title">Have a good question?</h2>
-    </div>
-    <div class="contact__copy">
-      <p>
-        I’m always glad to talk about software architecture, mentoring, or a project that could use
-        another pair of eyes.
-      </p>
-      <a class="contact__link" href="https://www.linkedin.com/in/maik-hasler/" target="_blank" rel="noopener noreferrer">
-        Find me on LinkedIn <span aria-hidden="true">↗</span>
-      </a>
-    </div>
+<section class="section" aria-labelledby="contact-title">
+  <div class="container-page contact">
+    <h2 id="contact-title" class="heading">Got a question?</h2>
+    <p>
+      Happy to talk about software architecture, training apprentices, or your Magic deck.
+      LinkedIn is the fastest way to reach me.
+    </p>
+    <a class="contact__link" href="https://www.linkedin.com/in/maik-hasler/" target="_blank" rel="noopener noreferrer">
+      Message me on LinkedIn<span class="sr-only"> (opens in a new tab)</span>
+    </a>
   </div>
 </section>
 
 <style>
   .contact {
-    padding-block: clamp(4rem, 8vw, 7rem);
-    background: var(--color-paper-alt);
-  }
-  .contact__inner {
     display: grid;
-    gap: 2rem 5rem;
+    justify-items: center;
+    gap: 1rem;
+    text-align: center;
   }
-  .contact h2 {
-    margin-top: 1rem;
-    font-family: var(--font-display);
-    font-size: clamp(2.4rem, 4vw, 4rem);
-    font-weight: 500;
-    letter-spacing: -0.05em;
-    line-height: 1;
-  }
-  .contact__copy {
-    max-width: 33rem;
-    color: var(--color-muted);
+  .contact p {
+    max-width: 32rem;
+    color: var(--muted);
   }
   .contact__link {
     display: inline-flex;
-    gap: 0.6rem;
-    margin-top: 1.5rem;
-    color: var(--color-ink);
-    text-decoration: underline;
-    text-decoration-color: var(--color-accent);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 5px;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 0.5rem;
+    padding: 0 1.25rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: filter 150ms ease;
   }
   .contact__link:hover {
-    color: var(--color-accent);
-  }
-  @media (min-width: 760px) {
-    .contact__inner {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
-      align-items: start;
-    }
+    filter: brightness(1.08);
   }
 </style>

@@ -1,0 +1,73 @@
+---
+/**
+ * Types and deletes a list of words in a loop. Purely decorative: the
+ * heading above carries the same information for screen readers.
+ * With reduced motion, the first word stays put.
+ */
+interface Props {
+  words: string[];
+  class?: string;
+}
+const { words, class: className = '' } = Astro.props;
+---
+
+<p class:list={['typed', className]} aria-hidden="true" data-words={JSON.stringify(words)}>
+  <span class="typed__text">{words[0]}</span><span class="typed__caret"></span>
+</p>
+
+<style>
+  .typed {
+    min-height: 1.02em;
+    white-space: nowrap;
+  }
+  .typed__caret {
+    display: inline-block;
+    width: 0.06em;
+    height: 0.85em;
+    margin-left: 0.06em;
+    vertical-align: -0.05em;
+    border-radius: 2px;
+    background: currentColor;
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  const TYPE_MS = [70, 140];
+  const DELETE_MS = 45;
+  const HOLD_MS = 1600;
+  const GAP_MS = 350;
+
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+  const typingDelay = () => TYPE_MS[0] + Math.random() * (TYPE_MS[1] - TYPE_MS[0]);
+
+  async function run(root: HTMLElement) {
+    const target = root.querySelector<HTMLElement>('.typed__text');
+    const words: string[] = JSON.parse(root.dataset.words ?? '[]');
+    if (!target || words.length < 2) return;
+
+    for (let index = 0; ; index = (index + 1) % words.length) {
+      const word = words[index];
+      for (let length = target.textContent?.length ?? 0; length <= word.length; length++) {
+        target.textContent = word.slice(0, length);
+        await sleep(typingDelay());
+      }
+      await sleep(HOLD_MS);
+      for (let length = word.length; length >= 0; length--) {
+        target.textContent = word.slice(0, length);
+        await sleep(DELETE_MS);
+      }
+      await sleep(GAP_MS);
+    }
+  }
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // The first word is already rendered, so the loop holds it, then moves on.
+    document.querySelectorAll<HTMLElement>('.typed').forEach((root) => run(root));
+  }
+</script>

@@ -1,0 +1,57 @@
+---
+import { Icon } from 'astro-icon/components';
+
+/** Switches between light and dark. The initial theme is set in BaseHead. */
+---
+
+<button id="theme-toggle" type="button" class="theme-toggle" aria-label="Switch to dark theme">
+  <Icon name="mdi:weather-night" class="icon icon--moon size-5" aria-hidden="true" />
+  <Icon name="mdi:white-balance-sunny" class="icon icon--sun size-5" aria-hidden="true" />
+</button>
+
+<style>
+  .theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    color: var(--muted);
+    transition: color 150ms ease, background-color 150ms ease;
+  }
+  .theme-toggle:hover {
+    color: var(--text);
+    background: var(--surface);
+  }
+  .icon {
+    grid-area: 1 / 1;
+    transition: opacity 200ms ease, transform 300ms ease;
+  }
+  :global([data-theme='dark']) .icon--moon,
+  :global([data-theme='light']) .icon--sun {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+</style>
+
+<script>
+  const button = document.getElementById('theme-toggle');
+  const root = document.documentElement;
+
+  const label = () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    button?.setAttribute('aria-label', `Switch to ${next} theme`);
+  };
+
+  label();
+  button?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      // Private mode: the choice lasts for this page only.
+    }
+    label();
+  });
+</script>

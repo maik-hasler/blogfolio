@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ */
-/* Schriften (self-hosted, OFL, siehe public/fonts/OFL.txt)            */
+/* Fonts (self-hosted, OFL, see public/fonts/OFL.txt)                  */
 /* ------------------------------------------------------------------ */
 @font-face {
   font-family: "Inter";
@@ -61,90 +61,84 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Vellum, ink, garnet, and old gold.                                    */
+/* Tokens. Every colour is a theme variable, so light and dark share    */
+/* one set of utilities: bg-bg, text-text, border-border, ...           */
 /* ------------------------------------------------------------------ */
-@theme {
-  --font-display: "Cinzel", Georgia, serif;
-  --font-serif: "EB Garamond", Georgia, serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "Courier New", monospace;
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+  /* Card only: the custom Magic card keeps its fantasy lettering. */
+  --font-card: "Cinzel", Georgia, serif;
+  --font-lore: "EB Garamond", Georgia, serif;
 
-  --color-page: #eee5cf;
-  --color-paper: #eee5cf;
-  --color-paper-light: #f7f0df;
-  --color-paper-dark: #e2d5b8;
-  --color-paper-deep: #d4c5a5;
-  --color-paper-tan: #bba67b;
-  --color-paper-alt: #e5d8bb;
-  --color-line: #c8b995;
-  --color-muted: #625a62;
-  --color-ink: #292333;
-  --color-ink-soft: #625a62;
-  --color-stone: #2a2132;
-  --color-stone-light: #817588;
-  --color-footer: #191521;
-  --color-night: #191521;
-  --color-accent: #7a354b;
-  --color-accent-soft: #d8bd72;
-  --color-cream: #f5ecd8;
-  --color-cream-muted: #d7d1dc;
-  --color-cream-dim: #b7adbe;
-  --color-oak: #a98149;
-  --color-gold: #c5a15b;
-  --color-gold-deep: #8f713e;
-  --color-arcane: #55416c;
-  --color-grass: #526d61;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
 
-  /* Fluid font sizes */
-  --text-display-xl: clamp(2.75rem, 1.5rem + 6vw, 6rem);
-  --text-display-xl--line-height: 0.95;
-  --text-display-lg: clamp(2rem, 1.25rem + 3.5vw, 3.5rem);
-  --text-display-lg--line-height: 1;
-  --text-display-md: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
-  --text-display-md--line-height: 1.1;
-  /* Article titles */
-  --text-display-article: clamp(1.75rem, 1.2rem + 2.5vw, 2.75rem);
-  --text-display-article--line-height: 1.1;
-  --text-label: 0.8125rem;
-  --text-label--line-height: 1.25;
-  --text-label--letter-spacing: 0.14em;
+  --text-display: clamp(2.75rem, 1.6rem + 5.5vw, 5rem);
+  --text-display--line-height: 1.02;
+  --text-title: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
+  --text-title--line-height: 1.1;
 
-  --shadow-raised: 0 4px 12px -8px rgb(37 43 39 / 0.32);
-  --shadow-raised-sm: 0 2px 5px -3px rgb(37 43 39 / 0.28);
-  --shadow-card: 0 8px 24px -16px rgb(37 43 39 / 0.32);
+  --radius-card: 1.25rem;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
 }
 
-/* ------------------------------------------------------------------ */
-/* Base                                                                 */
-/* ------------------------------------------------------------------ */
 @layer base {
   :root {
-    --focus-ring: var(--color-accent);
+    color-scheme: light;
+    --bg: #fbfbfa;
+    --surface: #f2f2ef;
+    --surface-2: #e9e9e5;
+    --text: #1c1c1e;
+    --muted: #63636a;
+    --border: #e2e2de;
+    --accent: #2f6a9e;
+    --accent-soft: #dce8f3;
+    --on-accent: #ffffff;
+    --header: rgb(251 251 250 / 0.78);
   }
-  .playmat,
-  .bg-ink,
-  [data-tone='dark'] {
-    --focus-ring: var(--color-accent-soft);
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --bg: #121214;
+    --surface: #1b1b1e;
+    --surface-2: #252529;
+    --text: #ececee;
+    --muted: #9d9da5;
+    --border: #2c2c31;
+    --accent: #8ab4e0;
+    --accent-soft: #1f2d3b;
+    --on-accent: #0f1a26;
+    --header: rgb(18 18 20 / 0.75);
   }
+
   html {
     scroll-behavior: smooth;
-    /* Anchor targets land below the 56px header, not behind it. */
+    /* Anchor targets land below the sticky header, not behind it. */
     scroll-padding-top: 4.5rem;
     -webkit-text-size-adjust: 100%;
   }
   body {
     font-family: var(--font-sans);
-    background-color: var(--color-paper);
-    color: var(--color-ink);
+    background-color: var(--bg);
+    color: var(--text);
     line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
   }
   ::selection {
-    background-color: var(--color-accent);
-    color: var(--color-cream);
+    background-color: var(--accent);
+    color: var(--on-accent);
   }
   :focus-visible {
-    outline: 3px solid var(--focus-ring);
+    outline: 2px solid var(--accent);
     outline-offset: 3px;
+    border-radius: 4px;
   }
   img,
   svg {
@@ -170,30 +164,44 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Recurring patterns                                                  */
+/* Recurring patterns                                                   */
 /* ------------------------------------------------------------------ */
-@utility playmat {
-  /* Full-bleed dark surface, matching the hero's night playmat. */
-  background-color: var(--color-night);
-}
-
-@utility display-shadow {
-  /* Hard shadow for Cinzel headlines */
-  text-shadow: 0.07em 0.07em 0 var(--color-ink);
-}
-
-@utility display-shadow-paper {
-  text-shadow: 0.07em 0.07em 0 var(--color-paper-deep);
-}
-
 @utility container-page {
-  width: min(100% - 2rem, 72rem);
+  width: min(100% - 2.5rem, 68rem);
   margin-inline: auto;
 }
 
 @utility container-prose {
-  width: min(100% - 2rem, 40rem);
+  width: min(100% - 2.5rem, 40rem);
   margin-inline: auto;
+}
+
+@utility section {
+  padding-block: clamp(4rem, 9vw, 7rem);
+}
+
+@utility eyebrow {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+@utility heading {
+  font-size: var(--text-title);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+@utility text-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
 }
 
 @utility sr-only-focusable {
@@ -201,5 +209,6 @@
   left: -999px;
   &:focus {
     left: 1rem;
+    top: 0.75rem;
   }
 }

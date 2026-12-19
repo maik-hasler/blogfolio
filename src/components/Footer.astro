@@ -25,7 +25,7 @@ const copyrightYear = Math.max(new Date().getFullYear(), latest?.data.pubDate.ge
 
 <footer class="site-footer">
   <div class="container-page site-footer__inner">
-    <a class="site-footer__name" href="/">Maik Hasler<span>.</span></a>
+    <a class="site-footer__name" href="/">Maik Hasler</a>
     <nav aria-label="Footer navigation">
       {navigation.map((item) => <a href={item.url}>{item.label}</a>)}
       {resources.map((item) => <a href={item.url}>{item.label}</a>)}
@@ -46,39 +46,34 @@ const copyrightYear = Math.max(new Date().getFullYear(), latest?.data.pubDate.ge
 
 <style>
   .site-footer {
-    padding-block: 2rem;
-    background: var(--color-footer);
-    color: #e8e5dc;
+    padding-block: 2.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8125rem;
+    color: var(--muted);
   }
   .site-footer__inner {
     display: grid;
-    gap: 1.25rem;
+    gap: 1rem;
   }
   .site-footer__name {
     width: fit-content;
-    font-family: var(--font-display);
-    font-size: 1.3rem;
-  }
-  .site-footer__name span {
-    color: var(--color-accent-soft);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text);
   }
   .site-footer nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem 1.2rem;
-    font-size: 0.88rem;
+    gap: 0.5rem 1.25rem;
   }
   .site-footer nav a {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.35rem;
+    padding-block: 0.35rem;
   }
   .site-footer a:hover {
-    color: var(--color-accent-soft);
-  }
-  .site-footer__inner > p {
-    font-size: 0.8rem;
-    color: #c1c0b9;
+    color: var(--text);
   }
   .site-footer__disclaimer {
     max-width: 44rem;

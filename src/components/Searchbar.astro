@@ -19,21 +19,20 @@ const posts = (await getPublishedPosts()).map((post) => ({
 <button
   id="search-open"
   type="button"
-  class:list={['flex items-center gap-2 px-3 py-3 text-sm', className]}
+  class:list={['flex size-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-text', className]}
+  aria-label="Search posts" 
   aria-haspopup="dialog"
   aria-controls="search-dialog"
 >
   <Icon name="mdi:magnify" class="size-5" aria-hidden="true" />
-  <span class="sr-only sm:not-sr-only">Search</span>
-  <kbd aria-hidden="true" class="hidden md:inline border border-current px-1.5 py-0.5 text-[0.65rem] normal-case tracking-normal opacity-70">/</kbd>
 </button>
 
 <dialog
   id="search-dialog"
-  class="search-dialog m-auto w-[min(100%-2rem,40rem)] rounded-md border border-line bg-paper-light p-0 text-ink shadow-card backdrop:bg-ink/35"
+  class="search-dialog m-auto w-[min(100%-2rem,40rem)] mt-[12vh] mb-auto rounded-card border border-border bg-bg p-0 text-text shadow-soft backdrop:bg-black/30"
   aria-label="Search posts"
 >
-  <form method="dialog" class="flex items-center gap-3 border-b border-line px-4 py-3">
+  <form method="dialog" class="flex items-center gap-3 border-b border-border px-4 py-3">
     <input
       id="search-input"
       type="search"
@@ -41,9 +40,9 @@ const posts = (await getPublishedPosts()).map((post) => ({
       placeholder="Search posts by title, topic, or tag"
       aria-label="Search query"
       aria-describedby="search-status"
-      class="min-w-0 grow bg-transparent placeholder:text-ink-soft focus:outline-none"
+      class="min-w-0 grow bg-transparent placeholder:text-muted focus:outline-none"
     />
-    <button type="submit" class="-mr-2 shrink-0 whitespace-nowrap px-3 py-2 text-sm text-ink-soft hover:text-ink">
+    <button type="submit" class="-mr-2 shrink-0 whitespace-nowrap px-3 py-2 text-sm text-muted hover:text-text">
       Close<span class="sr-only"> search</span>
     </button>
   </form>
@@ -53,7 +52,7 @@ const posts = (await getPublishedPosts()).map((post) => ({
 
 <style>
   .search-dialog::backdrop {
-    backdrop-filter: blur(2px);
+    backdrop-filter: blur(4px);
   }
 </style>
 
@@ -82,16 +81,16 @@ const posts = (await getPublishedPosts()).map((post) => ({
     const hits = search(query);
     status.textContent = hits.length ? `${hits.length} results, press Enter to open the first` : 'No results';
     if (hits.length === 0) {
-      results.innerHTML = `<li class="px-3 py-4 text-sm text-ink-soft">No posts match that search.</li>`;
+      results.innerHTML = `<li class="px-3 py-4 text-sm text-muted">No posts match that search.</li>`;
       return;
     }
     results.innerHTML = hits
       .map(
         (post) => `
         <li>
-          <a href="${post.url}" class="block rounded px-3 py-3 hover:bg-paper-dark focus-visible:bg-paper-dark">
-            <span class="block font-semibold text-ink">${escapeHtml(post.title)}</span>
-            <span class="block text-sm text-ink-soft">${escapeHtml(post.description)}</span>
+          <a href="${post.url}" class="block rounded-xl px-3 py-3 hover:bg-surface focus-visible:bg-surface">
+            <span class="block font-semibold text-text">${escapeHtml(post.title)}</span>
+            <span class="block text-sm text-muted">${escapeHtml(post.description)}</span>
           </a>
         </li>`,
       )

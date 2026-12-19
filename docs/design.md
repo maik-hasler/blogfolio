@@ -1,29 +1,36 @@
 # Design
 
-The site is a personal portfolio with a strong Magic: The Gathering point of
-view. The hero should feel like a legendary card on a night-sky playmat, not
-like a small profile photo in a generic portfolio. The career section remains
-a clear, chronological list because it is the most useful way to tell that
-story. The other sections can use parchment, ink, mana colors, and restrained
-arcane details without turning every block into a card.
+A calm, light-weight personal site in the spirit of Apple's Human Interface
+Guidelines: lots of whitespace, one sans-serif typeface, a single calm accent,
+rounded surfaces. Magic: The Gathering shows up in exactly one place, a custom
+card of Maik in the hero that can be flipped. Everything else stays quiet.
 
 ## Direction
 
-- **Palette:** aged vellum `#eee5cf`, ink plum `#292333`, night `#191521`,
-  garnet `#7a354b`, old gold `#d8bd72`, and blue-green `#526d61`.
-- **Type:** Cinzel for headings and card names; EB Garamond for lore and
-  reading; Inter for interface copy; IBM Plex Mono for small metadata.
-- **Layout:** an atmospheric dark hero with a large, detailed custom card;
-  warm paper biography; the existing chronological work list; recent writing;
-  and direct contact.
-- **Signature:** one custom legendary card featuring Maik. It has a real card
-  hierarchy, mana symbols, portrait art, templated rules text, set mark, and
-  power/toughness. No fake controls or gratuitous animation.
-- **Surface treatment:** solid colors, clear contrast, and restrained depth.
-  Do not use gradients.
-- **Card construction:** follow familiar MTG card proportions and information
-  hierarchy. Keep the frame implemented locally; do not upload the portrait to
-  an external card editor or include unlicensed frame artwork.
+- **Themes:** light and dark, switchable in the header. The first visit follows
+  the system setting; a choice is saved in `localStorage` and applied in
+  `BaseHead.astro` before first paint, so there is no flash.
+- **Tokens:** all colours are CSS variables in `src/styles/global.css`
+  (`--bg`, `--surface`, `--surface-2`, `--text`, `--muted`, `--border`,
+  `--accent`, `--accent-soft`, `--on-accent`), exposed to Tailwind as
+  `bg-bg`, `text-muted`, `border-border` and so on. Light: off-white `#fbfbfa`,
+  ink `#1c1c1e`, calm blue `#2f6a9e`. Dark: `#121214`, `#ececee`, `#8ab4e0`.
+- **Type:** Inter for everything on the page. Cinzel and EB Garamond only on
+  the card. IBM Plex Mono only for code.
+- **Layout:** hero (greeting, name, typed role, short intro, card on a tinted
+  stage), about, work as an inset grouped list, recent posts on a tinted band,
+  contact.
+- **Signature:** the card (`src/components/index/PlayerCard.astro`). Front:
+  original frame, portrait, rules text with a wink. Back: "Collector's notes".
+  Click, tap or the button flips it; with a fine pointer it tilts toward the
+  cursor. Its colours are fixed, since it is a physical object.
+- **Motion:** the typed role (`TypedRole.astro`), the flip, the tilt, and small
+  hover lifts. All of it stops under `prefers-reduced-motion`.
+
+## Voice
+
+Relaxed and a bit self-deprecating, never salesy. Say what Maik does, not how
+great he is at it. Short sentences. No em or en dashes.
 
 ## Content
 
@@ -31,7 +38,6 @@ arcane details without turning every block into a card.
 - Afunto is linked to `https://github.com/maik-hasler/afunto`.
 - Don't mention the hosting provider in the footer.
 - Avoid decorative AI-sounding copy. Use plain, specific language.
-- Do not use em or en dashes.
 
 ## Assets and implementation
 

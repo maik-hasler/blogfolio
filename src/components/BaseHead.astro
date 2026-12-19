@@ -15,7 +15,21 @@ const ogImage = new URL('/og-default.png', Astro.site);
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<meta name="theme-color" content="#f0efe8" />
+<meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)" />
+<meta name="color-scheme" content="light dark" />
+
+<!-- Set the theme before first paint: saved choice, else the system setting. -->
+<script is:inline>
+  (() => {
+    let saved = null;
+    try { saved = localStorage.getItem('theme'); } catch {}
+    const theme = saved === 'light' || saved === 'dark'
+      ? saved
+      : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
 
 <link rel="icon" href="/favicon.ico" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -43,10 +57,8 @@ const ogImage = new URL('/og-default.png', Astro.site);
 }
 </script>
 
-<link rel="preload" href="/fonts/eb-garamond-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+
 <link rel="preload" href="/fonts/inter-400-700-normal.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="/fonts/eb-garamond-400-italic.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="/fonts/ibm-plex-mono-600-normal.woff2" as="font" type="font/woff2" crossorigin />
 
 <link rel="canonical" href={canonicalURL} />
 

@@ -13,7 +13,7 @@ export default defineConfig({
     sitemap(),
     icon({
       include: {
-        mdi: ['github', 'linkedin', 'magnify', 'school', 'sword-cross', 'toggle-switch', 'account-group', 'layers-triple', 'code-braces', 'sitemap'],
+        mdi: ['github', 'linkedin', 'magnify', 'weather-night', 'white-balance-sunny'],
       }
     }),
     mdx()
