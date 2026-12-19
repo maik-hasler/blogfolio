@@ -11,7 +11,7 @@
     "og": "node scripts/og-image.mjs"
   },
   "dependencies": {
-    "@astrojs/mdx": "^8.1.2",
+    "@astrojs/mdx": "^5.0.6",
     "@astrojs/rss": "^4.0.15",
     "@astrojs/sitemap": "^3.7.2",
     "@iconify-json/mdi": "^1.2.3",

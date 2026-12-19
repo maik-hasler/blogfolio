@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import type { MarkdownHeading } from 'astro';
 import Base from './Base.astro';
-import PixelArrowIcon from '../components/ui/PixelArrowIcon.astro';
+import ArrowIcon from '../components/ui/ArrowIcon.astro';
 import PostMeta from '../components/ui/PostMeta.astro';
 import TagList from '../components/ui/TagList.astro';
 
@@ -40,8 +40,8 @@ const jsonLd = {
 
   <article class="container-prose py-12 lg:py-16">
     <header>
-      <a href="/blog" class="-my-2 inline-flex items-center gap-2 py-2 text-sm text-ink-soft hover:text-redstone">
-        <PixelArrowIcon direction="left" class="w-5" /> Blog
+      <a href="/blog" class="-my-2 inline-flex items-center gap-2 py-2 text-sm text-ink-soft hover:text-accent">
+        <ArrowIcon direction="left" class="w-5" /> Blog
       </a>
       <h1 class="article-title mt-6 text-balance">{title}</h1>
       <PostMeta pubDate={pubDate} readingMinutes={ttr} size="sm" class="mt-5" />
@@ -55,7 +55,7 @@ const jsonLd = {
         <ol class="mt-3 flex flex-col gap-1.5 text-sm">
           {sections.map((heading) => (
             <li>
-              <a href={`#${heading.slug}`} class="underline decoration-1 underline-offset-4 hover:text-redstone">{heading.text}</a>
+              <a href={`#${heading.slug}`} class="underline decoration-1 underline-offset-4 hover:text-accent">{heading.text}</a>
             </li>
           ))}
         </ol>
@@ -73,14 +73,14 @@ const jsonLd = {
     <nav class="mt-10 grid gap-4 border-t border-line pt-6 sm:grid-cols-2" aria-label="More posts">
       {older && (
         <a href={older.url} class="group">
-          <span class="inline-flex items-center gap-2 text-sm text-ink-soft"><PixelArrowIcon direction="left" class="w-5" /> Older post</span>
-          <span class="mt-2 block font-medium group-hover:text-redstone">{older.title}</span>
+          <span class="inline-flex items-center gap-2 text-sm text-ink-soft"><ArrowIcon direction="left" class="w-5" /> Older post</span>
+          <span class="mt-2 block font-medium group-hover:text-accent">{older.title}</span>
         </a>
       )}
       {newer && (
         <a href={newer.url} class="group sm:col-start-2 sm:text-right">
-          <span class="inline-flex items-center gap-2 text-sm text-ink-soft">Newer post <PixelArrowIcon class="w-5" /></span>
-          <span class="mt-2 block font-medium group-hover:text-redstone">{newer.title}</span>
+          <span class="inline-flex items-center gap-2 text-sm text-ink-soft">Newer post <ArrowIcon class="w-5" /></span>
+          <span class="mt-2 block font-medium group-hover:text-accent">{newer.title}</span>
         </a>
       )}
     </nav>
@@ -124,7 +124,7 @@ const jsonLd = {
     margin-top: 0.6em;
   }
   .post-content a {
-    color: var(--color-redstone);
+    color: var(--color-accent);
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 3px;
@@ -149,10 +149,10 @@ const jsonLd = {
     margin-top: 0.4em;
   }
   .post-content li::marker {
-    color: var(--color-redstone);
+    color: var(--color-accent);
   }
   .post-content blockquote {
-    border-left: 4px solid var(--color-redstone);
+    border-left: 4px solid var(--color-accent);
     padding-left: 1.25em;
     font-style: italic;
     color: var(--color-ink-soft);
@@ -171,7 +171,7 @@ const jsonLd = {
     /* Shiki sets #282828 inline; on ink, every theme color reaches 4.5:1. */
     background-color: var(--color-ink) !important;
     border: 2px solid var(--color-ink);
-    box-shadow: var(--shadow-pixel);
+    box-shadow: var(--shadow-raised);
     padding: 1.25rem;
     font-size: 0.875rem;
     line-height: 1.6;
@@ -193,7 +193,7 @@ const jsonLd = {
     letter-spacing: 0.12em;
     text-transform: uppercase;
     line-height: 1;
-    background: var(--color-redstone);
+    background: var(--color-accent);
     color: var(--color-paper-light);
     padding: 0.35rem 0.6rem;
   }

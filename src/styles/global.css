@@ -86,8 +86,6 @@
   --color-night: #191521;
   --color-accent: #7a354b;
   --color-accent-soft: #d8bd72;
-  --color-redstone: #7a354b;
-  --color-redstone-bright: #d8bd72;
   --color-cream: #f5ecd8;
   --color-cream-muted: #d7d1dc;
   --color-cream-dim: #b7adbe;
@@ -111,26 +109,26 @@
   --text-label--line-height: 1.25;
   --text-label--letter-spacing: 0.14em;
 
-  --shadow-pixel: 0 4px 12px -8px rgb(37 43 39 / 0.32);
-  --shadow-pixel-sm: 0 2px 5px -3px rgb(37 43 39 / 0.28);
+  --shadow-raised: 0 4px 12px -8px rgb(37 43 39 / 0.32);
+  --shadow-raised-sm: 0 2px 5px -3px rgb(37 43 39 / 0.28);
   --shadow-card: 0 8px 24px -16px rgb(37 43 39 / 0.32);
 }
 
 /* ------------------------------------------------------------------ */
-/* Basis                                                                */
+/* Base                                                                 */
 /* ------------------------------------------------------------------ */
 @layer base {
   :root {
     --focus-ring: var(--color-accent);
   }
-  .blueprint,
+  .playmat,
   .bg-ink,
   [data-tone='dark'] {
-    --focus-ring: var(--color-redstone-bright);
+    --focus-ring: var(--color-accent-soft);
   }
   html {
     scroll-behavior: smooth;
-    /* Sprungziele landen unter der 56px hohen Kopfleiste, nicht dahinter. */
+    /* Anchor targets land below the 56px header, not behind it. */
     scroll-padding-top: 4.5rem;
     -webkit-text-size-adjust: 100%;
   }
@@ -141,7 +139,7 @@
     line-height: 1.6;
   }
   ::selection {
-    background-color: var(--color-redstone);
+    background-color: var(--color-accent);
     color: var(--color-cream);
   }
   :focus-visible {
@@ -172,12 +170,11 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Wiederkehrende Muster                                                */
+/* Recurring patterns                                                  */
 /* ------------------------------------------------------------------ */
-@utility blueprint {
-  /* Kept for the error page and other full-bleed dark moments. */
-  background-color: var(--color-stone);
-  background-image: none;
+@utility playmat {
+  /* Full-bleed dark surface, matching the hero's night playmat. */
+  background-color: var(--color-night);
 }
 
 @utility display-shadow {
