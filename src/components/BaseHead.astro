@@ -19,15 +19,23 @@ const ogImage = new URL('/og-default.png', Astro.site);
 <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)" />
 <meta name="color-scheme" content="light dark" />
 
-<!-- Set the theme before first paint: saved choice, else the system setting. -->
+<!--
+  Before first paint: set the theme (saved choice, else the system setting),
+  mark that JavaScript runs, and whether the booster pack was opened this session.
+-->
 <script is:inline>
   (() => {
+    const root = document.documentElement;
+    root.classList.add('js');
     let saved = null;
-    try { saved = localStorage.getItem('theme'); } catch {}
+    try {
+      saved = localStorage.getItem('theme');
+      if (sessionStorage.getItem('pack-opened')) root.classList.add('pack-opened');
+    } catch {}
     const theme = saved === 'light' || saved === 'dark'
       ? saved
       : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    document.documentElement.dataset.theme = theme;
+    root.dataset.theme = theme;
   })();
 </script>
 

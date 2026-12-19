@@ -1,18 +1,11 @@
 ---
-import { Image } from 'astro:assets';
-import meImage from '../../assets/me.png';
+import CardFront from './CardFront.astro';
 
 /**
  * A custom, original Magic-style card of Maik. Tap or click it (or use the
  * button) to flip it over; on devices with a mouse it tilts toward the pointer.
  * The card is a physical object, so its colours don't follow the site theme.
  */
-const mana = [
-  { sym: '1', label: 'one generic' },
-  { sym: 'U', label: 'blue' },
-  { sym: 'R', label: 'red' },
-];
-
 const notes = [
   { label: 'Home', value: 'Oldenburg, Germany' },
   { label: 'Colours', value: 'Blue for thinking, red for shipping' },
@@ -24,43 +17,23 @@ const notes = [
 ---
 
 <figure class="player">
+  <div class="slot">
+  <!-- Sealed pack: only shown when JavaScript runs, so the card is never locked away. -->
+  <button type="button" class="booster" data-booster aria-label="Open the booster pack">
+    <span class="booster__top" aria-hidden="true"></span>
+    <span class="booster__body" aria-hidden="true">
+      <span class="booster__emblem">MH</span>
+      <span class="booster__name">Developer Edition</span>
+      <span class="booster__meta">1 legendary card inside</span>
+      <span class="booster__cta">Tap to open</span>
+    </span>
+  </button>
+
   <div class="tilt" data-card>
     <div class="flipper">
       <!-- Front -->
       <div class="face face--front" data-face="front">
-        <div class="frame">
-          <div class="bar bar--title">
-            <span class="name">Maik Hasler</span>
-            <span class="cost" role="img" aria-label={`Mana cost: ${mana.map((m) => m.label).join(', ')}`}>
-              {mana.map((m) => <span class="pip" data-sym={m.sym} aria-hidden="true">{m.sym}</span>)}
-            </span>
-          </div>
-
-          <div class="art">
-            <Image src={meImage} alt="Maik, wearing a cap and glasses" width={640} loading="eager" />
-          </div>
-
-          <div class="bar bar--type">
-            <span>Legendary Creature, Human Developer</span>
-            <svg class="set" viewBox="0 0 24 24" role="img" aria-label="Rare">
-              <path d="M9 4c-2 0-3 1-3 3v2.5C6 11 5 12 3.5 12 5 12 6 13 6 14.5V17c0 2 1 3 3 3M15 4c2 0 3 1 3 3v2.5c0 1.5 1 2.5 2.5 2.5-1.5 0-2.5 1-2.5 2.5V17c0 2-1 3-3 3" />
-            </svg>
-          </div>
-
-          <div class="rules">
-            <p><b>Vigilance</b> <i>(Code reviews don't tap him.)</i></p>
-            <p>
-              <span class="pip pip--inline" data-sym="T" aria-label="Tap" role="img">↷</span>: Explain
-              dependency injection to target apprentice. If they ask “why?”, untap Maik Hasler.
-            </p>
-            <p class="flavor">Has opinions about folder structure. Shares them when asked, and occasionally when not.</p>
-          </div>
-
-          <div class="foot">
-            <span>001/001 · R · MH<br />Not a real card</span>
-            <span class="pt" aria-label="Power 2, toughness 3">2/3</span>
-          </div>
-        </div>
+        <CardFront />
       </div>
 
       <!-- Back -->
@@ -81,6 +54,8 @@ const notes = [
     </div>
   </div>
 
+  </div>
+
   <figcaption>
     <button type="button" class="flip" data-flip aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4" /></svg>
@@ -91,11 +66,139 @@ const notes = [
 
 <style>
   .player {
-    --w: clamp(15rem, 68vw, 19.5rem);
+    --w: clamp(16rem, 76vw, 21rem);
     display: grid;
     justify-items: center;
     gap: 1.25rem;
     perspective: 1200px;
+  }
+
+  /* --- Booster pack ------------------------------------------------- */
+  .slot {
+    display: grid;
+    place-items: center;
+    /* Room for the slightly taller pack, so opening it doesn't shift the page. */
+    min-height: calc(var(--w) * 88 / 63 * 1.06);
+  }
+  .slot > * {
+    grid-area: 1 / 1;
+  }
+  .booster {
+    display: none;
+    position: relative;
+    z-index: 2;
+    place-self: center;
+    width: calc(var(--w) * 1.04);
+    height: calc(var(--w) * 88 / 63 * 1.06);
+    cursor: pointer;
+    filter: drop-shadow(0 22px 22px rgb(0 0 0 / 0.3));
+    -webkit-tap-highlight-color: transparent;
+  }
+  :global(.js:not(.pack-opened)) .player:not(.is-open) .booster {
+    display: block;
+  }
+  :global(.js:not(.pack-opened)) .player:not(.is-open) .tilt,
+  :global(.js:not(.pack-opened)) .player:not(.is-open) figcaption {
+    visibility: hidden;
+  }
+  .booster__top,
+  .booster__body {
+    position: absolute;
+    inset-inline: 0;
+    background:
+      linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.35) 45%, transparent 60%),
+      linear-gradient(160deg, #3b7fbf, #1c4a7d 55%, #10284a);
+    background-size: 250% 100%, 100% 100%;
+    animation: sheen 3.5s ease-in-out infinite;
+  }
+  /* Crimped edges, like a heat-sealed foil wrapper. */
+  .booster__top {
+    top: 0;
+    height: 12%;
+    --crimp: conic-gradient(from 135deg at top, #0000 90deg, #000 0) 50% 0 / 12px 6px repeat-x,
+      linear-gradient(#000, #000) 0 100% / 100% calc(100% - 6px) no-repeat;
+    -webkit-mask: var(--crimp);
+    mask: var(--crimp);
+    border-bottom: 1px dashed rgb(255 255 255 / 0.35);
+    transform-origin: 85% 100%;
+    transition: transform 500ms cubic-bezier(0.5, 0, 0.75, 0), opacity 500ms ease;
+  }
+  .booster__body {
+    top: 12%;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35em;
+    padding: 1rem;
+    color: #f1f5fa;
+    font-size: calc(var(--w) * 0.05);
+    text-align: center;
+    --crimp: conic-gradient(from -45deg at bottom, #0000 90deg, #000 0) 50% 100% / 12px 6px repeat-x,
+      linear-gradient(#000, #000) 0 0 / 100% calc(100% - 6px) no-repeat;
+    -webkit-mask: var(--crimp);
+    mask: var(--crimp);
+    transition: transform 650ms cubic-bezier(0.5, 0, 0.75, 0) 150ms, opacity 250ms ease 550ms;
+  }
+  .booster__emblem {
+    display: grid;
+    place-items: center;
+    width: 3.6em;
+    height: 3.6em;
+    margin-bottom: 0.5em;
+    border-radius: 50%;
+    border: 2px solid #e4cd8f;
+    font-family: var(--font-card);
+    font-weight: 700;
+    font-size: 1.3em;
+    color: #e4cd8f;
+    box-shadow: 0 0 0 6px rgb(228 205 143 / 0.15);
+  }
+  .booster__name {
+    font-family: var(--font-card);
+    font-weight: 700;
+    font-size: 1.15em;
+    letter-spacing: 0.02em;
+  }
+  .booster__meta {
+    font-size: 0.72em;
+    opacity: 0.75;
+  }
+  .booster__cta {
+    margin-top: 1.6em;
+    padding: 0.5em 1.1em;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.14);
+    font-size: 0.72em;
+    font-weight: 600;
+    animation: nudge 2.4s ease-in-out infinite;
+  }
+  .booster.is-tearing .booster__top {
+    transform: translate(30%, -140%) rotate(14deg);
+    opacity: 0;
+  }
+  .booster.is-tearing .booster__body {
+    transform: translateY(70%);
+    opacity: 0;
+  }
+  /* The card slides up out of the opened top while the wrapper drops away. */
+  .player.is-revealing .tilt {
+    z-index: 3;
+    animation: rise 750ms cubic-bezier(0.2, 0.9, 0.3, 1.15) 200ms both;
+  }
+  @keyframes sheen {
+    0%, 100% { background-position: 100% 0, 0 0; }
+    50% { background-position: 0% 0, 0 0; }
+  }
+  @keyframes nudge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+  @keyframes rise {
+    from { transform: translateY(35%) scale(0.94); clip-path: inset(0 0 65% 0); }
+    40% { clip-path: inset(0 0 0 0); }
+    to { transform: none; clip-path: inset(0 0 0 0); }
   }
 
   /* --- Motion --------------------------------------------------------- */
@@ -123,9 +226,7 @@ const notes = [
   .face {
     position: absolute;
     inset: 0;
-    border-radius: 4.5% / 3.2%;
-    padding: 3.6%;
-    background: #141416;
+    border-radius: 5.08% / 3.64%;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     box-shadow:
@@ -134,6 +235,8 @@ const notes = [
     overflow: hidden;
   }
   .face--back {
+    padding: 3.5%;
+    background: #0b0b0c;
     transform: rotateY(180deg);
   }
   /* Keep the black border visible against a dark page. */
@@ -152,145 +255,6 @@ const notes = [
     transition: opacity 300ms ease;
     pointer-events: none;
     mix-blend-mode: soft-light;
-  }
-
-  /* --- Front ---------------------------------------------------------- */
-  .frame {
-    display: flex;
-    flex-direction: column;
-    gap: 1.6%;
-    height: 100%;
-    padding: 3% 3% 1.5%;
-    border-radius: 3% / 2.1%;
-    background:
-      linear-gradient(135deg, rgb(255 255 255 / 0.18), transparent 40%),
-      linear-gradient(160deg, #cfb06b 0%, #b8935a 55%, #a07d4c 100%);
-    color: #1b1712;
-    font-size: calc(var(--w) * 0.043);
-  }
-  .bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5em;
-    padding: 0.32em 0.55em;
-    border-radius: 0.5em / 50%;
-    background: linear-gradient(#f4ecd8, #e3d6b7);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.7),
-      0 0 0 1.5px #3a2f20,
-      0 2px 3px rgb(0 0 0 / 0.35);
-  }
-  .name {
-    font-family: var(--font-card);
-    font-weight: 700;
-    font-size: 1.12em;
-    letter-spacing: 0.01em;
-  }
-  .cost {
-    display: inline-flex;
-    gap: 0.12em;
-  }
-  .pip {
-    display: inline-grid;
-    place-items: center;
-    width: 1.15em;
-    height: 1.15em;
-    border-radius: 50%;
-    font-family: var(--font-card);
-    font-weight: 700;
-    font-size: 0.82em;
-    line-height: 1;
-    color: #17130f;
-    background: #d9d2c3;
-    box-shadow: -0.06em 0.09em 0 rgb(0 0 0 / 0.75);
-  }
-  .pip[data-sym='U'] { background: #a9d0ef; }
-  .pip[data-sym='R'] { background: #f2a98f; }
-  .pip[data-sym='T'] { background: #2a2622; color: #f0ebe0; }
-  .pip--inline {
-    width: 1.25em;
-    height: 1.25em;
-    vertical-align: -0.2em;
-    box-shadow: none;
-  }
-  .art {
-    flex: 0 0 auto;
-    aspect-ratio: 1.4;
-    margin-inline: 2.5%;
-    overflow: hidden;
-    box-shadow: 0 0 0 1.5px #3a2f20, inset 0 0 0 1px rgb(255 255 255 / 0.2);
-  }
-  .art img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 30%;
-  }
-  .bar--type {
-    font-family: var(--font-card);
-    font-weight: 700;
-    font-size: 0.78em;
-  }
-  .set {
-    width: 1.35em;
-    height: 1.35em;
-    flex: none;
-    fill: none;
-    stroke: #b98a2e;
-    stroke-width: 2.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    filter: drop-shadow(0 0 0.5px #2a1d0a) drop-shadow(0 0 0.5px #2a1d0a);
-  }
-  .rules {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.4em;
-    margin-inline: 2.5%;
-    padding: 0.5em 0.7em;
-    background: linear-gradient(#f6f0e2, #ece2cb);
-    box-shadow: 0 0 0 1.5px #3a2f20;
-    min-height: 0;
-    font-family: var(--font-lore);
-    font-size: 0.92em;
-    line-height: 1.2;
-  }
-  .flavor {
-    padding-top: 0.45em;
-    border-top: 1px solid rgb(58 47 32 / 0.35);
-    font-style: italic;
-  }
-  .foot {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    min-height: 1.9em;
-    flex: none;
-    padding-inline: 0.2em;
-    font-family: var(--font-sans);
-    font-size: 0.5em;
-    line-height: 1.3;
-    letter-spacing: 0.02em;
-    color: #f3ecdb;
-    text-shadow: 0 1px 1px rgb(0 0 0 / 0.6);
-  }
-  .pt {
-    position: absolute;
-    right: 0;
-    bottom: 0.3em;
-    padding: 0.05em 0.7em;
-    border-radius: 0.6em / 50%;
-    background: linear-gradient(#f4ecd8, #e3d6b7);
-    box-shadow: 0 0 0 1.5px #3a2f20, 0 2px 3px rgb(0 0 0 / 0.35);
-    font-family: var(--font-card);
-    font-weight: 700;
-    font-size: 2.1em;
-    color: #1b1712;
-    text-shadow: none;
   }
 
   /* --- Back ----------------------------------------------------------- */
@@ -388,7 +352,29 @@ const notes = [
 <script>
   const MAX_TILT = 10;
 
+  const OPEN_MS = 900;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
   document.querySelectorAll<HTMLElement>('.player').forEach((player) => {
+    const booster = player.querySelector<HTMLButtonElement>('[data-booster]');
+    booster?.addEventListener('click', () => {
+      const reveal = () => {
+        player.classList.remove('is-revealing');
+        player.classList.add('is-open');
+        player.querySelector<HTMLElement>('[data-flip]')?.focus({ preventScroll: true });
+        try {
+          sessionStorage.setItem('pack-opened', '1');
+        } catch {
+          // No storage: the pack shows again on the next page load.
+        }
+      };
+      if (reduceMotion.matches) return reveal();
+      booster.classList.add('is-tearing');
+      player.classList.add('is-revealing');
+      player.querySelector<HTMLElement>('.tilt')?.style.setProperty('visibility', 'visible');
+      setTimeout(reveal, OPEN_MS);
+    });
+
     const card = player.querySelector<HTMLElement>('[data-card]');
     const button = player.querySelector<HTMLButtonElement>('[data-flip]');
     const label = player.querySelector<HTMLElement>('[data-flip-label]');
