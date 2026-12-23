@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import PostCard from '../../components/PostCard.astro';
-import { getPublishedPosts, postUrl } from '../../lib/posts';
+import SectionHead from '../../components/ui/SectionHead.astro';
+import PostList from '../../components/PostList.astro';
+import { getPublishedPosts } from '../../lib/posts';
 
 const posts = await getPublishedPosts();
 ---
@@ -10,23 +11,23 @@ const posts = await getPublishedPosts();
   title="Blog | Maik Hasler"
   description="Posts by Maik Hasler about .NET, software architecture, domain-driven design, and documentation."
 >
-  <section class="container-page py-14 lg:py-20">
-    <p class="eyebrow">Blog</p>
-    <h1 class="mt-2 text-display font-bold tracking-tight">Notes on software.</h1>
-    <p class="mt-4 max-w-xl text-muted">{posts.length} posts on architecture, development, and the work around it.</p>
-
-    <div class="mt-10 grid gap-4 md:grid-cols-2">
-      {posts.map((post) => (
-        <PostCard
-          url={postUrl(post)}
-          title={post.data.title}
-          description={post.data.description}
-          pubDate={post.data.pubDate}
-          tags={post.data.tags}
-          readingMinutes={post.data.ttr}
-          headingLevel="h2"
-        />
-      ))}
-    </div>
+  <section class="container-page page">
+    <SectionHead as="h1" label="Container · content store" title="Blog" tone="blog" />
+    <p class="lede reveal">{posts.length} posts about software, architecture, and the decisions around it. Mostly .NET, occasionally life.</p>
+    <div class="page__list"><PostList posts={posts} full headingLevel="h2" /></div>
   </section>
 </Base>
+
+<style>
+  .page {
+    padding-block: 3.5rem 3rem;
+  }
+  @media (min-width: 900px) {
+    .page {
+      padding-top: 6rem;
+    }
+  }
+  .page__list {
+    margin-top: 2rem;
+  }
+</style>

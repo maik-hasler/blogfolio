@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import CareerLog from '../components/CareerLog.astro';
+import { LINKEDIN } from '../data/profile';
+---
+
+<Base
+  title="Career | Maik Hasler"
+  description="From apprentice to software architect at VRG: Maik Hasler's career as an append-only log."
+>
+  <section class="container-page page">
+    <SectionHead as="h1" label="Container · event log" title="Career" tone="career" />
+    <p class="lede reveal">An append-only log of where I worked and what I learned. Newest on top, no history rewrites.</p>
+    <div class="page__log"><CareerLog full /></div>
+    <div class="next reveal">
+      <p>Want to compare notes on architecture or training apprentices?</p>
+      <a class="btn btn-solid" href={LINKEDIN} target="_blank" rel="noopener noreferrer">
+        Message me on LinkedIn <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-block: 3.5rem 3rem;
+  }
+  @media (min-width: 900px) {
+    .page {
+      padding-top: 6rem;
+    }
+  }
+  .page__log {
+    margin-top: 2rem;
+  }
+  .next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.25rem;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+  }
+</style>

@@ -4,7 +4,9 @@ import { getPublishedPosts } from '../lib/posts';
 
 const navigation = [
   { url: '/', label: 'Home' },
-  { url: '/blog', label: 'Blog' },
+  { url: '/career/', label: 'Career' },
+  { url: '/blog/', label: 'Blog' },
+  { url: '/about/', label: 'About' },
 ];
 
 const resources = [
@@ -37,10 +39,6 @@ const copyrightYear = Math.max(new Date().getFullYear(), latest?.data.pubDate.ge
       ))}
     </nav>
     <p>© {copyrightYear} Maik Hasler · Oldenburg, Germany</p>
-    <p class="site-footer__disclaimer">
-      Magic: The Gathering is a trademark of Wizards of the Coast. This personal fan tribute is not
-      affiliated with or endorsed by them.
-    </p>
   </div>
 </footer>
 
@@ -74,8 +72,5 @@ const copyrightYear = Math.max(new Date().getFullYear(), latest?.data.pubDate.ge
   }
   .site-footer a:hover {
     color: var(--text);
-  }
-  .site-footer__disclaimer {
-    max-width: 44rem;
   }
 </style>

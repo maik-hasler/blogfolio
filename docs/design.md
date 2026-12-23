@@ -1,31 +1,40 @@
 # Design
 
-A calm, light-weight personal site in the spirit of Apple's Human Interface
-Guidelines: lots of whitespace, one sans-serif typeface, a single calm accent,
-rounded surfaces. Magic: The Gathering shows up in exactly one place, a custom
-card of Maik in the hero that can be flipped. Everything else stays quiet.
+A calm, editorial personal site that reads like Maik's own notes: warm paper,
+ink, one sans-serif typeface, and a monospace voice for labels. The visual
+signature is a real system diagram. Everything else stays quiet and familiar:
+a scrolling page, a plain menu, real subpages.
 
 ## Direction
 
+- **Navigation:** a normal site. Header links to Career, Blog, and About,
+  plus search and the theme toggle. Every piece of content is reachable
+  without touching the diagram.
 - **Themes:** light and dark, switchable in the header. The first visit follows
   the system setting; a choice is saved in `localStorage` and applied in
   `BaseHead.astro` before first paint, so there is no flash.
 - **Tokens:** all colours are CSS variables in `src/styles/global.css`
   (`--bg`, `--surface`, `--surface-2`, `--text`, `--muted`, `--border`,
-  `--accent`, `--accent-soft`, `--on-accent`), exposed to Tailwind as
-  `bg-bg`, `text-muted`, `border-border` and so on. Light: off-white `#fbfbfa`,
-  ink `#1c1c1e`, calm blue `#2f6a9e`. Dark: `#121214`, `#ececee`, `#8ab4e0`.
-- **Type:** Inter for everything on the page. Cinzel and EB Garamond only on
-  the card. IBM Plex Mono only for code.
-- **Layout:** hero (greeting, name, typed role, short intro, card on a tinted
-  stage), about, work as an inset grouped list, recent posts on a tinted band,
-  contact.
-- **Signature:** the card (`src/components/index/PlayerCard.astro`). Front:
-  original frame, portrait, rules text with a wink. Back: "Collector's notes".
-  Click, tap or the button flips it; with a fine pointer it tilts toward the
-  cursor. Its colours are fixed, since it is a physical object.
-- **Motion:** the typed role (`TypedRole.astro`), the flip, the tilt, and small
-  hover lifts. All of it stops under `prefers-reduced-motion`.
+  `--dot`, `--accent`, `--accent-soft`, `--on-accent`), exposed to Tailwind
+  as `bg-bg`, `text-muted`, `border-border` and so on. Light: paper `#f4f2ed`,
+  ink `#1c1b19`. Dark: `#111214`, `#ecebe7`.
+- **Section tones:** one colour per section, `--c-career` (amber),
+  `--c-blog` (blue), `--c-skills` (green), `--c-about` (rose). Set
+  `data-tone="career"` and friends on an element; it then exposes `--tone`.
+- **Type:** Inter for text, IBM Plex Mono for labels, dates, and code.
+  Section kickers use C4 notation in brackets, e.g. `[Container · event log]`,
+  via the `label` utility.
+- **Signature:** the Afunto diagram in the hero
+  (`src/components/index/AfuntoDiagram.astro`). Three C4 levels: context,
+  containers, components. Tapping a box with a ⊕ opens the next level;
+  any other box shows one sentence below. Breadcrumbs lead back. The data
+  lives in `src/lib/afunto-c4.ts` and is copied from Afunto's arc42 docs, so
+  keep it in sync with github.com/maik-hasler/afunto rather than inventing
+  boxes.
+- **Motion:** the typed role (`TypedRole.astro`), data dots flowing along the
+  diagram's arrows, the zoom between levels, scroll reveals
+  (`src/scripts/reveal.ts`), and small hover lifts. All of it stops under
+  `prefers-reduced-motion`. Without JavaScript nothing is hidden.
 
 ## Voice
 
@@ -34,7 +43,8 @@ great he is at it. Short sentences. No em or en dashes.
 
 ## Content
 
-- The biography and work history use Maik's own profile details.
+- The biography, work history, skills, and off-duty notes live in
+  `src/data/profile.ts` and use Maik's own profile details.
 - Afunto is linked to `https://github.com/maik-hasler/afunto`.
 - Don't mention the hosting provider in the footer.
 - Avoid decorative AI-sounding copy. Use plain, specific language.

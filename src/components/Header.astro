@@ -1,26 +1,77 @@
 ---
+import { Image } from 'astro:assets';
 import Searchbar from './Searchbar.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import portrait from '../assets/me.png';
+
+const links = [
+  { url: '/career/', label: 'Career' },
+  { url: '/blog/', label: 'Blog' },
+  { url: '/about/', label: 'About' },
+];
+const path = Astro.url.pathname.replace(/\/?$/, '/');
+const isCurrent = (url: string) => (url === '/blog/' ? path.startsWith(url) : path === url);
 ---
 
-<header class="site-header sticky top-0 z-40 border-b border-border">
-  <div class="container-page flex h-14 items-center justify-between gap-2">
-    <a href="/" class="font-semibold tracking-tight">
-      Maik Hasler<span class="sr-only">, home</span>
+<header class="site-header sticky top-0 z-40">
+  <div class="container-page flex h-16 items-center gap-2">
+    <a href="/" class="brand mr-auto">
+      <Image src={portrait} alt="" width={64} height={64} class="brand__img" loading="eager" />
+      <span class="brand__name">Maik Hasler</span><span class="sr-only">, home</span>
     </a>
 
-    <nav aria-label="Main navigation" class="flex items-center gap-1 text-sm">
-      <a href="/blog" class="rounded-full px-3 py-2.5 text-muted transition-colors hover:text-text">Blog</a>
-      <Searchbar />
-      <ThemeToggle />
+    <nav aria-label="Main navigation" class="flex items-center gap-0.5 text-[0.94rem]">
+      {links.map((link) => (
+        <a href={link.url} class="nav-link" aria-current={isCurrent(link.url) ? 'page' : undefined}>{link.label}</a>
+      ))}
     </nav>
+    <Searchbar />
+    <ThemeToggle />
   </div>
 </header>
 
 <style>
   .site-header {
     background: var(--header);
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: saturate(140%) blur(14px);
+    -webkit-backdrop-filter: saturate(140%) blur(14px);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .brand :global(.brand__img) {
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .nav-link {
+    padding: 0.5rem 0.7rem;
+    border-radius: 999px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: color 150ms ease, background-color 150ms ease;
+  }
+  .nav-link:hover {
+    color: var(--text);
+  }
+  .nav-link[aria-current='page'] {
+    color: var(--text);
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+  }
+  @media (max-width: 460px) {
+    .brand__name {
+      display: none;
+    }
+    .nav-link {
+      padding-inline: 0.55rem;
+    }
   }
 </style>

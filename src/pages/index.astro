@@ -1,21 +1,84 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Hero from '../components/index/Hero.astro';
-import About from '../components/index/About.astro';
-import Journey from '../components/index/Journey.astro';
-import BlogTeaser from '../components/index/BlogTeaser.astro';
-import D20 from '../components/index/D20.astro';
-import Contact from '../components/index/Contact.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import PostList from '../components/PostList.astro';
+import CareerLog from '../components/CareerLog.astro';
+import { getPublishedPosts } from '../lib/posts';
+import { INTRO } from '../data/profile';
+import portrait from '../assets/me.png';
+
+const latest = (await getPublishedPosts()).slice(0, 3);
 ---
 
 <Base
   title="Maik Hasler | Software Architect and Trainer from Oldenburg"
-  description="Maik Hasler is a software architect and trainer at VRG GmbH in Oldenburg, Germany. Notes on software, architecture, and working with people."
+  description="Maik Hasler is a software architect, trainer, and IHK examiner in Oldenburg, Germany. Writing about .NET, architecture, and the decisions in between."
 >
   <Hero />
-  <About />
-  <Journey />
-  <D20 />
-  <BlogTeaser />
-  <Contact />
+
+  <section class="container-page block">
+    <SectionHead label="Container · content store" title="Latest writing" tone="blog" more={{ url: '/blog/', label: 'All posts' }} />
+    <PostList posts={latest} />
+  </section>
+
+  <section class="container-page block">
+    <SectionHead label="Container · event log" title="Career, append-only" tone="career" more={{ url: '/career/', label: 'The full story' }} />
+    <CareerLog />
+  </section>
+
+  <section class="container-page block about reveal" data-tone="about">
+    <Image src={portrait} alt="Portrait of Maik" width={192} height={192} class="about__img" />
+    <div>
+      <p class="label">[Container · profile]</p>
+      <h2 class="about__title">The human behind the boxes</h2>
+      <p class="about__text">{INTRO}</p>
+      <a class="about__more" href="/about/">More about me <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+  </section>
 </Base>
+
+<style>
+  .block {
+    padding-block: 2.75rem;
+  }
+  .about {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @media (max-width: 560px) {
+    .about {
+      grid-template-columns: 1fr;
+    }
+  }
+  .about :global(.about__img) {
+    width: 6rem;
+    height: 6rem;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--tone);
+  }
+  .about__title {
+    margin-top: 0.6rem;
+    font-size: var(--text-title);
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  .about__text {
+    max-width: 56ch;
+    margin-block: 0.75rem 0.9rem;
+    color: var(--muted);
+  }
+  .about__more {
+    font-size: 0.94rem;
+    font-weight: 550;
+    color: var(--muted);
+  }
+  .about__more:hover {
+    color: var(--text);
+  }
+</style>

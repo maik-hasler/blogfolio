@@ -1,0 +1,204 @@
+---
+import { LEVELS, VIEW_WIDTH, renderLevel } from '../../lib/afunto-c4';
+import { AFUNTO } from '../../data/profile';
+
+/**
+ * Afunto, Maik's open-source side project, as an explorable C4 diagram.
+ * The server renders the context view; src/scripts/afunto-diagram.ts adds
+ * the zoom into deeper levels. Without JavaScript the context view stays.
+ */
+const [first] = LEVELS;
+---
+
+<figure class="c4 reveal" data-afunto aria-label="Interactive architecture diagram of Afunto">
+  <figcaption class="c4__head">
+    <p class="label" data-tone="blog">[Side project · open source]</p>
+    <p class="c4__title"><b>Afunto</b>, in boxes and arrows</p>
+    <p class="c4__sub">Volunteer coordination for local causes. Real architecture, straight from its arc42 docs.</p>
+  </figcaption>
+
+  <nav class="c4__crumbs" data-c4-crumbs aria-label="Diagram level"><span aria-current="step">{first.crumb}</span></nav>
+  <div class="c4__stage" data-c4-stage style={`aspect-ratio: ${VIEW_WIDTH} / ${first.h}`}>
+    <div class="c4-layer" set:html={renderLevel(first)} />
+  </div>
+  <p class="c4__info" data-c4-info aria-live="polite"><span class="c4-hint">{first.caption}</span></p>
+
+  <p class="c4__links">
+    <a href={AFUNTO.docs} target="_blank" rel="noopener noreferrer">Architecture docs <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+    <a href={AFUNTO.repo} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+  </p>
+</figure>
+
+<script>
+  import { mountAfuntoDiagram } from '../../scripts/afunto-diagram';
+  document.querySelectorAll<HTMLElement>('[data-afunto]').forEach(mountAfuntoDiagram);
+</script>
+
+<style>
+  .c4 {
+    margin: 0;
+    padding: 1.1rem 0.9rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 1.5rem;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgb(40 30 10 / 0.04), 0 12px 40px rgb(40 30 10 / 0.06);
+  }
+  .c4__head {
+    padding-inline: 0.25rem;
+  }
+  .c4__title {
+    margin-top: 0.25rem;
+    font-size: 1.2rem;
+    letter-spacing: -0.015em;
+  }
+  .c4__sub {
+    margin-top: 0.25rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .c4__crumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 1.75rem;
+    margin: 0.9rem 0.25rem 0;
+    font: 500 0.78rem var(--font-mono);
+    color: var(--text);
+  }
+  .c4__crumbs :global(button) {
+    padding: 0.25rem 0;
+    color: var(--c-blog);
+    cursor: pointer;
+  }
+  .c4__crumbs :global(button:hover) {
+    text-decoration: underline;
+  }
+  .c4__crumbs :global(i) {
+    font-style: normal;
+    color: var(--muted);
+  }
+  .c4__stage {
+    position: relative;
+    width: 100%;
+    margin-top: 0.5rem;
+    overflow: hidden;
+    border-radius: 0.9rem;
+    background: radial-gradient(var(--dot) 1px, transparent 1.2px) 0 0 / 16px 16px;
+    transition: aspect-ratio 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .c4__info {
+    min-height: 3em;
+    margin: 0.6rem 0.25rem 0.75rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .c4__info :global(b) {
+    font-weight: 650;
+  }
+  .c4__links {
+    display: flex;
+    gap: 1.1rem;
+    padding: 0.75rem 0.25rem 0.1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.875rem;
+    font-weight: 550;
+  }
+  .c4__links a {
+    color: var(--muted);
+    transition: color 150ms ease;
+  }
+  .c4__links a:hover {
+    color: var(--text);
+  }
+</style>
+
+<!-- The SVG comes in through set:html, so these rules can't be scoped. -->
+<style is:global>
+  .c4-hint {
+    font: 400 0.78rem var(--font-mono);
+    color: var(--muted);
+  }
+  .c4-layer {
+    position: absolute;
+    inset: 0;
+    transition: opacity 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .c4-layer.is-enter-in { opacity: 0; transform: scale(0.55); }
+  .c4-layer.is-enter-out { opacity: 0; transform: scale(1.4); }
+  .c4-layer.is-leave-in { opacity: 0; transform: scale(1.8); pointer-events: none; }
+  .c4-layer.is-leave-out { opacity: 0; transform: scale(0.6); pointer-events: none; }
+  .c4-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .c4-node {
+    cursor: pointer;
+    outline: none;
+    transition: opacity 0.25s;
+  }
+  .c4-shape {
+    stroke-width: 1.4;
+    transition: stroke-width 0.2s, fill 0.2s;
+  }
+  .c4-node--own .c4-shape { fill: color-mix(in srgb, var(--c-blog) 9%, var(--surface)); stroke: var(--c-blog); }
+  .c4-node--system .c4-shape { fill: var(--c-blog); stroke: var(--c-blog); }
+  .c4-node--ext .c4-shape,
+  .c4-node--db .c4-shape { fill: var(--surface); stroke: var(--muted); stroke-dasharray: 4 3; }
+  .c4-lid { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 4 3; }
+  .c4-node--person .c4-shape,
+  .c4-head { fill: var(--surface); stroke: var(--text); stroke-width: 1.4; }
+  .c4-title { font: 650 13px var(--font-sans); fill: var(--text); letter-spacing: -0.01em; }
+  .c4-tech { font: 400 9px var(--font-mono); fill: var(--muted); }
+  .c4-node--system .c4-title { font-size: 20px; fill: #fff; }
+  .c4-node--system .c4-tech { fill: rgb(255 255 255 / 0.8); }
+  [data-theme='dark'] .c4-node--system .c4-shape { fill: color-mix(in srgb, var(--c-blog) 75%, #000); }
+  .c4-node:hover .c4-shape,
+  .c4-node:focus-visible .c4-shape { stroke-width: 2.4; }
+  .c4-node.is-selected .c4-shape { stroke-width: 2.6; }
+  .c4-node--own.is-selected .c4-shape { fill: color-mix(in srgb, var(--c-blog) 18%, var(--surface)); }
+  .has-selection .c4-node:not(.is-selected) { opacity: 0.45; }
+  .has-selection .c4-edge:not(.is-hot) { opacity: 0.25; }
+
+  .c4-drill circle {
+    fill: #fff;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: c4-pulse 1.8s ease-in-out infinite;
+  }
+  .c4-drill path { stroke: var(--c-blog); stroke-width: 1.6; stroke-linecap: round; }
+  @keyframes c4-pulse { 50% { transform: scale(1.25); } }
+
+  .c4-edge { transition: opacity 0.25s; }
+  .c4-line { fill: none; stroke: var(--muted); stroke-width: 1.2; opacity: 0.75; }
+  .c4-flow {
+    fill: none;
+    stroke: var(--c-about);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-dasharray: 3 97;
+    animation: c4-flow 2.6s linear infinite;
+  }
+  @keyframes c4-flow { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+  .c4-edge.is-hot .c4-line { stroke: var(--text); opacity: 1; stroke-width: 1.6; }
+  .c4-label {
+    font: 500 9px var(--font-mono);
+    fill: var(--muted);
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .c4-edge.is-hot .c4-label { fill: var(--text); }
+  #c4-arrow path { fill: var(--muted); }
+  .c4-boundary rect { fill: none; stroke: var(--c-blog); stroke-width: 1.3; stroke-dasharray: 6 4; opacity: 0.7; }
+  .c4-boundary text { font: 500 9.5px var(--font-mono); fill: var(--c-blog); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .c4-flow { display: none; }
+    .c4-drill circle { animation: none; }
+  }
+</style>

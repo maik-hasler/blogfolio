@@ -1,0 +1,87 @@
+---
+import { CAREER } from '../data/profile';
+
+/** The career as an append-only event log, newest first. `full` adds the stories. */
+interface Props {
+  full?: boolean;
+}
+const { full = false } = Astro.props;
+---
+
+<ol class:list={['log', full && 'log--full']} data-tone="career">
+  {CAREER.map((event) => (
+    <li class="log__row reveal">
+      <span class="log__dot" aria-hidden="true"></span>
+      <div>
+        <p class="log__when">{event.when}</p>
+        <h3 class="log__title">{event.title}</h3>
+        <p class="log__where">{event.where}</p>
+        {full && event.text.map((paragraph) => <p class="log__text">{paragraph}</p>)}
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .log {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 0.25rem;
+  }
+  .log::before {
+    content: '';
+    position: absolute;
+    left: 0.56rem;
+    top: 0.6rem;
+    bottom: 0.6rem;
+    width: 2px;
+    background: linear-gradient(var(--tone), color-mix(in srgb, var(--tone) 15%, transparent));
+  }
+  .log__row {
+    display: grid;
+    grid-template-columns: 0.75rem 1fr;
+    gap: 1.25rem;
+    padding-block: 0.75rem;
+  }
+  .log--full .log__row {
+    padding-block: 1.25rem;
+  }
+  .log__dot {
+    position: relative;
+    z-index: 1;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-top: 0.5rem;
+    border: 2.5px solid var(--tone);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  .log__row:first-child .log__dot {
+    background: var(--tone);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--tone) 20%, transparent);
+  }
+  .log__when {
+    font: 500 0.78rem var(--font-mono);
+    color: var(--tone);
+  }
+  .log__title {
+    font-size: 1.2rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+  .log--full .log__title {
+    font-size: 1.4rem;
+  }
+  .log__where {
+    font-size: 0.97rem;
+    color: var(--muted);
+  }
+  .log__text {
+    max-width: 60ch;
+    margin-top: 0.6rem;
+  }
+  .log__text + .log__text {
+    color: var(--muted);
+  }
+</style>

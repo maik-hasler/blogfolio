@@ -15,13 +15,13 @@ const ogImage = new URL('/og-default.png', Astro.site);
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#f4f2ed" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)" />
 <meta name="color-scheme" content="light dark" />
 
 <!--
   Before first paint: set the theme (saved choice, else the system setting),
-  mark that JavaScript runs, and whether the booster pack was opened this session.
+  and mark that JavaScript runs (scroll reveals only hide content when it does).
 -->
 <script is:inline>
   (() => {
@@ -30,7 +30,6 @@ const ogImage = new URL('/og-default.png', Astro.site);
     let saved = null;
     try {
       saved = localStorage.getItem('theme');
-      if (sessionStorage.getItem('pack-opened')) root.classList.add('pack-opened');
     } catch {}
     const theme = saved === 'light' || saved === 'dark'
       ? saved
@@ -82,7 +81,7 @@ const ogImage = new URL('/og-default.png', Astro.site);
 <meta property="og:image" content={ogImage} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Maik Hasler as a Magic: The Gathering style trading card" />
+<meta property="og:image:alt" content="Maik Hasler, software architect from Oldenburg, next to a system diagram" />
 {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />

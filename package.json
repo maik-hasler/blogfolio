@@ -8,7 +8,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "astro": "astro",
-    "og": "node scripts/og-image.mjs"
+    "og": "node scripts/og-image.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.6",
@@ -19,13 +20,12 @@
     "astro": "^6.1.1",
     "astro-icon": "^1.1.5",
     "plantuml-encoder": "^1.4.0",
-    "tailwindcss": "^4.2.1",
-    "three": "^0.187.0"
+    "tailwindcss": "^4.2.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
     "@types/plantuml-encoder": "^1.4.2",
-    "@types/three": "^0.187.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }
