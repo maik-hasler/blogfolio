@@ -1,22 +1,25 @@
 ---
 import TypedRole from './TypedRole.astro';
 import AfuntoDiagram from './AfuntoDiagram.astro';
-import { ROLES } from '../../data/profile';
+import { CREDENTIALS, ROLES } from '../../data/profile';
 ---
 
 <section class="hero container-page">
   <div class="hero__text">
-    <p class="label">[Software architect · Oldenburg]</p>
-    <h1 class="hero__title">Hi, I’m Maik.</h1>
+    <p class="label">[Oldenburg, Germany]</p>
+    <h1 class="hero__title">Maik Hasler</h1>
     <TypedRole words={ROLES} class="hero__role" />
     <p class="lede hero__lede">
-      Software architect at VRG, trainer for apprentices, and IHK examiner. On this site I write about .NET,
-      architecture, and the decisions in between.
+      Software architect at VRG GmbH, trainer for software development apprentices, and IHK examiner. I write
+      about .NET, software architecture, and technical decision-making.
     </p>
     <div class="hero__cta">
       <a class="btn btn-solid" href="/blog/">Read the blog <span class="arr" aria-hidden="true">→</span></a>
       <a class="btn btn-ghost" href="/career/">See my career</a>
     </div>
+    <ul class="hero__facts" aria-label="Credentials">
+      {CREDENTIALS.map((fact) => <li>{fact}</li>)}
+    </ul>
   </div>
   <AfuntoDiagram />
 </section>
@@ -75,6 +78,23 @@ import { ROLES } from '../../data/profile';
   .hero__lede {
     margin-top: 1rem;
   }
+  .hero__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hero__facts li {
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    font: 500 0.78rem var(--font-mono);
+    color: var(--muted);
+  }
+  .hero__text > :nth-child(6) { animation-delay: 0.3s; }
   .hero__cta {
     display: flex;
     flex-wrap: wrap;

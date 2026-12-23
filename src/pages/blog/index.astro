@@ -12,8 +12,8 @@ const posts = await getPublishedPosts();
   description="Posts by Maik Hasler about .NET, software architecture, domain-driven design, and documentation."
 >
   <section class="container-page page">
-    <SectionHead as="h1" label="Container · content store" title="Blog" tone="blog" />
-    <p class="lede reveal">{posts.length} posts about software, architecture, and the decisions around it. Mostly .NET, occasionally life.</p>
+    <SectionHead as="h1" label="Writing" title="Blog" tone="blog" />
+    <p class="lede reveal">{posts.length} articles on .NET, software architecture, domain-driven design, and documentation.</p>
     <div class="page__list"><PostList posts={posts} full headingLevel="h2" /></div>
   </section>
 </Base>

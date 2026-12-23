@@ -19,20 +19,20 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   <Hero />
 
   <section class="container-page block">
-    <SectionHead label="Container · content store" title="Latest writing" tone="blog" more={{ url: '/blog/', label: 'All posts' }} />
+    <SectionHead label="Writing" title="Latest posts" tone="blog" more={{ url: '/blog/', label: 'All posts' }} />
     <PostList posts={latest} />
   </section>
 
   <section class="container-page block">
-    <SectionHead label="Container · event log" title="Career, append-only" tone="career" more={{ url: '/career/', label: 'The full story' }} />
+    <SectionHead label="Experience" title="Career" tone="career" more={{ url: '/career/', label: 'Full career' }} />
     <CareerLog />
   </section>
 
   <section class="container-page block about reveal" data-tone="about">
     <Image src={portrait} alt="Portrait of Maik" width={192} height={192} class="about__img" />
     <div>
-      <p class="label">[Container · profile]</p>
-      <h2 class="about__title">The human behind the boxes</h2>
+      <p class="label">[About]</p>
+      <h2 class="about__title">About me</h2>
       <p class="about__text">{INTRO}</p>
       <a class="about__more" href="/about/">More about me <span class="arr" aria-hidden="true">→</span></a>
     </div>

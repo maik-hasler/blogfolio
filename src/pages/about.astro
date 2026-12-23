@@ -16,15 +16,15 @@ const [core, ...modules] = SKILLS;
     <div class="intro" data-tone="about">
       <Image src={portrait} alt="Portrait of Maik" width={340} height={340} class="intro__img" loading="eager" />
       <div>
-        <SectionHead as="h1" label="Container · profile" title="About" tone="about" />
+        <SectionHead as="h1" label="Profile" title="About" tone="about" />
         <p class="lede">{INTRO}</p>
       </div>
     </div>
   </section>
 
   <section class="container-page block">
-    <SectionHead label="Container · dependency graph" title="What I work with" tone="skills" />
-    <p class="muted reveal">Everything ends up in architecture, eventually.</p>
+    <SectionHead label="Skills" title="Expertise" tone="skills" />
+    <p class="muted reveal">The areas I work in, and how they come together in architecture.</p>
     <div class="bus reveal" data-tone="skills">
       <div class="bus__core"><b>{core.title}</b><span>{core.text}</span></div>
       <ul class="bus__mods">
@@ -34,7 +34,7 @@ const [core, ...modules] = SKILLS;
   </section>
 
   <section class="container-page block">
-    <SectionHead label="Off duty" title="Outside of work" tone="about" />
+    <SectionHead label="Personal" title="Beyond work" tone="about" />
     <ul class="cards">
       {OFF_DUTY.map((item) => (
         <li class="reveal">

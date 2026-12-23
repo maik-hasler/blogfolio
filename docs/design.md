@@ -38,8 +38,9 @@ a scrolling page, a plain menu, real subpages.
 
 ## Voice
 
-Relaxed and a bit self-deprecating, never salesy. Say what Maik does, not how
-great he is at it. Short sentences. No em or en dashes.
+Professional and plain. Say what Maik does, with concrete facts, not how great
+he is at it. No jokes or self-deprecating asides. Short sentences. No em or en
+dashes.
 
 ## Content
 
