@@ -1,25 +1,33 @@
-﻿---
-import BaseHead from '../../components/BaseHead.astro';
-import Header from '../../components/Header.astro';
-import Footer from '../../components/Footer.astro';
-import CallToAction from '../../components/CallToAction.astro';
+---
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../../components/ui/SectionHead.astro';
+import PostList from '../../components/PostList.astro';
+import { getPublishedPosts } from '../../lib/posts';
+
+const posts = await getPublishedPosts();
 ---
 
-<!doctype html>
-<html lang="en">
-<head>
-    <BaseHead
-            title="Maik Hasler | Software developer from Oldenburg"
-            description="Maik Hasler, a .NET software developer in Oldenburg. I build high-performance web applications tailored to your needs. See my projects." />
-</head>
-<body class="flex flex-col min-h-screen bg-[#ece9f5]">
-<Header />
-<main class="grow w-full py-8">
-    <div class="w-11/12 lg:w-8/12 mx-auto">
-        <h1 class="text-4xl font-bold text-gray-800 mb-8">This site is still work in progress</h1>
-    </div>
-</main>
-<CallToAction />
-<Footer />
-</body>
-</html>
+<Base
+  title="Blog | Maik Hasler"
+  description="Posts by Maik Hasler about .NET, software architecture, domain-driven design, and documentation."
+>
+  <section class="container-page page">
+    <SectionHead as="h1" label="Writing" title="Blog" tone="blog" />
+    <p class="lede reveal">{posts.length} articles on .NET, software architecture, domain-driven design, and documentation.</p>
+    <div class="page__list"><PostList posts={posts} full headingLevel="h2" /></div>
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-block: 3.5rem 3rem;
+  }
+  @media (min-width: 900px) {
+    .page {
+      padding-top: 6rem;
+    }
+  }
+  .page__list {
+    margin-top: 2rem;
+  }
+</style>

@@ -1,0 +1,237 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import CareerLog from '../components/CareerLog.astro';
+import { INTRO, OFF_DUTY, SKILLS } from '../data/profile';
+import portrait from '../assets/me.png';
+
+const [core, ...modules] = SKILLS;
+---
+
+<Base
+  title="About | Maik Hasler"
+  description="Maik Hasler: software architect, trainer, and IHK examiner in Oldenburg. Career, expertise, and interests."
+>
+  <section class="container-page page">
+    <div class="intro" data-tone="about">
+      <Image src={portrait} alt="Portrait of Maik" width={340} height={340} class="intro__img" loading="eager" />
+      <div>
+        <SectionHead as="h1" label="Profile" title="About" tone="about" />
+        <p class="lede">{INTRO}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page block" id="experience">
+    <SectionHead label="Experience" title="Career" tone="career" />
+    <CareerLog />
+  </section>
+
+  <section class="container-page block">
+    <SectionHead label="Skills" title="Expertise" tone="skills" />
+    <p class="muted reveal">The areas I work in, and how they come together in architecture.</p>
+    <div class="bus reveal" data-tone="skills">
+      <div class="bus__core"><b>{core.title}</b><span>{core.text}</span></div>
+      <ul class="bus__mods">
+        {modules.map((skill) => <li><b>{skill.title}</b><span>{skill.text}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="container-page block">
+    <SectionHead label="Personal" title="Beyond work" tone="about" />
+    <ul class="cards">
+      {OFF_DUTY.map((item) => (
+        <li class="reveal">
+          {item.link ? (
+            <a class="card" href={item.link.url} target="_blank" rel="noopener noreferrer">
+              <small>{item.kicker}</small><b>{item.title}</b><span>{item.text}</span>
+              <em>{item.link.label} <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></em>
+            </a>
+          ) : (
+            <div class="card"><small>{item.kicker}</small><b>{item.title}</b><span>{item.text}</span></div>
+          )}
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-top: 3.5rem;
+  }
+  @media (min-width: 900px) {
+    .page {
+      padding-top: 6rem;
+    }
+  }
+  .block {
+    padding-block: 2.75rem;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .intro {
+    display: grid;
+    gap: 1.75rem;
+    align-items: center;
+  }
+  @media (min-width: 760px) {
+    .intro {
+      grid-template-columns: auto 1fr;
+      gap: 2.5rem;
+    }
+  }
+  .intro :global(.intro__img) {
+    width: 8.5rem;
+    height: 8.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 3px var(--surface), 0 0 0 4.5px var(--tone);
+  }
+  @media (min-width: 760px) {
+    .intro :global(.intro__img) {
+      width: 10.5rem;
+      height: 10.5rem;
+    }
+  }
+
+  /* Skills: modules join a bus that feeds the core skill. */
+  .bus {
+    display: grid;
+    margin-top: 1.4rem;
+  }
+  .bus b {
+    display: block;
+    font-weight: 650;
+  }
+  .bus span {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .bus__core {
+    justify-self: center;
+    max-width: 26rem;
+    padding: 0.9rem 1.1rem;
+    border: 2px solid var(--tone);
+    border-radius: 0.9rem;
+    background: var(--surface);
+    text-align: center;
+  }
+  .bus__mods {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+    margin: 2.1rem 0 0;
+    padding: 1.25rem 0 0;
+    list-style: none;
+    border-top: 2px solid color-mix(in srgb, var(--tone) 50%, transparent);
+  }
+  .bus__mods::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -2.25rem;
+    width: 2px;
+    height: 2.1rem;
+    background: color-mix(in srgb, var(--tone) 50%, transparent);
+  }
+  .bus__mods li {
+    position: relative;
+    padding: 0.75rem 0.9rem 0.75rem 1rem;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--tone);
+    border-radius: 0.6rem;
+    background: var(--surface);
+  }
+  .bus__mods li::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -1.35rem;
+    width: 2px;
+    height: 1.3rem;
+    background: color-mix(in srgb, var(--tone) 30%, transparent);
+  }
+  @media (min-width: 640px) {
+    .bus__mods {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 639px) {
+    .bus__core {
+      justify-self: start;
+      margin-bottom: 0.9rem;
+      text-align: left;
+    }
+    .bus__mods {
+      margin-top: 0;
+      padding: 0 0 0 1.1rem;
+      border-top: 0;
+    }
+    .bus__mods::before {
+      left: 0.35rem;
+      top: -0.9rem;
+      height: calc(100% - 1.2rem);
+    }
+    .bus__mods li::before {
+      left: -0.8rem;
+      top: 50%;
+      width: 0.75rem;
+      height: 2px;
+    }
+  }
+
+  .cards {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 760px) {
+    .cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--surface);
+    transition: transform 200ms ease, border-color 200ms ease;
+  }
+  a.card:hover {
+    transform: translateY(-2px);
+    border-color: var(--c-about);
+  }
+  .card small {
+    font: 400 0.75rem var(--font-mono);
+    color: var(--c-about);
+  }
+  .card b {
+    margin: 0.25rem 0 0.4rem;
+    font-size: 1.1rem;
+    font-weight: 650;
+  }
+  .card span {
+    font-size: 0.97rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .card em {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    font-size: 0.9rem;
+    font-style: normal;
+    font-weight: 600;
+  }
+</style>

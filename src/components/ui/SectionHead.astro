@@ -1,0 +1,51 @@
+---
+/** Section heading with a C4-style kicker and an optional "more" link. */
+interface Props {
+  label: string;
+  title: string;
+  tone?: 'career' | 'blog' | 'skills' | 'about';
+  more?: { url: string; label: string };
+  as?: 'h1' | 'h2';
+}
+const { label, title, tone, more, as: Heading = 'h2' } = Astro.props;
+---
+
+<header class="section-head reveal" data-tone={tone}>
+  <p class="label">[{label}]</p>
+  <Heading class:list={['section-head__title', Heading === 'h1' && 'is-page']}>{title}</Heading>
+  {more && <a class="section-head__more" href={more.url}>{more.label} <span class="arr" aria-hidden="true">→</span></a>}
+</header>
+
+<style>
+  .section-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 0.6rem 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .label {
+    grid-column: 1 / -1;
+  }
+  .section-head__title {
+    font-size: var(--text-title);
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .section-head__title.is-page {
+    font-size: var(--text-display);
+    letter-spacing: -0.04em;
+  }
+  .section-head__more {
+    font-size: 0.94rem;
+    font-weight: 550;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: color 150ms ease;
+  }
+  .section-head__more:hover {
+    color: var(--text);
+  }
+</style>

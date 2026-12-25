@@ -1,0 +1,104 @@
+---
+import TypedRole from './TypedRole.astro';
+import AfuntoDiagram from './AfuntoDiagram.astro';
+import { CREDENTIALS, ROLES } from '../../data/profile';
+---
+
+<section class="hero container-page">
+  <div class="hero__text">
+    <p class="label">[Oldenburg, Germany]</p>
+    <h1 class="hero__title">Maik Hasler</h1>
+    <TypedRole words={ROLES} class="hero__role" />
+    <p class="lede hero__lede">
+      Software architect at VRG GmbH, trainer for software development apprentices, and IHK examiner. I write
+      about .NET, software architecture, and technical decision-making.
+    </p>
+    <div class="hero__cta">
+      <a class="btn btn-solid" href="/blog/">Read the blog <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost" href="/about/">About me</a>
+    </div>
+    <ul class="hero__facts" aria-label="Credentials">
+      {CREDENTIALS.map((fact) => <li>{fact}</li>)}
+    </ul>
+  </div>
+  <AfuntoDiagram />
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: 3rem 2rem;
+  }
+  @media (min-width: 900px) {
+    .hero {
+      grid-template-columns: 1fr 27.5rem;
+      align-items: start;
+      gap: 4rem;
+      padding-block: 4.5rem 3.5rem;
+    }
+    .hero__text {
+      position: sticky;
+      top: 5rem;
+      padding-top: 4.5rem;
+    }
+  }
+  .hero__text > * {
+    animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .hero__text > :nth-child(2) { animation-delay: 0.06s; }
+  .hero__text > :nth-child(3) { animation-delay: 0.12s; }
+  .hero__text > :nth-child(4) { animation-delay: 0.18s; }
+  .hero__text > :nth-child(5) { animation-delay: 0.24s; }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  .hero__title {
+    margin-top: 0.6rem;
+    font-size: var(--text-display);
+    line-height: 1.02;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+  .hero__text :global(.hero__role) {
+    margin-top: 0.9rem;
+    font-family: var(--font-mono);
+    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.2rem);
+  }
+  .hero__text :global(.hero__role .typed__caret) {
+    width: 0.55em;
+    height: 1.05em;
+    vertical-align: -0.17em;
+    border-radius: 0;
+    background: var(--c-about);
+  }
+  .hero__lede {
+    margin-top: 1rem;
+  }
+  .hero__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hero__facts li {
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    font: 500 0.78rem var(--font-mono);
+    color: var(--muted);
+  }
+  .hero__text > :nth-child(6) { animation-delay: 0.3s; }
+  .hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.75rem;
+  }
+</style>

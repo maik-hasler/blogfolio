@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found | Maik Hasler" description="The page you're looking for doesn't exist.">
+  <section class="container-page flex min-h-[calc(100svh-14rem)] flex-col items-start justify-center gap-5 py-20">
+    <p class="eyebrow">404</p>
+    <h1 class="text-display font-bold tracking-tight">This card isn't in the deck.</h1>
+    <p class="max-w-lg text-lg text-muted">
+      The page you're looking for doesn't exist, or it moved. Maybe it got exiled.
+    </p>
+    <a href="/" class="mt-2 inline-flex min-h-11 items-center rounded-full bg-accent px-5 text-[0.9375rem] font-medium text-on-accent hover:brightness-110">
+      Back to the homepage
+    </a>
+  </section>
+</Base>

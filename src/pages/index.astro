@@ -1,30 +1,196 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import IntroductionSection from '../components/index/IntroductionSection.astro';
-import AboutSection from '../components/index/AboutSection.astro';
-import BlogSection from '../components/index/BlogSection.astro';
-import CallToAction from '../components/CallToAction.astro';
-import Skills from '../components/index/SkillsSection.astro';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/index/Hero.astro';
+import SectionHead from '../components/ui/SectionHead.astro';
+import PostList from '../components/PostList.astro';
+import { getPublishedPosts } from '../lib/posts';
+import { AFUNTO, INTRO } from '../data/profile';
+import portrait from '../assets/me.png';
+
+const latest = (await getPublishedPosts()).slice(0, 3);
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead
-			title="Maik Hasler | Software developer from Oldenburg"
-			description="Maik Hasler, a .NET software developer in Oldenburg. I build high-performance web applications tailored to your needs. See my projects." />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<IntroductionSection />
-			<Skills />
-			<AboutSection />
-			<BlogSection />
-		</main>
-		<CallToAction />
-		<Footer />
-	</body>
-</html>
+<Base
+  title="Maik Hasler | Software Architect and Trainer from Oldenburg"
+  description="Maik Hasler is a software architect, trainer, and IHK examiner in Oldenburg, Germany. Writing about .NET, architecture, and the decisions in between."
+>
+  <Hero />
+
+  <section class="container-page block">
+    <SectionHead label="Case study" title="Why Afunto exists" tone="blog" />
+    <div class="sandbox">
+      <div class="sandbox__story reveal">
+        {AFUNTO.story.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      <ol class="sandbox__list">
+        {AFUNTO.learnings.map((item, index) => (
+          <li class="reveal">
+            <span class="sandbox__num" aria-hidden="true">0{index + 1}</span>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="container-page block">
+    <SectionHead label="Writing" title="Latest posts" tone="blog" more={{ url: '/blog/', label: 'All posts' }} />
+    <PostList posts={latest} />
+  </section>
+
+  <section class="container-page block about reveal" data-tone="about">
+    <Image src={portrait} alt="Portrait of Maik" width={192} height={192} class="about__img" />
+    <div>
+      <p class="label">[About]</p>
+      <h2 class="about__title">About me</h2>
+      <p class="about__text">{INTRO}</p>
+      <a class="about__more" href="/about/">More about me <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .block {
+    padding-block: 2.75rem;
+  }
+  .sandbox {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 900px) {
+    .sandbox {
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 3rem;
+    }
+  }
+  .sandbox__story p {
+    max-width: 52ch;
+    color: var(--muted);
+    font-size: 1.05rem;
+  }
+  .sandbox__story p + p {
+    margin-top: 0.9rem;
+  }
+  .sandbox__list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sandbox__list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15rem 1rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--surface);
+  }
+  .sandbox__num {
+    grid-row: span 2;
+    font: 600 0.85rem var(--font-mono);
+    color: var(--c-blog);
+    padding-top: 0.2rem;
+  }
+  .sandbox__list h3 {
+    font-size: 1.05rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .sandbox__list p {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .about {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @media (max-width: 560px) {
+    .sandbox {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 900px) {
+    .sandbox {
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 3rem;
+    }
+  }
+  .sandbox__story p {
+    max-width: 52ch;
+    color: var(--muted);
+    font-size: 1.05rem;
+  }
+  .sandbox__story p + p {
+    margin-top: 0.9rem;
+  }
+  .sandbox__list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sandbox__list li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15rem 1rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--surface);
+  }
+  .sandbox__num {
+    grid-row: span 2;
+    font: 600 0.85rem var(--font-mono);
+    color: var(--c-blog);
+    padding-top: 0.2rem;
+  }
+  .sandbox__list h3 {
+    font-size: 1.05rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .sandbox__list p {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .about {
+      grid-template-columns: 1fr;
+    }
+  }
+  .about :global(.about__img) {
+    width: 6rem;
+    height: 6rem;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--tone);
+  }
+  .about__title {
+    margin-top: 0.6rem;
+    font-size: var(--text-title);
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  .about__text {
+    max-width: 56ch;
+    margin-block: 0.75rem 0.9rem;
+    color: var(--muted);
+  }
+  .about__more {
+    font-size: 0.94rem;
+    font-weight: 550;
+    color: var(--muted);
+  }
+  .about__more:hover {
+    color: var(--text);
+  }
+</style>

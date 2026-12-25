@@ -1,0 +1,22 @@
+---
+/** Tags as small chips, on cards and in the article header. */
+interface Props {
+  tags: string[];
+  class?: string;
+}
+const { tags, class: className = '' } = Astro.props;
+---
+
+<ul class:list={['flex flex-wrap gap-1.5 text-xs text-muted', className]} role="list" aria-label="Tags">
+  {tags.map((tag) => (
+    <li>{tag}</li>
+  ))}
+</ul>
+
+<style>
+  li {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+</style>
