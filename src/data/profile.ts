@@ -5,6 +5,26 @@ export const GITHUB = 'https://github.com/maik-hasler';
 export const AFUNTO = {
   repo: 'https://github.com/maik-hasler/afunto',
   docs: 'https://maik-hasler.github.io/afunto/Architecture.html',
+  /** Why Afunto exists. Product work is paused; the repository stays a sandbox. */
+  story: [
+    'Afunto started as a side project: a platform that matches volunteers with local needs, one time slot at a time.',
+    'Product development is on hold for now. The repository is still my sandbox, the place where I try out new tools and ideas on a real codebase instead of a toy example, and I keep working on it.',
+  ],
+  /** The three things the sandbox is for. Each backed by what is in the repo. */
+  learnings: [
+    {
+      title: 'AI-assisted development',
+      text: 'Coding agents with project rules, review agents for architecture, accessibility, migrations, and translations, hooks that guard generated code, and MCP servers in the dev loop.',
+    },
+    {
+      title: 'Software architecture',
+      text: 'Clean Architecture with CQRS-style handlers, a transactional outbox for domain events, and architecture tests that keep dependencies pointing inward.',
+    },
+    {
+      title: 'Documentation as code',
+      text: 'arc42 in AsciiDoc with PlantUML views, 16 architecture decision records, and technical debt records, published to GitHub Pages on every push.',
+    },
+  ],
 };
 
 /** The typed line under the name. */
@@ -80,6 +100,6 @@ export interface OffDuty {
 
 export const OFF_DUTY: OffDuty[] = [
   { title: 'Games', kicker: 'Interests', text: 'Magic: The Gathering, board games, and Path of Exile 2.' },
-  { title: 'Afunto', kicker: 'Open source', text: 'A platform that matches volunteers with local needs. Its architecture is shown on the home page.', link: { url: AFUNTO.repo, label: 'View on GitHub' } },
+  { title: 'Afunto', kicker: 'Open source', text: 'My sandbox for AI-assisted development, software architecture, and documentation. Its architecture is shown on the home page.', link: { url: AFUNTO.repo, label: 'View on GitHub' } },
   { title: 'Get in touch', kicker: 'Contact', text: 'For questions about software architecture or training apprentices, reach me on LinkedIn.', link: { url: LINKEDIN, label: 'LinkedIn profile' } },
 ];
