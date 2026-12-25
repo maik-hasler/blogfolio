@@ -7,7 +7,8 @@ a scrolling page, a plain menu, real subpages.
 
 ## Direction
 
-- **Navigation:** a normal site. Header links to Career, Blog, and About,
+- **Navigation:** a normal site. Header links to Blog and About (career,
+  expertise, interests),
   plus search and the theme toggle. Every piece of content is reachable
   without touching the diagram.
 - **Themes:** light and dark, switchable in the header. The first visit follows

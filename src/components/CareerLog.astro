@@ -1,14 +1,10 @@
 ---
 import { CAREER } from '../data/profile';
 
-/** The career as a timeline, newest first. `full` adds the descriptions. */
-interface Props {
-  full?: boolean;
-}
-const { full = false } = Astro.props;
+/** The career as a compact timeline, newest first. */
 ---
 
-<ol class:list={['log', full && 'log--full']} data-tone="career">
+<ol class="log" data-tone="career">
   {CAREER.map((event) => (
     <li class="log__row reveal">
       <span class="log__dot" aria-hidden="true"></span>
@@ -16,7 +12,6 @@ const { full = false } = Astro.props;
         <p class="log__when">{event.when}</p>
         <h3 class="log__title">{event.title}</h3>
         <p class="log__where">{event.where}</p>
-        {full && event.text.map((paragraph) => <p class="log__text">{paragraph}</p>)}
       </div>
     </li>
   ))}
@@ -44,9 +39,6 @@ const { full = false } = Astro.props;
     gap: 1.25rem;
     padding-block: 0.75rem;
   }
-  .log--full .log__row {
-    padding-block: 1.25rem;
-  }
   .log__dot {
     position: relative;
     z-index: 1;
@@ -70,18 +62,8 @@ const { full = false } = Astro.props;
     font-weight: 650;
     letter-spacing: -0.015em;
   }
-  .log--full .log__title {
-    font-size: 1.4rem;
-  }
   .log__where {
     font-size: 0.97rem;
-    color: var(--muted);
-  }
-  .log__text {
-    max-width: 60ch;
-    margin-top: 0.6rem;
-  }
-  .log__text + .log__text {
     color: var(--muted);
   }
 </style>

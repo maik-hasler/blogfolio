@@ -13,7 +13,7 @@ too. Deployed to GitHub Pages on pushes to `main`
 ## Design
 
 The site is a personal, editorial portfolio with a normal scrolling layout
-and real subpages (`/career/`, `/blog/`, `/about/`). Its visual signature is
+and real subpages (`/blog/`, `/about/`). Its visual signature is
 an explorable C4 diagram of Afunto, Maik's open-source side project, in the
 hero. The rest should feel like Maik's own notes, not a row of card-shaped UI. `docs/design.md` is the
 source of truth for the visual direction and tokens (`src/styles/global.css`).
@@ -29,7 +29,7 @@ needs Playwright).
 - Astro scoped styles beat Tailwind utilities (unlayered vs. `@layer`), so a
   component's scoped rule wins over a `class` passed in from outside. Put
   tone variants on `data-tone` and select on that.
-- Profile content (career, skills, off duty) lives in `src/data/profile.ts`.
+- Profile content (career, skills, interests) lives in `src/data/profile.ts`.
   The Afunto diagram data lives in `src/lib/afunto-c4.ts`; take changes from
   Afunto's arc42 docs, never invent components.
 - `npm run check` and `npm test` must stay green; CI

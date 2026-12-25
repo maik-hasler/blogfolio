@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import SectionHead from '../components/ui/SectionHead.astro';
+import CareerLog from '../components/CareerLog.astro';
 import { INTRO, OFF_DUTY, SKILLS } from '../data/profile';
 import portrait from '../assets/me.png';
 
@@ -10,7 +11,7 @@ const [core, ...modules] = SKILLS;
 
 <Base
   title="About | Maik Hasler"
-  description="Maik Hasler: software architect, trainer, and IHK examiner in Oldenburg. What he works with and what he does off duty."
+  description="Maik Hasler: software architect, trainer, and IHK examiner in Oldenburg. Career, expertise, and interests."
 >
   <section class="container-page page">
     <div class="intro" data-tone="about">
@@ -20,6 +21,11 @@ const [core, ...modules] = SKILLS;
         <p class="lede">{INTRO}</p>
       </div>
     </div>
+  </section>
+
+  <section class="container-page block" id="experience">
+    <SectionHead label="Experience" title="Career" tone="career" />
+    <CareerLog />
   </section>
 
   <section class="container-page block">

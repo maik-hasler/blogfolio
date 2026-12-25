@@ -17,8 +17,6 @@ export interface CareerEvent {
   title: string;
   when: string;
   where: string;
-  /** One or two short paragraphs, shown on the career page. */
-  text: string[];
 }
 
 /** Newest first. */
@@ -27,37 +25,31 @@ export const CAREER: CareerEvent[] = [
     title: 'Software Architect',
     when: 'since 2026',
     where: 'VRG GmbH · PROVIA',
-    text: ['Architecture and technical strategy across VRG and PROVIA: cloud migration, managing technical debt, and introducing AI into business processes.'],
   },
   {
     title: 'iSAQB certified',
     when: 'CPSA-F · IMPROVE',
     where: 'Certification',
-    text: ['Certified Professional for Software Architecture by the iSAQB, Foundation Level and Advanced Level module IMPROVE.'],
   },
   {
     title: 'Trainer & IHK examiner',
     when: 'since 2025',
     where: 'VRG GmbH · IHK Oldenburg',
-    text: ['I train VRG’s software development apprentices and supervise interns.', 'As a member of the IHK Oldenburg examination board, I assess final exams for software developers.'],
   },
   {
     title: 'Software Developer',
     when: '2024 – 2025',
     where: 'VRG GmbH',
-    text: ['Technical project planning and delivery of cloud services with .NET, containers, PostgreSQL, and CI/CD.'],
   },
   {
     title: 'A short detour',
     when: '2024',
     where: 'DM EDV- und Bürosysteme',
-    text: ['Full-stack development with .NET Core and TypeScript, January to April 2024.'],
   },
   {
     title: 'Apprentice',
     when: '2021 – 2024',
     where: 'VRG GmbH',
-    text: ['Apprenticeship as a software developer specializing in application development (Fachinformatiker Anwendungsentwicklung).'],
   },
 ];
 

@@ -4,7 +4,6 @@ import Base from '../layouts/Base.astro';
 import Hero from '../components/index/Hero.astro';
 import SectionHead from '../components/ui/SectionHead.astro';
 import PostList from '../components/PostList.astro';
-import CareerLog from '../components/CareerLog.astro';
 import { getPublishedPosts } from '../lib/posts';
 import { INTRO } from '../data/profile';
 import portrait from '../assets/me.png';
@@ -21,11 +20,6 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   <section class="container-page block">
     <SectionHead label="Writing" title="Latest posts" tone="blog" more={{ url: '/blog/', label: 'All posts' }} />
     <PostList posts={latest} />
-  </section>
-
-  <section class="container-page block">
-    <SectionHead label="Experience" title="Career" tone="career" more={{ url: '/career/', label: 'Full career' }} />
-    <CareerLog />
   </section>
 
   <section class="container-page block about reveal" data-tone="about">
