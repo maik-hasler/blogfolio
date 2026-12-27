@@ -45,7 +45,7 @@ const en = {
 
   'c4.aria': 'Interactive architecture diagram of Afunto',
   'c4.heading': 'Explore {name} here',
-  'c4.sub': 'An open-source platform that matches volunteers with local needs, and my sandbox for new ideas. Tap a box to look inside.',
+  'c4.sub': 'One of my side projects: an open-source platform for spontaneous volunteering that meets local needs. Today it’s my sandbox for trying out new ideas.',
   'c4.docs': 'Architecture docs',
   'c4.levels': 'Diagram level',
 
@@ -120,7 +120,7 @@ const de: Record<UiKey, string> = {
 
   'c4.aria': 'Interaktives Architekturdiagramm von Afunto',
   'c4.heading': 'Entdecke {name} hier',
-  'c4.sub': 'Eine Open-Source-Plattform, die Ehrenamtliche mit Bedarf vor Ort zusammenbringt, und meine Sandbox für neue Ideen. Klick eine Box an, um hineinzusehen.',
+  'c4.sub': 'Eines meiner Nebenprojekte: eine Open-Source-Plattform für spontanes Ehrenamt, das Bedarf vor Ort deckt. Heute ist es meine Sandbox für neue Ideen.',
   'c4.docs': 'Architekturdoku',
   'c4.levels': 'Diagrammebene',
 
