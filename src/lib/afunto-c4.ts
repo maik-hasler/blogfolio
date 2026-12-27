@@ -32,7 +32,6 @@ export type C4Edge = [from: string, to: string, label: string];
 export interface C4Level {
   id: LevelId;
   crumb: string;
-  caption: string;
   /** Height of the 360-unit-wide view box. */
   h: number;
   boundary?: { x: number; y: number; w: number; h: number; title: string };
@@ -46,7 +45,6 @@ export const LEVELS: C4Level[] = [
   {
     id: 'context',
     crumb: 'Afunto',
-    caption: 'Tap Afunto to look inside.',
     h: 268,
     nodes: [
       { id: 'volunteer', kind: 'person', x: 6, y: 12, w: 108, h: 58, title: 'Volunteer', tech: 'Person', text: 'Looks for regional opportunities and signs up for exactly the time slot that fits. Not every week, just now and then.' },
@@ -63,7 +61,6 @@ export const LEVELS: C4Level[] = [
   {
     id: 'containers',
     crumb: 'Inside Afunto',
-    caption: 'Blue boxes are code written for Afunto. Tap the Backend API to go deeper.',
     h: 360,
     boundary: { x: 6, y: 92, w: 348, h: 254, title: 'Afunto' },
     nodes: [
@@ -83,7 +80,6 @@ export const LEVELS: C4Level[] = [
   {
     id: 'components',
     crumb: 'Inside the API',
-    caption: 'Every module is built like this one. Dependencies point inward.',
     h: 400,
     boundary: { x: 6, y: 20, w: 348, h: 296, title: 'One module of the Backend API' },
     nodes: [
@@ -179,7 +175,7 @@ function nodeSvg(n: C4Node): string {
   return `<g class="c4-node c4-node--${n.kind}" data-node="${n.id}" tabindex="0" role="button" aria-label="${esc(`${n.title}, ${n.tech}${action}`)}">${shape}<text class="c4-title" x="${cx}" y="${titleY}" text-anchor="middle">${esc(n.title)}</text><text class="c4-tech" x="${cx}" y="${titleY + 15}" text-anchor="middle">${esc(n.tech)}</text>${drill}</g>`;
 }
 
-function edgeSvg(level: C4Level, [from, to, label]: C4Edge): string {
+function edgeSvg(level: C4Level, [from, to, label]: C4Edge, index: number): string {
   const a = level.nodes.find((n) => n.id === from);
   const b = level.nodes.find((n) => n.id === to);
   if (!a || !b) throw new Error(`Edge ${from} → ${to} in ${level.id} points at a missing node`);
@@ -187,7 +183,8 @@ function edgeSvg(level: C4Level, [from, to, label]: C4Edge): string {
   const d = `M${n1(g.start[0])} ${n1(g.start[1])}L${n1(g.end[0])} ${n1(g.end[1])}`;
   const lx = g.vertical ? g.mid[0] + 5 : g.mid[0];
   const ly = g.vertical ? g.mid[1] + 3.5 : g.mid[1] - 4;
-  return `<g class="c4-edge" data-from="${from}" data-to="${to}"><path class="c4-line" d="${d}" marker-end="url(#c4-arrow)"/><text class="c4-label" x="${n1(lx)}" y="${n1(ly)}" text-anchor="${g.vertical ? 'start' : 'middle'}">${esc(label)}</text></g>`;
+  const delay = ((index * 0.37) % 2.6).toFixed(2);
+  return `<g class="c4-edge" data-from="${from}" data-to="${to}"><path class="c4-line" d="${d}" marker-end="url(#c4-arrow)"/><path class="c4-flow" d="${d}" pathLength="100" style="animation-delay:-${delay}s"/><text class="c4-label" x="${n1(lx)}" y="${n1(ly)}" text-anchor="${g.vertical ? 'start' : 'middle'}">${esc(label)}</text></g>`;
 }
 
 /** The whole level as an SVG string, 360 units wide. */
@@ -196,6 +193,6 @@ export function renderLevel(level: C4Level): string {
   const boundary = b
     ? `<g class="c4-boundary"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="16"/><text x="${b.x + b.w - 12}" y="${b.y + b.h - 10}" text-anchor="end">${esc(b.title)}</text></g>`
     : '';
-  const edges = level.edges.map((e) => edgeSvg(level, e)).join('');
+  const edges = level.edges.map((e, i) => edgeSvg(level, e, i)).join('');
   return `<svg class="c4-svg" viewBox="0 0 ${VIEW_WIDTH} ${level.h}" role="group" aria-label="${esc(`${level.crumb}: C4 ${level.id} view`)}"><defs><marker id="c4-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z"/></marker></defs>${boundary}${edges}${level.nodes.map(nodeSvg).join('')}</svg>`;
 }

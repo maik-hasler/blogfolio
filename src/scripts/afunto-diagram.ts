@@ -44,16 +44,10 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
   const renderInfo = () => {
     const node = selected ? current.nodes.find((n) => n.id === selected) : undefined;
     info.replaceChildren();
-    if (node) {
-      const title = document.createElement('b');
-      title.textContent = `${node.title}. `;
-      info.append(title, node.text);
-    } else {
-      const hint = document.createElement('span');
-      hint.className = 'c4-hint';
-      hint.textContent = current.caption;
-      info.append(hint);
-    }
+    if (!node) return;
+    const title = document.createElement('b');
+    title.textContent = `${node.title}. `;
+    info.append(title, node.text);
   };
 
   const show = (id: LevelId, origin?: string) => {

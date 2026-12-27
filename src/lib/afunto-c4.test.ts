@@ -97,7 +97,7 @@ describe('edgeGeometry', () => {
 
 describe('renderLevel', () => {
   it('escapes text', () => {
-    const svg = renderLevel({ id: 'context', crumb: 'A & B', caption: '', h: 100, nodes: [{ id: 'x', kind: 'own', x: 0, y: 0, w: 50, h: 50, title: '<b>', tech: 'T', text: '' }], edges: [] });
+    const svg = renderLevel({ id: 'context', crumb: 'A & B', h: 100, nodes: [{ id: 'x', kind: 'own', x: 0, y: 0, w: 50, h: 50, title: '<b>', tech: 'T', text: '' }], edges: [] });
     expect(svg).toContain('&lt;b&gt;');
     expect(svg).toContain('A &amp; B');
     expect(svg).not.toContain('<b>');
