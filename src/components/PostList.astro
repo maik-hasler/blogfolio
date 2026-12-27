@@ -1,12 +1,13 @@
 ---
 import TagList from './ui/TagList.astro';
+import Glyph from './ui/Glyph.astro';
 import { formatDate } from '../lib/format';
 import { postUrl, type Post } from '../lib/posts';
 import { LOCALE, langFromPath } from '../i18n';
 import { useTranslations } from '../i18n/ui';
 
 /**
- * Posts as a ruled list: the date in its own column, then title, summary,
+ * Posts as a list: the date in its own column, then title, summary,
  * and tags. The whole row is the link; hovering it washes in a tint.
  */
 interface Props {
@@ -34,7 +35,7 @@ const dayMonth = (date: Date) => date.toLocaleDateString(LOCALE[lang], { day: 'n
           <p class="post__text">{post.data.description}</p>
           <TagList tags={post.data.tags} class="post__tags" />
         </div>
-        <span class="post__go" aria-hidden="true" title={t('post.read')}><span class="arr">→</span></span>
+        <span class="post__go" aria-hidden="true" title={t('post.read')}><Glyph name="arrow" class="post__arrow" /></span>
       </article>
     </li>
   ))}
@@ -126,28 +127,37 @@ const dayMonth = (date: Date) => date.toLocaleDateString(LOCALE[lang], { day: 'n
   .post :global(.post__tags) {
     margin-top: 0.7rem;
   }
+  /* The site's own arrow, no circle: it slides in on hover and takes the tone colour. */
   .post__go {
     display: none;
   }
   @media (min-width: 640px) {
     .post__go {
-      display: grid;
-      place-items: center;
-      width: 2.25rem;
-      height: 2.25rem;
-      margin-top: 0.1rem;
-      border: 1px solid var(--border);
-      border-radius: 50%;
+      display: block;
+      padding-top: 0.35rem;
       color: var(--muted);
-      transition: background 250ms ease, color 250ms ease, border-color 250ms ease;
+      opacity: 0.55;
+      transition: color 250ms ease, opacity 250ms ease;
     }
-    .post:hover .post__go {
-      border-color: var(--c-blog);
-      background: var(--c-blog);
-      color: #fff;
+    .post__go :global(.post__arrow) {
+      display: block;
+      width: 1.25rem;
+      height: 1.25rem;
+      transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
     }
-    .post:hover .arr {
-      transform: translateX(2px);
+    .post:hover .post__go,
+    .post:focus-within .post__go {
+      color: var(--c-blog);
+      opacity: 1;
+    }
+    .post:hover .post__go :global(.post__arrow),
+    .post:focus-within .post__go :global(.post__arrow) {
+      transform: translateX(4px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .post__go :global(.post__arrow) {
+        transition: none;
+      }
     }
   }
 </style>

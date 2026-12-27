@@ -335,15 +335,21 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     font-size: 1.05rem;
     color: var(--muted);
   }
-  /* Three short facts side by side, labelled in the tone colour. */
+  /* The facts read top to bottom like notes: a short label, then the line. */
   .about__facts {
     display: grid;
-    gap: 1rem 2rem;
+    gap: 0.7rem;
+    max-width: 44rem;
     margin: 1.6rem 0 0;
   }
-  @media (min-width: 900px) {
-    .about__facts {
-      grid-template-columns: repeat(3, 1fr);
+  .about__facts div {
+    display: grid;
+    gap: 0.15rem 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .about__facts div {
+      grid-template-columns: 8rem 1fr;
+      align-items: baseline;
     }
   }
   .about__facts dt {
@@ -351,7 +357,7 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     color: var(--tone);
   }
   .about__facts dd {
-    margin: 0.3rem 0 0;
+    margin: 0;
     font-size: 0.95rem;
     line-height: 1.55;
     color: var(--muted);
