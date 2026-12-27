@@ -23,6 +23,8 @@ a scrolling page, a plain menu, real subpages.
   `data-tone="blog"` and friends on an element; it then exposes `--tone`.
 - **Type:** Inter for text, IBM Plex Mono for labels, dates, and code.
   Sections open with their heading alone, no bracketed kicker above it.
+  Every section heading ends in a blue full stop (`.title-dot`), like the
+  name in the hero.
 - **Signature:** the Afunto diagram in the hero
   (`src/components/index/AfuntoDiagram.astro`). A functional view, no
   technology: business context, then the backend's functional modules and

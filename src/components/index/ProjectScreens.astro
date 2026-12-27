@@ -33,7 +33,7 @@ const { caption, screens } = sets[set];
   <div class="screens__fan">
     {screens.map((screen, index) => (
       <div class="screens__phone" style={`--n: ${index - (screens.length - 1) / 2}; --a: ${Math.abs(index - (screens.length - 1) / 2)}`}>
-        <Image src={screen.image} alt={screen.alt} widths={[270, 540]} sizes="9rem" class="screens__shot" />
+        <Image src={screen.image} alt={screen.alt} widths={[270, 540]} sizes="7.5rem" class="screens__shot" />
       </div>
     ))}
   </div>
@@ -52,7 +52,7 @@ const { caption, screens } = sets[set];
   /* --n runs from -1 to 1 (--a is its size): the outer phones tilt away and sit lower. */
   .screens__phone {
     flex: 0 0 auto;
-    width: min(9rem, 30vw);
+    width: min(7.5rem, 28vw);
     margin-inline: -0.6rem;
     overflow: hidden;
     border: 3px solid #1d2622;

@@ -11,12 +11,6 @@ export const AFUNTO_LINKS = {
   docs: 'https://maik-hasler.github.io/afunto/Architecture.html',
 };
 
-/** One fact in the home page's "About me": a label and a sentence. */
-export interface Detail {
-  label: string;
-  text: string;
-}
-
 /** Where people reach Maik; shared by both languages. */
 export const CONTACT_LINKS = [
   { url: LINKEDIN, label: 'LinkedIn' },
@@ -35,10 +29,10 @@ export interface Project {
 }
 
 export interface Profile {
-  intro: string;
+  /** "About me", one paragraph each: who I am, then what fills my days and evenings. */
+  intro: string[];
   /** The typed line under the name. */
   roles: string[];
-  details: Detail[];
   /** The line above the contact buttons. */
   contact: string;
   afunto: {
@@ -51,13 +45,11 @@ export interface Profile {
 }
 
 const en: Profile = {
-  intro: 'I’m a software architect at VRG in Oldenburg, Germany. I work on technical strategy, cloud migration, and the long-term health of our systems, and I train the next generation of software developers.',
-  roles: ['Software Architect', 'Trainer for apprentices', 'IHK Examiner'],
-  details: [
-    { label: 'Focus', text: 'Software architecture, .NET, TypeScript, cloud, PostgreSQL, and documentation as code with arc42.' },
-    { label: 'Teaching', text: 'I train software development apprentices at VRG and examine them at the IHK.' },
-    { label: 'Off duty', text: 'Magic: The Gathering, board games, and Path of Exile 2.' },
+  intro: [
+    'I’m a software architect at VRG in Oldenburg, Germany. I work on technical strategy, cloud migration, and the long-term health of our systems, and I train the next generation of software developers.',
+    'My focus is software architecture, .NET, TypeScript, the cloud, PostgreSQL, and documentation as code with arc42. I train software development apprentices at VRG and examine them at the IHK. Off duty, it’s Magic: The Gathering, board games, and Path of Exile 2.',
   ],
+  roles: ['Software Architect', 'Trainer for apprentices', 'IHK Examiner'],
   contact: 'Questions about architecture or training apprentices? Write to me.',
   afunto: {
     story: [
@@ -80,13 +72,11 @@ const en: Profile = {
 };
 
 const de: Profile = {
-  intro: 'Ich bin Softwarearchitekt bei der VRG in Oldenburg. Ich kümmere mich um technische Strategie, Cloud-Migration und darum, dass unsere Systeme langfristig gesund bleiben. Außerdem bilde ich angehende Softwareentwickler aus.',
-  roles: ['Softwarearchitekt', 'Ausbilder', 'IHK-Prüfer'],
-  details: [
-    { label: 'Schwerpunkte', text: 'Softwarearchitektur, .NET, TypeScript, Cloud, PostgreSQL und Dokumentation als Code mit arc42.' },
-    { label: 'Ausbildung', text: 'Ich bilde bei der VRG Fachinformatiker für Anwendungsentwicklung aus und prüfe sie bei der IHK.' },
-    { label: 'Freizeit', text: 'Magic: The Gathering, Brettspiele und Path of Exile 2.' },
+  intro: [
+    'Ich bin Softwarearchitekt bei der VRG in Oldenburg. Ich kümmere mich um technische Strategie, Cloud-Migration und darum, dass unsere Systeme langfristig gesund bleiben. Außerdem bilde ich angehende Softwareentwickler aus.',
+    'Meine Schwerpunkte sind Softwarearchitektur, .NET, TypeScript, Cloud, PostgreSQL und Dokumentation als Code mit arc42. Bei der VRG bilde ich Fachinformatiker für Anwendungsentwicklung aus und prüfe sie bei der IHK. Nach Feierabend: Magic: The Gathering, Brettspiele und Path of Exile 2.',
   ],
+  roles: ['Softwarearchitekt', 'Ausbilder', 'IHK-Prüfer'],
   contact: 'Fragen zu Architektur oder Ausbildung? Schreib mir.',
   afunto: {
     story: [

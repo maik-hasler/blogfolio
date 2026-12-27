@@ -92,16 +92,8 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   <section id="about" class="container-page block about reveal" data-tone="blog">
     <Image src={portrait} alt={t('portrait.alt')} width={320} height={320} class="about__img" />
     <div class="about__body">
-      <h2 class="about__title">{t('home.about.title')}</h2>
-      <p class="about__text">{profile.intro}</p>
-      <dl class="about__facts">
-        {profile.details.map((detail) => (
-          <div>
-            <dt>{detail.label}</dt>
-            <dd>{detail.text}</dd>
-          </div>
-        ))}
-      </dl>
+      <h2 class="about__title">{t('home.about.title')}<span class="title-dot" aria-hidden="true">.</span></h2>
+      {profile.intro.map((paragraph) => <p class="about__text">{paragraph}</p>)}
       <p class="about__contact">{profile.contact}</p>
       <div class="about__actions">
         {CONTACT_LINKS.map((link, index) => (
@@ -258,10 +250,12 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     flex-direction: column;
   }
   @media (min-width: 760px) {
+    /* Text and phones sit close together instead of each filling half the row. */
     .projects li.has-screens {
       grid-column: 1 / -1;
-      grid-template-columns: 1fr 1fr;
-      gap: 2.5rem;
+      grid-template-columns: minmax(0, 30rem) auto;
+      justify-content: start;
+      gap: 3.5rem;
       align-items: center;
     }
   }
@@ -323,34 +317,12 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   .about__text {
     max-width: 58ch;
     margin-top: 0.8rem;
+  }
+  .about__text + .about__text {
+    margin-top: 0.7rem;
+  }
+  .about__text {
     font-size: 1.05rem;
-    color: var(--muted);
-  }
-  /* The facts read top to bottom like notes: a short label, then the line. */
-  .about__facts {
-    display: grid;
-    gap: 0.7rem;
-    max-width: 44rem;
-    margin: 1.6rem 0 0;
-  }
-  .about__facts div {
-    display: grid;
-    gap: 0.15rem 1.25rem;
-  }
-  @media (min-width: 640px) {
-    .about__facts div {
-      grid-template-columns: 8rem 1fr;
-      align-items: baseline;
-    }
-  }
-  .about__facts dt {
-    font: 400 0.78rem var(--font-mono);
-    color: var(--tone);
-  }
-  .about__facts dd {
-    margin: 0;
-    font-size: 0.95rem;
-    line-height: 1.55;
     color: var(--muted);
   }
   .about__contact {

@@ -7,10 +7,10 @@
 ---
 
 <div class="divider container-page reveal" aria-hidden="true">
-  <svg viewBox="0 0 240 28" focusable="false">
-    <path class="divider__wave" d="M2 14C12 12 20 11 30 14S48 18 60 14S82 7 96 14S122 23 138 14S168 4 186 14S212 21 224 14" />
-    <circle class="divider__ring" cx="232" cy="14" r="4" />
-    <circle class="divider__dot" cx="232" cy="14" r="4" />
+  <svg viewBox="0 0 412 28" focusable="false">
+    <path class="divider__wave" d="M2 14C13.9 12.5 23.1 12.5 35 14C46.9 16.5 56.1 16.5 68 14C79.9 10.5 89.1 10.5 101 14C112.9 18.5 122.1 18.5 134 14C145.9 8.5 155.1 8.5 167 14C178.9 20.5 188.1 20.5 200 14C211.9 6.5 221.1 6.5 233 14C244.9 22.5 254.1 22.5 266 14C277.9 5.0 287.1 5.0 299 14C310.9 23.5 320.1 23.5 332 14C343.9 4.0 353.1 4.0 365 14C376.9 24.0 386.1 24.0 398 14" />
+    <circle class="divider__ring" cx="406" cy="14" r="4" />
+    <circle class="divider__dot" cx="406" cy="14" r="4" />
   </svg>
 </div>
 
@@ -22,11 +22,12 @@
   }
   .divider svg {
     display: block;
-    width: 15rem;
-    height: 1.75rem;
+    width: min(25.75rem, 100%);
+    height: auto;
+    aspect-ratio: 412 / 28;
     overflow: visible;
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 35%);
-    mask-image: linear-gradient(to right, transparent, #000 35%);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 45%);
+    mask-image: linear-gradient(to right, transparent, #000 45%);
   }
   .divider__wave {
     fill: none;
@@ -48,7 +49,7 @@
   }
   /* One soft ring when the dot lands, like a drop of ink. */
   :global(.js) .divider.reveal.is-in .divider__ring {
-    animation: divider-ring 1.1s ease-out 1.25s;
+    animation: divider-ring 1.1s ease-out 1.65s;
   }
   @keyframes divider-ring {
     from { opacity: 0.7; transform: scale(1); }
@@ -61,7 +62,7 @@
   }
   :global(.js) .divider.reveal svg {
     clip-path: inset(-1rem 100% -1rem -1rem);
-    transition: clip-path 1s cubic-bezier(0.5, 0, 0.2, 1) 0.1s;
+    transition: clip-path 1.4s cubic-bezier(0.5, 0, 0.2, 1) 0.1s;
   }
   :global(.js) .divider.reveal.is-in svg {
     clip-path: inset(-1rem -1rem -1rem -1rem);
@@ -70,7 +71,7 @@
     transform-box: fill-box;
     transform-origin: center;
     transform: scale(0);
-    transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) 1s;
+    transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) 1.4s;
   }
   :global(.js) .divider.reveal.is-in .divider__dot {
     transform: scale(1);

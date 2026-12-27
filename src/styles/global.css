@@ -105,6 +105,11 @@
   [data-tone='blog'] { --tone: var(--c-blog); }
   [data-tone='skills'] { --tone: var(--c-skills); }
 
+  /* The blue full stop that ends the name in the hero and every section heading. */
+  .title-dot {
+    color: var(--c-blog);
+  }
+
   html {
     scroll-behavior: smooth;
     /* Anchor targets land below the sticky header, not behind it. */
