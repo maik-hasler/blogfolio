@@ -26,16 +26,24 @@ const t = useTranslations(langFromPath(Astro.url.pathname));
     </p>
   </figcaption>
 
-  <nav class="c4__crumbs" data-c4-crumbs aria-label={t('c4.levels')}><span aria-current="step">{first.crumb}</span></nav>
-  <div class="c4__stage" data-c4-stage style={`aspect-ratio: ${VIEW_WIDTH} / ${first.h}`}>
-    <div class="c4-layer" set:html={renderLevel(first)} />
+  <div class="c4__box">
+    <nav class="c4__crumbs" data-c4-crumbs aria-label={t('c4.levels')}><span aria-current="step">{first.crumb}</span></nav>
+    <div class="c4__stage" data-c4-stage style={`aspect-ratio: ${VIEW_WIDTH} / ${first.h}`}>
+      <div class="c4-layer" set:html={renderLevel(first)} />
+    </div>
+    <p class="c4__info" data-c4-info aria-live="polite"></p>
   </div>
-  <p class="c4__info" data-c4-info aria-live="polite"></p>
 
-  <p class="c4__links">
-    <a href={AFUNTO_LINKS.docs} target="_blank" rel="noopener noreferrer">{t('c4.docs')} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
-    <a href={AFUNTO_LINKS.repo} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
-  </p>
+  <div class="c4__foot">
+    <svg class="c4__curl c4__curl--up" viewBox="0 0 44 50" aria-hidden="true" focusable="false">
+      <path class="c4__curl-line" d="M40 44C24 46 10 40 12 28C14 18 26 20 22 28C18 36 6 26 8 8" />
+      <path class="c4__curl-head" d="M3 13L8 6.5L13.5 12" />
+    </svg>
+    <p class="c4__links">
+      <a href={AFUNTO_LINKS.docs} target="_blank" rel="noopener noreferrer">{t('c4.docs')} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
+      <a href={AFUNTO_LINKS.repo} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
+    </p>
+  </div>
 </figure>
 
 <script>
@@ -44,15 +52,21 @@ const t = useTranslations(langFromPath(Astro.url.pathname));
 </script>
 
 <style>
+  /* Two layers: the diagram sits in the box, the notes around it point in. */
   .c4 {
     margin: 0;
-    padding: 1.1rem 0.9rem 0.9rem;
+  }
+  .c4__box {
+    position: relative;
+    padding: 0.4rem 0.9rem 0.6rem;
     border: 1px solid var(--border);
     border-radius: 1.5rem;
     background: var(--surface);
     box-shadow: 0 1px 2px rgb(40 30 10 / 0.04), 0 12px 40px rgb(40 30 10 / 0.06);
   }
   .c4__head {
+    position: relative;
+    z-index: 1;
     padding-inline: 0.25rem;
   }
   .c4__title {
@@ -62,19 +76,19 @@ const t = useTranslations(langFromPath(Astro.url.pathname));
   }
   /* A handwritten-style margin note that points down into the diagram. */
   .c4__note {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: start;
-    gap: 0.4rem;
-    margin: 0.4rem 0 0;
+    position: relative;
+    margin: 0.4rem 0 1rem;
+    padding-right: 4.5rem;
     font-size: 0.92rem;
     font-style: italic;
     line-height: 1.45;
     color: var(--muted);
   }
   .c4__curl {
-    width: 4rem;
-    margin: 0.5rem 0 -1.75rem;
+    position: absolute;
+    right: 0.75rem;
+    bottom: -2.6rem;
+    width: 3.75rem;
     overflow: visible;
   }
   .c4__curl path {
@@ -128,13 +142,28 @@ const t = useTranslations(langFromPath(Astro.url.pathname));
   .c4__info :global(b) {
     font-weight: 650;
   }
+  .c4__foot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.35rem;
+    margin-top: 0.15rem;
+    padding-left: 1.5rem;
+  }
+  .c4__curl.c4__curl--up {
+    position: static;
+    flex-shrink: 0;
+    width: 2.75rem;
+    margin-top: -1.6rem;
+  }
   .c4__links {
     display: flex;
     gap: 1.1rem;
-    padding: 0.75rem 0.25rem 0.1rem;
-    border-top: 1px solid var(--border);
-    font-size: 0.875rem;
-    font-weight: 550;
+    padding-bottom: 0.1rem;
+    font-size: 0.9rem;
+    font-style: italic;
+    font-weight: 500;
   }
   .c4__links a {
     color: var(--muted);
