@@ -58,7 +58,7 @@ const en: Profile = {
   afunto: {
     story: [
       'Afunto started as a side project: a platform that matches volunteers with local needs, one time slot at a time.',
-      'Product development is on hold for now. The repository is still my sandbox, the place where I try out new tools and ideas on a real codebase instead of a toy example, and I keep working on it.',
+      'Product development is on hold for now. Today Afunto is my sandbox for trying out new ideas: new tools and approaches on a real codebase instead of a toy example. I keep working on it.',
     ],
     learnings: [
       { title: 'AI-assisted development', text: 'Coding agents with project rules, review agents for architecture, accessibility, migrations, and translations, hooks that guard generated code, and MCP servers in the dev loop.' },
@@ -88,7 +88,7 @@ const de: Profile = {
   afunto: {
     story: [
       'Afunto begann als Nebenprojekt: eine Plattform, die Ehrenamtliche mit Bedarf vor Ort zusammenbringt, Zeitfenster für Zeitfenster.',
-      'Die Produktentwicklung ruht vorerst. Das Repository bleibt meine Sandbox, der Ort, an dem ich neue Werkzeuge und Ideen an einer echten Codebasis ausprobiere statt an einem Spielzeugbeispiel. Daran arbeite ich weiter.',
+      'Die Produktentwicklung ruht vorerst. Heute ist Afunto meine Sandbox für neue Ideen: neue Werkzeuge und Ansätze an einer echten Codebasis statt an einem Spielzeugbeispiel. Daran arbeite ich weiter.',
     ],
     learnings: [
       { title: 'KI-gestützte Entwicklung', text: 'Coding-Agents mit Projektregeln, Review-Agents für Architektur, Barrierefreiheit, Migrationen und Übersetzungen, Hooks, die generierten Code schützen, und MCP-Server im Entwicklungsalltag.' },
