@@ -44,6 +44,7 @@ const en = {
   'hero.about': 'About me',
 
   'c4.aria': 'Interactive architecture diagram of Afunto',
+  'c4.heading': 'Explore {name} here',
   'c4.sub': 'An open-source platform that matches volunteers with local needs, and my sandbox for new ideas. Tap a box to look inside.',
   'c4.docs': 'Architecture docs',
   'c4.levels': 'Diagram level',
@@ -118,6 +119,7 @@ const de: Record<UiKey, string> = {
   'hero.about': 'Über mich',
 
   'c4.aria': 'Interaktives Architekturdiagramm von Afunto',
+  'c4.heading': 'Entdecke {name} hier',
   'c4.sub': 'Eine Open-Source-Plattform, die Ehrenamtliche mit Bedarf vor Ort zusammenbringt, und meine Sandbox für neue Ideen. Klick eine Box an, um hineinzusehen.',
   'c4.docs': 'Architekturdoku',
   'c4.levels': 'Diagrammebene',
