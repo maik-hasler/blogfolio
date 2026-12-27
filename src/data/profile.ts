@@ -69,7 +69,8 @@ const en: Profile = {
     ],
   },
   projects: [
-    { title: 'Khaart', text: 'I play Magic and sell cards on Cardmarket. Listing them one by one took forever, and with thousands of cards in boxes I never knew where one was. Khaart lists cards in a few clicks and remembers which box each one is in.' },
+    { title: 'Khaart', text: 'A scan app for Magic cards: point the phone camera at a card and Khaart recognises it, then keeps track of my collection and which box each card is in. Listing cards on Cardmarket is built in too. I wanted to scan cards instead of typing them in.' },
+    { title: 'Skin sniper', text: 'Bots that watched Counter-Strike skin markets, bought skins below their usual price within seconds, and resold them. C# and Selenium. The code is gone; the Selenium helpers I wrote for it live on as my library SeleniumSharper.', url: 'https://github.com/maik-hasler/SeleniumSharper', linkLabel: 'SeleniumSharper' },
     { title: 'Blogfolio', text: 'This site. I wanted one place for my articles and a page that shows how I think about architecture, built and maintained in the open.', url: 'https://github.com/maik-hasler/blogfolio' },
     { title: 'More on GitHub', text: 'Smaller tools, old school projects, and learning material for software development apprentices.', url: GITHUB, linkLabel: 'github.com/maik-hasler' },
   ],
@@ -96,7 +97,8 @@ const de: Profile = {
     ],
   },
   projects: [
-    { title: 'Khaart', text: 'Ich spiele Magic und verkaufe Karten auf Cardmarket. Jede Karte einzeln einzustellen hat ewig gedauert, und bei Tausenden Karten in Kisten wusste ich nie, wo eine liegt. Khaart stellt Karten mit wenigen Klicks ein und merkt sich, in welcher Kiste jede liegt.' },
+    { title: 'Khaart', text: 'Eine Scan-App für Magic-Karten: Handykamera auf die Karte halten, Khaart erkennt sie und verwaltet meine Sammlung samt der Kiste, in der jede Karte liegt. Karten auf Cardmarket einstellen kann sie auch. Ich wollte Karten scannen statt abtippen.' },
+    { title: 'Skin-Sniper', text: 'Bots, die Märkte für Counter-Strike-Skins beobachtet, Skins unter ihrem üblichen Preis binnen Sekunden gekauft und weiterverkauft haben. C# und Selenium. Der Code ist weg; die Selenium-Helfer dafür leben als meine Bibliothek SeleniumSharper weiter.', url: 'https://github.com/maik-hasler/SeleniumSharper', linkLabel: 'SeleniumSharper' },
     { title: 'Blogfolio', text: 'Diese Seite. Ich wollte einen Ort für meine Artikel und eine Seite, die zeigt, wie ich über Architektur denke, offen entwickelt.', url: 'https://github.com/maik-hasler/blogfolio' },
     { title: 'Mehr auf GitHub', text: 'Kleinere Werkzeuge, alte Schulprojekte und Lernmaterial für Fachinformatiker für Anwendungsentwicklung.', url: GITHUB, linkLabel: 'github.com/maik-hasler' },
   ],

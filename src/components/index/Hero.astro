@@ -91,6 +91,18 @@ const { roles } = getProfile(lang);
     margin-top: 1.75rem;
   }
   .hero__dot {
+    display: inline-block;
     color: var(--c-blog);
+    animation: hero-dot 0.7s 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+  /* The full stop lands last, with a small bounce. */
+  @keyframes hero-dot {
+    from { opacity: 0; transform: translateY(-0.4em) scale(0.3); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__dot {
+      animation: none;
+    }
   }
 </style>

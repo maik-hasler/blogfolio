@@ -20,7 +20,7 @@ const note = t('blog.englishOnly');
   <section class="container-page page">
     <SectionHead as="h1" title={t('blog.title')} tone="blog" />
     <p class="lede reveal">{t('blog.lede', { n: posts.length })}{note && <> {note}</>}</p>
-    <div class="page__list"><PostList posts={posts} full headingLevel="h2" /></div>
+    <div class="page__list"><PostList posts={posts} headingLevel="h2" /></div>
   </section>
 </Base>
 
