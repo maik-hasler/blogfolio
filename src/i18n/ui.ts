@@ -44,9 +44,7 @@ const en = {
   'hero.about': 'About me',
 
   'c4.aria': 'Interactive architecture diagram of Afunto',
-  'c4.label': '[Case study · open source]',
-  'c4.title': 'architecture',
-  'c4.sub': 'My open-source sandbox, built as a volunteer platform. Explore it from system context down to components.',
+  'c4.sub': 'An open-source platform that matches volunteers with local needs, and my sandbox for new ideas. Tap a box to look inside.',
   'c4.docs': 'Architecture docs',
   'c4.levels': 'Diagram level',
 
@@ -120,9 +118,7 @@ const de: Record<UiKey, string> = {
   'hero.about': 'Über mich',
 
   'c4.aria': 'Interaktives Architekturdiagramm von Afunto',
-  'c4.label': '[Fallbeispiel · Open Source]',
-  'c4.title': 'Architektur',
-  'c4.sub': 'Meine Open-Source-Sandbox, gebaut als Plattform für Ehrenamtliche. Klick dich vom Systemkontext bis zu den Komponenten.',
+  'c4.sub': 'Eine Open-Source-Plattform, die Ehrenamtliche mit Bedarf vor Ort zusammenbringt, und meine Sandbox für neue Ideen. Klick eine Box an, um hineinzusehen.',
   'c4.docs': 'Architekturdoku',
   'c4.levels': 'Diagrammebene',
 

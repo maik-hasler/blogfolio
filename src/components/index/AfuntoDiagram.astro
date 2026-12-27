@@ -15,8 +15,7 @@ const t = useTranslations(langFromPath(Astro.url.pathname));
 
 <figure class="c4 reveal" data-afunto aria-label={t('c4.aria')}>
   <figcaption class="c4__head">
-    <p class="label" data-tone="blog">{t('c4.label')}</p>
-    <p class="c4__title"><b>Afunto</b> {t('c4.title')}</p>
+    <p class="c4__title">Afunto</p>
     <p class="c4__note">
       <span data-c4-info aria-live="polite">{t('c4.sub')}</span>
       <svg class="c4__curl" viewBox="0 0 64 60" aria-hidden="true" focusable="false">
@@ -73,9 +72,10 @@ const t = useTranslations(langFromPath(Astro.url.pathname));
     padding-inline: 0.25rem;
   }
   .c4__title {
-    margin-top: 0.25rem;
-    font-size: 1.2rem;
-    letter-spacing: -0.015em;
+    font-size: 1.5rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    color: var(--c-blog);
   }
   /* A handwritten-style margin note that points down into the diagram. */
   .c4__note {
