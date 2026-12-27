@@ -11,7 +11,7 @@ export const DEFAULT_LANG: Lang = 'en';
 export const LOCALE: Record<Lang, string> = { en: 'en-GB', de: 'de-DE' };
 
 /** Paths that have a German version. Everything else is English only. */
-const TRANSLATED = ['/', '/about/', '/blog/'];
+const TRANSLATED = ['/', '/blog/'];
 
 const withSlash = (path: string) => (path.endsWith('/') ? path : `${path}/`);
 
@@ -24,7 +24,7 @@ export function stripLang(pathname: string): string {
   return withSlash(pathname.replace(/^\/de(?=\/|$)/, '') || '/');
 }
 
-/** `path` (written without prefix, e.g. "/about/") as seen in `lang`. */
+/** `path` (written without prefix, e.g. "/blog/") as seen in `lang`. */
 export function localizePath(path: string, lang: Lang): string {
   const bare = stripLang(path);
   if (lang === DEFAULT_LANG || !TRANSLATED.includes(bare)) return bare;

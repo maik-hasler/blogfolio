@@ -7,8 +7,8 @@ a scrolling page, a plain menu, real subpages.
 
 ## Direction
 
-- **Navigation:** a normal site. Header links to Home, Blog, and About (expertise,
-  interests),
+- **Navigation:** a normal site. Header links to Home and Blog; "About me" is
+  the last section of the home page,
   plus search and the theme toggle. Every piece of content is reachable
   without touching the diagram.
 - **Themes:** light and dark, switchable in the header. The first visit follows

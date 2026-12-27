@@ -13,7 +13,7 @@ too. Deployed to GitHub Pages on pushes to `main`
 ## Design
 
 The site is a personal, editorial portfolio with a normal scrolling layout
-and real subpages (`/blog/`, `/about/`). Its visual signature is
+and a real blog subpage (`/blog/`); "About me" is a section on the home page. Its visual signature is
 an explorable C4 diagram of Afunto, Maik's open-source side project, in the
 hero. The rest should feel like Maik's own notes, not a row of card-shaped UI. `docs/design.md` is the
 source of truth for the visual direction and tokens (`src/styles/global.css`).
@@ -31,11 +31,11 @@ needs Playwright).
   component's scoped rule wins over a `class` passed in from outside. Put
   tone variants on `data-tone` and select on that.
 - English is the default language at `/`; German lives under `/de/` for
-  home, about, and the blog index. Blog posts are English only. UI strings
+  home and the blog index. Blog posts are English only. UI strings
   live in `src/i18n/ui.ts`, path helpers in `src/i18n/index.ts`; page bodies
   are `src/components/pages/*Page.astro`, rendered once per language.
 - Icons are the site's own (`src/components/ui/Glyph.astro`), no icon library.
-- Profile content (intro, skills, interests) lives in `src/data/profile.ts`,
+- Profile content (intro, about details, projects) lives in `src/data/profile.ts`,
   once per language (`getProfile(lang)`).
   The Afunto diagram data lives in `src/lib/afunto-c4.ts`; take changes from
   Afunto's arc42 docs, never invent components.

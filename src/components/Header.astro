@@ -12,7 +12,6 @@ const other = lang === 'en' ? 'de' : 'en';
 const links = [
   { url: localizePath('/', lang), label: t('nav.home') },
   { url: localizePath('/blog/', lang), label: t('nav.blog') },
-  { url: localizePath('/about/', lang), label: t('nav.about') },
 ];
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const blogRoots = ['/blog/', '/de/blog/'];

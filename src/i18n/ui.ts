@@ -4,15 +4,12 @@ import type { Lang } from './index';
 const en = {
   'meta.home.title': 'Maik Hasler | Software Architect and Trainer from Oldenburg',
   'meta.home.description': 'Maik Hasler is a software architect, trainer, and IHK examiner in Oldenburg, Germany. Writing about .NET, architecture, and the decisions in between.',
-  'meta.about.title': 'About | Maik Hasler',
-  'meta.about.description': 'Maik Hasler: software architect, trainer, and IHK examiner in Oldenburg. Expertise and interests.',
   'meta.blog.title': 'Blog | Maik Hasler',
   'meta.blog.description': 'Posts by Maik Hasler about .NET, software architecture, domain-driven design, and documentation.',
 
   'nav.main': 'Main navigation',
   'nav.home': 'Home',
   'nav.blog': 'Blog',
-  'nav.about': 'About',
   'nav.homeLink': ', home',
   'nav.skip': 'Skip to content',
   'lang.switch': 'Deutsch',
@@ -56,13 +53,8 @@ const en = {
   'home.posts.title': 'Latest posts',
   'home.posts.more': 'All posts',
   'home.about.title': 'About me',
-  'home.about.more': 'More about me',
   'portrait.alt': 'Portrait of Maik',
 
-  'about.title': 'About',
-  'about.skills.title': 'Expertise',
-  'about.skills.lede': 'The areas I work in, and how they come together in architecture.',
-  'about.personal.title': 'Beyond work',
 
   'blog.title': 'Blog',
   'blog.lede': '{n} articles on .NET, software architecture, domain-driven design, and documentation.',
@@ -75,15 +67,12 @@ export type UiKey = keyof typeof en;
 const de: Record<UiKey, string> = {
   'meta.home.title': 'Maik Hasler | Softwarearchitekt und Ausbilder aus Oldenburg',
   'meta.home.description': 'Maik Hasler ist Softwarearchitekt, Ausbilder und IHK-Prüfer in Oldenburg. Er schreibt über .NET, Softwarearchitektur und technische Entscheidungen.',
-  'meta.about.title': 'Über mich | Maik Hasler',
-  'meta.about.description': 'Maik Hasler: Softwarearchitekt, Ausbilder und IHK-Prüfer in Oldenburg. Schwerpunkte und Interessen.',
   'meta.blog.title': 'Blog | Maik Hasler',
   'meta.blog.description': 'Artikel von Maik Hasler über .NET, Softwarearchitektur, Domain-Driven Design und Dokumentation.',
 
   'nav.main': 'Hauptnavigation',
   'nav.home': 'Start',
   'nav.blog': 'Blog',
-  'nav.about': 'Über mich',
   'nav.homeLink': ', Startseite',
   'nav.skip': 'Zum Inhalt springen',
   'lang.switch': 'English',
@@ -127,13 +116,8 @@ const de: Record<UiKey, string> = {
   'home.posts.title': 'Neueste Artikel',
   'home.posts.more': 'Alle Artikel',
   'home.about.title': 'Über mich',
-  'home.about.more': 'Mehr über mich',
   'portrait.alt': 'Porträt von Maik',
 
-  'about.title': 'Über mich',
-  'about.skills.title': 'Schwerpunkte',
-  'about.skills.lede': 'Die Bereiche, in denen ich arbeite, und wie sie in der Architektur zusammenlaufen.',
-  'about.personal.title': 'Neben der Arbeit',
 
   'blog.title': 'Blog',
   'blog.lede': '{n} Artikel über .NET, Softwarearchitektur, Domain-Driven Design und Dokumentation.',

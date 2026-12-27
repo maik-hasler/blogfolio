@@ -1,5 +1,5 @@
 /**
- * Maik's profile: the single source for the home and about pages.
+ * Maik's profile: the single source for the home page.
  * Links are shared; everything a visitor reads exists once per language.
  */
 import type { Lang } from '../i18n';
@@ -11,16 +11,11 @@ export const AFUNTO_LINKS = {
   docs: 'https://maik-hasler.github.io/afunto/Architecture.html',
 };
 
-export interface Skill {
-  title: string;
+/** One line in the home page's "About me": a label and a sentence, maybe with links. */
+export interface Detail {
+  label: string;
   text: string;
-}
-
-export interface OffDuty {
-  title: string;
-  kicker: string;
-  text: string;
-  link?: { url: string; label: string };
+  links?: { url: string; label: string }[];
 }
 
 /** A side project next to Afunto: why it exists and where to find it. Without `url` it is private. */
@@ -36,9 +31,7 @@ export interface Profile {
   intro: string;
   /** The typed line under the name. */
   roles: string[];
-  /** The first skill is the one the others feed into. */
-  skills: [Skill, ...Skill[]];
-  offDuty: OffDuty[];
+  details: Detail[];
   afunto: {
     /** Why Afunto exists. Product work is paused; the repository stays a sandbox. */
     story: string[];
@@ -51,19 +44,11 @@ export interface Profile {
 const en: Profile = {
   intro: 'I’m a software architect at VRG in Oldenburg, Germany. I work on technical strategy, cloud migration, and the long-term health of our systems, and I train the next generation of software developers.',
   roles: ['Software Architect', 'Trainer for apprentices', 'IHK Examiner'],
-  skills: [
-    { title: 'Architecture', text: 'Technical strategy, cloud migration, and managing technical debt.' },
-    { title: '.NET', text: 'My primary stack since the start of my career.' },
-    { title: 'TypeScript', text: 'Web frontends and tooling.' },
-    { title: 'Cloud', text: 'Cloud services, containers, and CI/CD pipelines.' },
-    { title: 'PostgreSQL', text: 'Relational data modeling and operations.' },
-    { title: 'Mentoring', text: 'Training apprentices and examining at the IHK.' },
-    { title: 'Documentation', text: 'Architecture documentation with arc42 and diagrams as code.' },
-  ],
-  offDuty: [
-    { title: 'Games', kicker: 'Interests', text: 'Magic: The Gathering, board games, and Path of Exile 2.' },
-    { title: 'Afunto', kicker: 'Open source', text: 'My sandbox for AI-assisted development, software architecture, and documentation. Its architecture is shown on the home page.', link: { url: AFUNTO_LINKS.repo, label: 'View on GitHub' } },
-    { title: 'Get in touch', kicker: 'Contact', text: 'For questions about software architecture or training apprentices, reach me on LinkedIn.', link: { url: LINKEDIN, label: 'LinkedIn profile' } },
+  details: [
+    { label: 'Focus', text: 'Software architecture, .NET, TypeScript, cloud, PostgreSQL, and documentation as code with arc42.' },
+    { label: 'Teaching', text: 'I train software development apprentices at VRG and examine them at the IHK.' },
+    { label: 'Off duty', text: 'Magic: The Gathering, board games, and Path of Exile 2.' },
+    { label: 'Contact', text: 'Questions about architecture or training apprentices? Write to me.', links: [{ url: LINKEDIN, label: 'LinkedIn' }, { url: GITHUB, label: 'GitHub' }] },
   ],
   afunto: {
     story: [
@@ -86,19 +71,11 @@ const en: Profile = {
 const de: Profile = {
   intro: 'Ich bin Softwarearchitekt bei der VRG in Oldenburg. Ich kümmere mich um technische Strategie, Cloud-Migration und darum, dass unsere Systeme langfristig gesund bleiben. Außerdem bilde ich angehende Softwareentwickler aus.',
   roles: ['Softwarearchitekt', 'Ausbilder', 'IHK-Prüfer'],
-  skills: [
-    { title: 'Architektur', text: 'Technische Strategie, Cloud-Migration und der Umgang mit technischen Schulden.' },
-    { title: '.NET', text: 'Mein Haupt-Stack seit Beginn meiner Laufbahn.' },
-    { title: 'TypeScript', text: 'Web-Frontends und Tooling.' },
-    { title: 'Cloud', text: 'Cloud-Dienste, Container und CI/CD-Pipelines.' },
-    { title: 'PostgreSQL', text: 'Relationale Datenmodellierung und Betrieb.' },
-    { title: 'Ausbildung', text: 'Auszubildende begleiten und bei der IHK prüfen.' },
-    { title: 'Dokumentation', text: 'Architekturdoku mit arc42 und Diagrammen als Code.' },
-  ],
-  offDuty: [
-    { title: 'Spiele', kicker: 'Interessen', text: 'Magic: The Gathering, Brettspiele und Path of Exile 2.' },
-    { title: 'Afunto', kicker: 'Open Source', text: 'Meine Sandbox für KI-gestützte Entwicklung, Softwarearchitektur und Dokumentation. Die Architektur steht auf der Startseite.', link: { url: AFUNTO_LINKS.repo, label: 'Auf GitHub ansehen' } },
-    { title: 'Kontakt', kicker: 'Kontakt', text: 'Fragen zu Softwarearchitektur oder zur Ausbildung? Schreib mir auf LinkedIn.', link: { url: LINKEDIN, label: 'LinkedIn-Profil' } },
+  details: [
+    { label: 'Schwerpunkte', text: 'Softwarearchitektur, .NET, TypeScript, Cloud, PostgreSQL und Dokumentation als Code mit arc42.' },
+    { label: 'Ausbildung', text: 'Ich bilde bei der VRG Fachinformatiker für Anwendungsentwicklung aus und prüfe sie bei der IHK.' },
+    { label: 'Freizeit', text: 'Magic: The Gathering, Brettspiele und Path of Exile 2.' },
+    { label: 'Kontakt', text: 'Fragen zu Architektur oder Ausbildung? Schreib mir.', links: [{ url: LINKEDIN, label: 'LinkedIn' }, { url: GITHUB, label: 'GitHub' }] },
   ],
   afunto: {
     story: [

@@ -70,12 +70,24 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     <PostList posts={latest} />
   </section>
 
-  <section class="container-page block about reveal" data-tone="about">
+  <section id="about" class="container-page block about reveal" data-tone="about">
     <Image src={portrait} alt={t('portrait.alt')} width={192} height={192} class="about__img" />
     <div>
       <h2 class="about__title">{t('home.about.title')}</h2>
       <p class="about__text">{profile.intro}</p>
-      <a class="about__more" href={localizePath('/about/', lang)}>{t('home.about.more')} <span class="arr" aria-hidden="true">→</span></a>
+      <dl class="about__facts">
+        {profile.details.map((detail) => (
+          <div>
+            <dt>{detail.label}</dt>
+            <dd>
+              {detail.text}
+              {detail.links?.map((link) => (
+                <> <a href={link.url} target="_blank" rel="noopener noreferrer">{link.label} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a></>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   </section>
 </Base>
@@ -255,12 +267,38 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     margin-block: 0.75rem 0.9rem;
     color: var(--muted);
   }
-  .about__more {
-    font-size: 0.94rem;
-    font-weight: 550;
+  #about {
+    scroll-margin-top: 4rem;
+  }
+  .about__facts {
+    display: grid;
+    gap: 0.7rem;
+    max-width: 60ch;
+    margin: 0;
+  }
+  .about__facts div {
+    display: grid;
+    gap: 0.1rem 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .about__facts div {
+      grid-template-columns: 7.5rem 1fr;
+    }
+  }
+  .about__facts dt {
+    padding-top: 0.2rem;
+    font: 400 0.78rem var(--font-mono);
+    color: var(--tone);
+  }
+  .about__facts dd {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
     color: var(--muted);
   }
-  .about__more:hover {
+  .about__facts a {
+    font-style: italic;
+    font-weight: 500;
     color: var(--text);
   }
 </style>

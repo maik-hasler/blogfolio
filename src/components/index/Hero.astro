@@ -20,7 +20,7 @@ const { roles } = getProfile(lang);
     </p>
     <div class="hero__cta">
       <a class="btn btn-solid" href={localizePath('/blog/', lang)}>{t('hero.blog')} <span class="arr" aria-hidden="true">→</span></a>
-      <a class="btn btn-ghost" href={localizePath('/about/', lang)}>{t('hero.about')}</a>
+      <a class="btn btn-ghost" href={`${localizePath('/', lang)}#about`}>{t('hero.about')}</a>
     </div>
   </div>
   <AfuntoDiagram />
