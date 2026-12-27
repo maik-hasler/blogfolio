@@ -49,9 +49,8 @@ a scrolling page, a plain menu, real subpages.
   desktop the window stands beside the story, under a note whose short
   dotted arrow (the swoop's style) points into it; on phones it follows
   the story. There is no list of lessons: the story carries that, and one
-  architecture decision stands below story and preview like a pull quote
-  (mono label linking the ADR in the margin, the decision large behind a
-  blue rule, its price; no box).
+  architecture decision follows below story and preview as a plain
+  paragraph ending in a link to its ADR (no label, rule or box).
   A toggle in its bar enlarges the window over the page and shrinks it
   again (also Escape or a click on the backdrop); while enlarged, the rest
   of the page is inert.

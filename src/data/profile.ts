@@ -35,7 +35,7 @@ export interface Profile {
     /** Why Afunto exists. Product work is paused; the repository stays a sandbox. */
     story: string[];
     /** One architecture decision Maik would make again, from Afunto's ADRs. Shown after the first story paragraph. */
-    decision: { adr: number; url: string; text: string; price: string };
+    decision: { adr: number; url: string; text: string };
   };
   projects: Project[];
 }
@@ -54,8 +54,7 @@ const en: Profile = {
     decision: {
       adr: 5,
       url: 'https://github.com/maik-hasler/afunto/blob/main/docs/ADRs/5_map_and_geocoding_request_proxying.adoc',
-      text: 'Map tiles and city search go through Afunto\'s own backend, so OpenStreetMap never sees a visitor\'s IP address. I would decide the same way again.',
-      price: 'the map now depends on the backend.',
+      text: 'One decision I would make again: map tiles and city search go through Afunto\'s own backend, so OpenStreetMap never sees a visitor\'s IP address. The price is that the map now depends on the backend.',
     },
   },
   projects: [
@@ -80,8 +79,7 @@ const de: Profile = {
     decision: {
       adr: 5,
       url: 'https://github.com/maik-hasler/afunto/blob/main/docs/ADRs/5_map_and_geocoding_request_proxying.adoc',
-      text: 'Kartenkacheln und Ortssuche laufen über Afuntos eigenes Backend, so sieht OpenStreetMap nie die IP-Adresse der Besucher. Ich würde wieder so entscheiden.',
-      price: 'Die Karte hängt jetzt am Backend.',
+      text: 'Eine Entscheidung, die ich wieder so treffen würde: Kartenkacheln und Ortssuche laufen über Afuntos eigenes Backend, so sieht OpenStreetMap nie die IP-Adresse der Besucher. Der Preis: Die Karte hängt jetzt am Backend.',
     },
   },
   projects: [

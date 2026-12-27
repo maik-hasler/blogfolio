@@ -63,16 +63,11 @@ const latest = (await getPublishedPosts()).slice(0, 3);
         <AfuntoPreview class="sandbox__preview reveal" />
       </div>
     </div>
-    <!-- One real decision, set apart below the story like a pull quote from the docs. -->
-    <figure class="decision reveal">
-      <figcaption class="decision__label">
-        {t('afunto.decision')} · <a href={profile.afunto.decision.url} target="_blank" rel="noopener noreferrer">ADR {profile.afunto.decision.adr} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
-      </figcaption>
-      <div>
-        <p class="decision__text">{profile.afunto.decision.text}</p>
-        <p class="decision__price"><b>{t('afunto.price')}</b> {profile.afunto.decision.price}</p>
-      </div>
-    </figure>
+    <!-- One real decision, in plain prose below the story. -->
+    <p class="decision reveal">
+      {profile.afunto.decision.text}
+      <a href={profile.afunto.decision.url} target="_blank" rel="noopener noreferrer">ADR {profile.afunto.decision.adr} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
+    </p>
   </section>
 
   <section class="container-page block">
@@ -211,53 +206,18 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   #afunto :global(.sandbox__preview) {
     margin-top: 0.75rem;
   }
-  /* The decision: below the story, label in the margin, the statement large. No box. */
   .decision {
-    display: grid;
-    gap: 0.6rem;
-    margin: 3.5rem 0 0;
-    padding-left: 1.25rem;
-    border-left: 2px solid var(--c-blog);
+    max-width: 52ch;
+    margin-top: 2.5rem;
+    font-size: var(--text-prose);
   }
-  @media (min-width: 900px) {
-    .decision {
-      grid-template-columns: 11rem minmax(0, 46rem);
-      gap: 2rem;
-      padding-left: 0;
-      border-left: 0;
-    }
-    .decision > div {
-      padding-left: 1.5rem;
-      border-left: 2px solid var(--c-blog);
-    }
-  }
-  .decision__label {
-    padding-top: 0.35rem;
-    font: 500 var(--text-meta) var(--font-mono);
-    color: var(--muted);
-  }
-  .decision__label a {
+  .decision a {
     color: var(--c-blog);
+    font-weight: 550;
     text-underline-offset: 0.2em;
   }
-  .decision__label a:hover {
+  .decision a:hover {
     text-decoration: underline;
-  }
-  .decision__text {
-    font-size: var(--text-heading);
-    font-weight: 550;
-    line-height: 1.4;
-    letter-spacing: -0.01em;
-    text-wrap: pretty;
-  }
-  .decision__price {
-    margin-top: 0.5rem;
-    font-size: var(--text-body);
-    color: var(--muted);
-  }
-  .decision__price b {
-    font-weight: 600;
-    color: var(--text);
   }
   .sandbox__story p + p {
     margin-top: 0.9rem;
