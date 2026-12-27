@@ -47,6 +47,7 @@ const en = {
   'c4.heading': 'Explore {name}.',
   'c4.sub': 'One of my side projects: an open-source platform for spontaneous volunteering that meets local needs.',
   'c4.docs': 'Architecture docs',
+  'c4.you': 'You',
   'c4.levels': 'Diagram level',
 
   'home.afunto.title': 'Why Afunto exists',
@@ -117,6 +118,7 @@ const de: Record<UiKey, string> = {
   'c4.heading': 'Entdecke {name}.',
   'c4.sub': 'Eines meiner Nebenprojekte: eine Open-Source-Plattform für spontanes Ehrenamt, das Bedarf vor Ort deckt.',
   'c4.docs': 'Architekturdoku',
+  'c4.you': 'Du',
   'c4.levels': 'Diagrammebene',
 
   'home.afunto.title': 'Warum es Afunto gibt',
