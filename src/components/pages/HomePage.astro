@@ -278,10 +278,9 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     grid-column: 1 / -1;
   }
   @media (min-width: 1000px) {
-    /* Text and phones sit close together instead of each filling half the row. */
+    /* Text on the left; the phones stand centred in the rest of the row. */
     .projects li.has-screens {
-      grid-template-columns: minmax(0, 30rem) auto;
-      justify-content: start;
+      grid-template-columns: minmax(0, 30rem) 1fr;
       gap: 4.5rem;
       align-items: center;
     }
