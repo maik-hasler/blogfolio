@@ -17,7 +17,13 @@ const t = useTranslations(langFromPath(Astro.url.pathname));
   <figcaption class="c4__head">
     <p class="label" data-tone="blog">{t('c4.label')}</p>
     <p class="c4__title"><b>Afunto</b> {t('c4.title')}</p>
-    <p class="c4__sub">{t('c4.sub')}</p>
+    <p class="c4__note">
+      <span>{t('c4.sub')}</span>
+      <svg class="c4__curl" viewBox="0 0 64 60" aria-hidden="true" focusable="false">
+        <path class="c4__curl-line" d="M3 8C22 2 42 8 40 22C38 33 22 32 25 23C28 14 46 18 50 30C53 39 51 46 48 53" />
+        <path class="c4__curl-head" d="M42.5 48.5L48 54.5L53.5 48" />
+      </svg>
+    </p>
   </figcaption>
 
   <nav class="c4__crumbs" data-c4-crumbs aria-label={t('c4.levels')}><span aria-current="step">{first.crumb}</span></nav>
@@ -54,11 +60,33 @@ const t = useTranslations(langFromPath(Astro.url.pathname));
     font-size: 1.2rem;
     letter-spacing: -0.015em;
   }
-  .c4__sub {
-    margin-top: 0.25rem;
-    font-size: 0.9rem;
+  /* A handwritten-style margin note that points down into the diagram. */
+  .c4__note {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 0.4rem;
+    margin: 0.4rem 0 0;
+    font-size: 0.92rem;
+    font-style: italic;
     line-height: 1.45;
     color: var(--muted);
+  }
+  .c4__curl {
+    width: 4rem;
+    margin: 0.5rem 0 -1.75rem;
+    overflow: visible;
+  }
+  .c4__curl path {
+    fill: none;
+    stroke: var(--c-blog);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .c4__curl-line {
+    stroke-dasharray: 0.1 4.2;
+    stroke-width: 2 !important;
   }
   .c4__crumbs {
     display: flex;
