@@ -264,6 +264,18 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
   .c4-boundary rect { fill: none; stroke: var(--c-blog); stroke-width: 1.3; stroke-dasharray: 6 4; opacity: 0.7; }
   .c4-boundary text { font: 500 9.5px var(--font-mono); fill: var(--c-blog); }
 
+  /* Phones: the 360-unit drawing shrinks below 1:1. Box titles stay ~12px;
+     arrow labels grow as far as the German ones fit between the arrows
+     (~9.5px instead of 8px). The tech line inside boxes gives way; a tap
+     shows the box's details in the card. */
+  @media (max-width: 520px) {
+    .c4__box { padding-inline: 0.5rem; }
+    .c4-tech { display: none; }
+    /* Without the tech line, the title moves to the box's middle. */
+    .c4-title { transform: translateY(6px); }
+    .c4-label { font-size: 10px; }
+    .c4-boundary text { font-size: 11px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .c4-flow { display: none; }
     .c4-drill { animation: none; }
