@@ -45,6 +45,9 @@ const en = {
   'c4.sub': 'One of my side projects: an open-source platform for spontaneous volunteering that meets local needs.',
   'c4.docs': 'Architecture docs',
   'c4.you': 'You',
+  'preview.aria': 'Afunto home page, scrollable',
+  'preview.alt': 'Afunto home page: a search for opportunities, three opportunity cards, a section for organizations, the founder\'s note, FAQ, and footer.',
+  'preview.caption': 'Afunto\'s home page, filled with sample data.',
   'c4.levels': 'Diagram level',
 
   'home.afunto.title': 'Why Afunto exists',
@@ -108,6 +111,9 @@ const de: Record<UiKey, string> = {
   'c4.sub': 'Eines meiner Nebenprojekte: eine Open-Source-Plattform für spontanes Ehrenamt, das Bedarf vor Ort deckt.',
   'c4.docs': 'Architekturdoku',
   'c4.you': 'Du',
+  'preview.aria': 'Startseite von Afunto, scrollbar',
+  'preview.alt': 'Startseite von Afunto: Suche nach Einsätzen, drei Einsatzkarten, ein Bereich für Organisationen, eine Notiz des Gründers, FAQ und Footer.',
+  'preview.caption': 'Die Startseite von Afunto, mit Beispieldaten gefüllt.',
   'c4.levels': 'Diagrammebene',
 
   'home.afunto.title': 'Warum es Afunto gibt',

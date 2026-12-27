@@ -1,0 +1,133 @@
+---
+import { Image } from 'astro:assets';
+import { langFromPath } from '../../i18n';
+import { useTranslations } from '../../i18n/ui';
+import screenshot from '../../assets/afunto-home.png';
+
+/**
+ * Afunto's home page in a small browser window that scrolls itself slowly
+ * until the visitor scrolls it. The screenshot is taken with sample data
+ * (see docs/design.md), so it shows the real UI, not real opportunities.
+ */
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+const t = useTranslations(langFromPath(Astro.url.pathname));
+---
+
+<figure class:list={['preview', className]} data-afunto-preview>
+  <div class="preview__window">
+    <div class="preview__bar" aria-hidden="true">
+      <span class="preview__dots"><i></i><i></i><i></i></span>
+      <span class="preview__url">afunto</span>
+    </div>
+    <div class="preview__viewport" tabindex="0" role="region" aria-label={t('preview.aria')} data-preview-viewport>
+      <Image src={screenshot} alt={t('preview.alt')} widths={[600, 1200]} sizes="(min-width: 900px) 30rem, 100vw" class="preview__shot" />
+    </div>
+  </div>
+  <figcaption class="preview__caption">{t('preview.caption')}</figcaption>
+</figure>
+
+<script>
+  /** Scrolls each preview slowly while it is on screen; the visitor's own scroll ends it for good. */
+  const SPEED = 28; // px per second
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-preview-viewport]').forEach((viewport) => {
+    if (reduced) return;
+    let visible = false;
+    let stopped = false;
+    let pauseUntil = 0;
+    let last = 0;
+    let position = 0;
+
+    const stop = () => (stopped = true);
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((type) => viewport.addEventListener(type, stop, { passive: true }));
+
+    const step = (now: number) => {
+      if (stopped) return;
+      const dt = last ? (now - last) / 1000 : 0;
+      last = now;
+      if (visible && now >= pauseUntil) {
+        const end = viewport.scrollHeight - viewport.clientHeight;
+        position += SPEED * dt;
+        if (position >= end) {
+          // Rest at the bottom, then start over from the top.
+          position = 0;
+          pauseUntil = now + 1800;
+          viewport.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          viewport.scrollTop = position;
+        }
+      }
+      requestAnimationFrame(step);
+    };
+
+    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), { threshold: 0.4 }).observe(viewport);
+    pauseUntil = performance.now() + 1200;
+    requestAnimationFrame(step);
+  });
+</script>
+
+<style>
+  .preview {
+    margin: 0;
+  }
+  .preview__window {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgb(40 30 10 / 0.04), 0 12px 40px rgb(40 30 10 / 0.08);
+  }
+  .preview__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .preview__dots {
+    display: flex;
+    gap: 0.3rem;
+  }
+  .preview__dots i {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--border);
+  }
+  .preview__url {
+    flex: 1;
+    max-width: 14rem;
+    margin-inline: auto;
+    padding: 0.1rem 0.6rem;
+    border-radius: 0.4rem;
+    background: color-mix(in srgb, var(--muted) 10%, transparent);
+    font: 400 0.72rem/1.6 var(--font-mono);
+    color: var(--muted);
+    text-align: center;
+  }
+  .preview__viewport {
+    height: 20rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .preview__viewport:focus-visible {
+    outline: 2px solid var(--c-blog);
+    outline-offset: -2px;
+  }
+  .preview :global(.preview__shot) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .preview__caption {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--muted);
+  }
+</style>

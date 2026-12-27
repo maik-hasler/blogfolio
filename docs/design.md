@@ -32,6 +32,10 @@ a scrolling page, a plain menu, real subpages.
   lives in `src/lib/afunto-c4.ts` and is copied from Afunto's arc42 docs, so
   keep it in sync with github.com/maik-hasler/afunto rather than inventing
   boxes.
+- **Afunto preview:** `src/assets/afunto-home.png` is a full-page screenshot
+  of Afunto's frontend (`pnpm dev` in its repo) at 1440 px, with the
+  opportunities API mocked by sample data, scaled to 1200 px wide.
+  `AfuntoPreview.astro` scrolls it slowly until the visitor scrolls it.
 - **Motion:** the typed role (`TypedRole.astro`), data dots flowing along the
   diagram's arrows, the zoom between levels, scroll reveals
   (`src/scripts/reveal.ts`), and small hover lifts. All of it stops under
