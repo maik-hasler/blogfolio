@@ -13,7 +13,7 @@ const { roles } = getProfile(lang);
 <section class="hero container-page">
   <div class="hero__text">
     <p class="hero__hi">{t('hero.greeting')}</p>
-    <h1 class="hero__title">Maik Hasler</h1>
+    <h1 class="hero__title">Maik Hasler<span class="hero__dot">.</span></h1>
     <TypedRole words={roles} class="hero__role" />
     <p class="lede hero__lede">
       {t('hero.lede')}
@@ -89,5 +89,8 @@ const { roles } = getProfile(lang);
     flex-wrap: wrap;
     gap: 0.6rem;
     margin-top: 1.75rem;
+  }
+  .hero__dot {
+    color: var(--c-blog);
   }
 </style>

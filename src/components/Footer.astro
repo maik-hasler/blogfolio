@@ -31,7 +31,6 @@ const copyrightYear = Math.max(new Date().getFullYear(), latest?.data.pubDate.ge
 
 <footer class="site-footer">
   <div class="container-page site-footer__inner">
-    <a class="site-footer__name" href={localizePath('/', lang)}>Maik Hasler</a>
     <nav aria-label={t('footer.nav')}>
       {navigation.map((item) => <a href={item.url}>{item.label}</a>)}
       {resources.map((item) => <a href={item.url}>{item.label}</a>)}
@@ -55,12 +54,6 @@ const copyrightYear = Math.max(new Date().getFullYear(), latest?.data.pubDate.ge
   .site-footer__inner {
     display: grid;
     gap: 1rem;
-  }
-  .site-footer__name {
-    width: fit-content;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: var(--text);
   }
   .site-footer nav {
     display: flex;
