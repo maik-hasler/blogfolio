@@ -38,8 +38,6 @@ export interface Profile {
   afunto: {
     /** Why Afunto exists. Product work is paused; the repository stays a sandbox. */
     story: string[];
-    /** The three things the sandbox is for. Each backed by what is in the repo. */
-    learnings: { title: string; text: string }[];
   };
   projects: Project[];
 }
@@ -56,11 +54,6 @@ const en: Profile = {
       'Afunto started as a side project: a platform that matches volunteers with local needs, one time slot at a time.',
       'Product development is on hold for now. Today Afunto is my sandbox for trying out new ideas: new tools and approaches on a real codebase instead of a toy example. I keep working on it.',
       'I presented it in a tech talk to colleagues at VRG, with insights into how Einsatzbereit, as Afunto was called back then, was built. Afterwards I ran a live user test: everyone played one role, and I collected the difficulties, feedback, and suggestions for improvement.',
-    ],
-    learnings: [
-      { title: 'AI-assisted development', text: 'Coding agents with project rules, review agents for architecture, accessibility, migrations, and translations, hooks that guard generated code, and MCP servers in the dev loop.' },
-      { title: 'Software architecture', text: 'Clean Architecture with CQRS-style handlers, a transactional outbox for domain events, and architecture tests that keep dependencies pointing inward.' },
-      { title: 'Documentation as code', text: 'arc42 in AsciiDoc with PlantUML views, 16 architecture decision records, and technical debt records, published to GitHub Pages on every push.' },
     ],
   },
   projects: [
@@ -83,11 +76,6 @@ const de: Profile = {
       'Afunto begann als Nebenprojekt: eine Plattform, die Ehrenamtliche mit Bedarf vor Ort zusammenbringt, Zeitfenster für Zeitfenster.',
       'Die Produktentwicklung ruht vorerst. Heute ist Afunto meine Sandbox für neue Ideen: neue Werkzeuge und Ansätze an einer echten Codebasis statt an einem Spielzeugbeispiel. Daran arbeite ich weiter.',
       'Vor Kolleg:innen bei der VRG habe ich es in einem TechTalk vorgestellt und Einblicke in die Entwicklung von Einsatzbereit gegeben, wie Afunto damals hieß. Danach gab es ein Live-User-Testing: Jede Person hat eine Rolle gespielt, und ich habe Schwierigkeiten, Feedback und Verbesserungsvorschläge aufgenommen.',
-    ],
-    learnings: [
-      { title: 'KI-gestützte Entwicklung', text: 'Coding-Agents mit Projektregeln, Review-Agents für Architektur, Barrierefreiheit, Migrationen und Übersetzungen, Hooks, die generierten Code schützen, und MCP-Server im Entwicklungsalltag.' },
-      { title: 'Softwarearchitektur', text: 'Clean Architecture mit CQRS-Handlern, eine Transactional Outbox für Domain Events und Architekturtests, die Abhängigkeiten nach innen zeigen lassen.' },
-      { title: 'Dokumentation als Code', text: 'arc42 in AsciiDoc mit PlantUML-Sichten, 16 Architecture Decision Records und Technical Debt Records, bei jedem Push auf GitHub Pages veröffentlicht.' },
     ],
   },
   projects: [

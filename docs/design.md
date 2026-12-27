@@ -42,8 +42,10 @@ a scrolling page, a plain menu, real subpages.
   `src/assets/afunto-opportunity.png` (an opportunity page, cut above the
   map, whose tiles can't load offline). `AfuntoPreview.astro` shows them as
   tabs in a browser window below the section's text, scrolls slowly and
-  moves on to the next tab until the visitor scrolls or picks one. A margin
-  note with a dotted arrow, in the same style as the swoop, points at it.
+  moves on to the next tab until the visitor scrolls or picks one. On
+  desktop a note fills the column beside the story, and its long dotted
+  arrow (the swoop's style) runs down into the window; on phones the note
+  stands above it. There is no list of lessons: the story carries that.
   A toggle in its bar enlarges the window over the page and shrinks it
   again (also Escape or a click on the backdrop).
 - **Divider:** `SectionDivider.astro`, a dotted wave ending in the name's

@@ -51,15 +51,16 @@ const latest = (await getPublishedPosts()).slice(0, 3);
           ))}
         </p>
       </div>
-      <ol class="sandbox__list">
-        {profile.afunto.learnings.map((item) => (
-          <li class="reveal">
-            <h3>{item.title}</h3>
-            <p>{item.text}</p>
-          </li>
-        ))}
-      </ol>
+      <!-- Desktop: a note in the empty column whose dotted arrow runs down into the preview. -->
+      <div class="sandbox__aside reveal" aria-hidden="true">
+        <p class="sandbox__note">{t('preview.caption')}</p>
+        <svg class="sandbox__arrow" viewBox="0 0 40 100" preserveAspectRatio="none" focusable="false">
+          <path d="M6 0C6 30 34 40 30 70S20 92 20 100" />
+        </svg>
+        <svg class="sandbox__head" viewBox="0 0 10 10" focusable="false"><path d="M1 1.5L5 9L9 1.5z" /></svg>
+      </div>
     </div>
+    <p class="sandbox__note-mobile" aria-hidden="true">{t('preview.caption')}</p>
     <AfuntoPreview class="sandbox__preview reveal" />
   </section>
 
@@ -198,35 +199,96 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     color: var(--text);
   }
   #afunto :global(.sandbox__preview) {
-    margin-top: 4.5rem;
+    margin-top: 0.75rem;
+  }
+  @media (min-width: 900px) {
+    #afunto :global(.sandbox__preview) {
+      margin-top: 4.5rem;
+    }
   }
   .sandbox__story p + p {
     margin-top: 0.9rem;
   }
-  /* Plain notes, no cards: the preview below is the only framed thing here. */
-  .sandbox__list {
-    display: grid;
-    gap: 1.6rem;
-    align-content: start;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  /* The note sits in the column beside the story; its arrow stretches to the
+     column's bottom and on into the gap above the preview. */
+  .sandbox__aside {
+    display: none;
   }
-  .sandbox__list li {
-    display: grid;
-    gap: 0.3rem;
-    padding-left: 1rem;
-    border-left: 2px solid color-mix(in srgb, var(--c-blog) 35%, transparent);
+  @media (min-width: 900px) {
+    .sandbox__aside {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-top: 0.25rem;
+      margin-bottom: -4rem;
+      color: var(--c-blog);
+    }
+    .sandbox__note {
+      max-width: 22rem;
+      font-size: 0.95rem;
+      font-style: italic;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .sandbox__arrow {
+      flex: 1;
+      width: 2.5rem;
+      min-height: 4rem;
+      margin: 0.6rem 0 0 1.25rem;
+      overflow: visible;
+    }
+    .sandbox__arrow path {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-dasharray: 0.1 4.2;
+      vector-effect: non-scaling-stroke;
+    }
+    .sandbox__head {
+      width: 0.6rem;
+      height: 0.6rem;
+      margin: -0.2rem 0 0 calc(1.25rem + 2.5rem * 0.5 - 0.3rem);
+      fill: currentColor;
+    }
+    /* Drawn top to bottom once in view. */
+    :global(.js) .sandbox__aside.reveal {
+      opacity: 1;
+      transform: none;
+    }
+    :global(.js) .sandbox__aside.reveal .sandbox__arrow,
+    :global(.js) .sandbox__aside.reveal .sandbox__head {
+      clip-path: inset(0 -1rem 100% -1rem);
+      transition: clip-path 1s cubic-bezier(0.5, 0, 0.2, 1) 0.4s;
+    }
+    :global(.js) .sandbox__aside.reveal .sandbox__head {
+      transition-delay: 1.3s;
+      transition-duration: 0.2s;
+    }
+    :global(.js) .sandbox__aside.reveal.is-in .sandbox__arrow,
+    :global(.js) .sandbox__aside.reveal.is-in .sandbox__head {
+      clip-path: inset(-1rem -1rem -1rem -1rem);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :global(.js) .sandbox__aside.reveal .sandbox__arrow,
+      :global(.js) .sandbox__aside.reveal .sandbox__head {
+        transition: none;
+      }
+    }
   }
-  .sandbox__list h3 {
-    font-size: 1.05rem;
-    font-weight: 650;
-    letter-spacing: -0.01em;
-  }
-  .sandbox__list p {
-    font-size: 0.95rem;
-    line-height: 1.5;
+  /* On small screens the note stands above the preview instead. */
+  .sandbox__note-mobile {
+    margin-top: 2.5rem;
+    font-size: 0.9rem;
+    font-style: italic;
     color: var(--muted);
+  }
+  @media (min-width: 900px) {
+    .sandbox__note-mobile {
+      display: none;
+    }
   }
   /* Notes in a row, separated by space alone: no cards, no rules. */
   .projects {

@@ -9,7 +9,7 @@ import opportunity from '../../assets/afunto-opportunity.png';
 /**
  * Two screens of Afunto in a small browser window, one tab each. The window
  * scrolls itself slowly and moves on to the next tab at the bottom, until the
- * visitor scrolls or picks a tab. A margin note with a dotted arrow points at
+ * visitor scrolls or picks a tab. The page puts a note with an arrow beside
  * it. The screenshots are taken with sample data (see docs/design.md).
  */
 interface Props {
@@ -24,13 +24,8 @@ const views = [
 ---
 
 <figure class:list={['preview', className]} data-afunto-preview>
-  <figcaption class="preview__note">
-    <span>{t('preview.caption')}</span>
-    <svg class="preview__arrow" viewBox="0 0 120 60" aria-hidden="true" focusable="false">
-      <path class="preview__arrow-line" d="M8 2C6 34 40 52 108 46" />
-      <path class="preview__arrow-head" d="M101 40.5L112 45.8L102 52.5z" />
-    </svg>
-  </figcaption>
+  <!-- The visible note pointing here lives in the page; this caption is for screen readers. -->
+  <figcaption class="sr-only">{t('preview.caption')}</figcaption>
   <div class="preview__backdrop" data-preview-backdrop hidden></div>
   <div class="preview__window" data-preview-window>
     <div class="preview__bar">
@@ -183,53 +178,6 @@ const views = [
     display: grid;
     gap: 0.75rem;
     margin: 0;
-  }
-  @media (min-width: 900px) {
-    .preview {
-      grid-template-columns: 12rem minmax(0, 1fr);
-      gap: 1.5rem;
-      align-items: center;
-    }
-  }
-
-  /* The margin note: a short handwritten-feeling remark and a dotted arrow
-     that curves into the window, like the swoop above the section. */
-  .preview__note {
-    font-size: 0.95rem;
-    font-style: italic;
-    font-weight: 500;
-    line-height: 1.45;
-    color: var(--muted);
-  }
-  .preview__arrow {
-    display: none;
-  }
-  @media (min-width: 900px) {
-    .preview__note {
-      position: relative;
-      align-self: start;
-      margin-top: 4rem;
-      text-align: right;
-    }
-    .preview__arrow {
-      display: block;
-      width: 7.5rem;
-      height: 3.75rem;
-      margin: 0.5rem 0 0 auto;
-      overflow: visible;
-      color: var(--c-blog);
-      transform: translateX(1.6rem);
-    }
-    .preview__arrow-line {
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-dasharray: 0.1 4.2;
-    }
-    .preview__arrow-head {
-      fill: currentColor;
-    }
   }
 
   .preview__window {
