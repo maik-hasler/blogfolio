@@ -1,17 +1,20 @@
 /**
- * Afunto as a three-level C4 diagram (context, containers, components).
+ * Afunto as an explorable functional view, following arc42's building block
+ * view: the business context, then the functional modules of the backend
+ * and who uses them, then the parts of each module.
  *
- * The facts come from Afunto's own arc42 docs: the PlantUML views in
- * docs/Architecture/images/ and the ADRs in github.com/maik-hasler/afunto.
- * When Afunto's architecture changes, update this file from there.
+ * The facts come from Afunto's own arc42 docs: the business context and the
+ * Level 2 module table in docs/Architecture/src/05_building_block_view.adoc
+ * (github.com/maik-hasler/afunto). Technology stays out on purpose; it is in
+ * the docs. When Afunto's modules change, update this file from there.
  *
  * Pure data and string rendering, so the server renders the first view and
  * the client script swaps views with the same code.
  */
 
-/** person: a user role · own: code written for Afunto · ext: third party · db: third-party store · system: Afunto as a whole */
+/** person: a user role · own: a functional building block · ext: outside the module · db: a data store · system: Afunto as a whole */
 export type NodeKind = 'person' | 'own' | 'ext' | 'db' | 'system';
-export type LevelId = 'context' | 'containers' | 'components';
+export type LevelId = string;
 
 export interface C4Node {
   id: string;
@@ -31,6 +34,8 @@ export type C4Edge = [from: string, to: string, label: string];
 
 export interface C4Level {
   id: LevelId;
+  /** The level this one is opened from; the first level has none. */
+  parent?: LevelId;
   crumb: string;
   /** Height of the 360-unit-wide view box. */
   h: number;
@@ -41,16 +46,61 @@ export interface C4Level {
 
 export const VIEW_WIDTH = 360;
 
+/** One part of a module: title, short tag, one sentence. */
+type Part = [title: string, tag: string, text: string];
+
+/** A module's parts as a two-column grid inside the module's boundary. */
+function moduleLevel(id: string, crumb: string, parts: Part[]): C4Level {
+  const rows = Math.ceil(parts.length / 2);
+  const top = 40;
+  const step = 68;
+  const boundaryH = rows * step + 40;
+  return {
+    id,
+    parent: 'modules',
+    crumb,
+    h: boundaryH + 30,
+    boundary: { x: 2, y: 14, w: 356, h: boundaryH, title: crumb },
+    nodes: parts.map(([title, tech, text], i) => ({
+      id: `${id}-${i}`,
+      kind: 'own',
+      x: i % 2 === 0 ? 12 : 186,
+      y: top + Math.floor(i / 2) * step,
+      w: 162,
+      h: 52,
+      title,
+      tech,
+      text,
+    })),
+    edges: [],
+  };
+}
+
+const ROW1 = 112;
+const ROW2 = 218;
+const module = (id: string, x: number, y: number, title: string, tech: string, text: string): C4Node => ({
+  id,
+  kind: 'own',
+  x,
+  y,
+  w: 104,
+  h: 56,
+  title,
+  tech,
+  text,
+  drill: `module-${id}`,
+});
+
 export const LEVELS: C4Level[] = [
   {
     id: 'context',
     crumb: 'Afunto',
     h: 268,
     nodes: [
-      { id: 'volunteer', kind: 'person', x: 6, y: 12, w: 108, h: 58, title: 'Volunteer', tech: 'Person', text: 'Looks for regional opportunities and signs up for exactly the time slot that fits. Not every week, just now and then.' },
-      { id: 'organizer', kind: 'person', x: 126, y: 12, w: 108, h: 58, title: 'Organizer', tech: 'Person', text: 'Posts opportunities with real time slots for their organization and manages the sign-ups.' },
+      { id: 'volunteer', kind: 'person', x: 6, y: 12, w: 108, h: 58, title: 'Volunteer', tech: 'Person', text: 'Searches for regional opportunities and signs up for exactly the time slot that fits. Not every week, just now and then.' },
+      { id: 'organizer', kind: 'person', x: 126, y: 12, w: 108, h: 58, title: 'Organizer', tech: 'Person', text: 'Creates volunteer opportunities for their organization and manages the sign-ups.' },
       { id: 'admin', kind: 'person', x: 246, y: 12, w: 108, h: 58, title: 'Admin', tech: 'Person', text: 'Reviews abuse reports, disables or restores content, and administers users and organizations.' },
-      { id: 'afunto', kind: 'system', x: 60, y: 160, w: 240, h: 92, title: 'Afunto', tech: 'Software system', text: 'Manages regional volunteer opportunities and registrations, and notifies volunteers and organizers in the app.', drill: 'containers' },
+      { id: 'afunto', kind: 'system', x: 60, y: 160, w: 240, h: 92, title: 'Afunto', tech: 'Software system', text: 'Manages regional volunteer opportunities and registrations, and notifies volunteers and organizers in the app.', drill: 'modules' },
     ],
     edges: [
       ['volunteer', 'afunto', 'signs up'],
@@ -59,49 +109,84 @@ export const LEVELS: C4Level[] = [
     ],
   },
   {
-    id: 'containers',
-    crumb: 'Inside Afunto',
-    h: 360,
-    boundary: { x: 6, y: 92, w: 348, h: 254, title: 'Afunto' },
+    id: 'modules',
+    parent: 'context',
+    crumb: 'Modules',
+    h: 330,
+    boundary: { x: 2, y: 86, w: 356, h: 230, title: 'Afunto' },
     nodes: [
-      { id: 'users', kind: 'person', x: 16, y: 16, w: 130, h: 48, title: 'Users', tech: 'Person', text: 'Volunteers, organizers, and platform admins. They all use the same web app.' },
-      { id: 'spa', kind: 'own', x: 16, y: 120, w: 130, h: 60, title: 'Web app', tech: 'React 19 · Vite', text: 'Single-page app for all three roles. Handles the OIDC login. Its API client is generated from the backend’s OpenAPI spec and never edited by hand.' },
-      { id: 'keycloak', kind: 'ext', x: 214, y: 120, w: 130, h: 60, title: 'Keycloak', tech: 'Identity', text: 'Authentication via OIDC. Manages users, roles, and organizations, and issues signed JWT access tokens. It is also the only part that sends mail (ADR 15).' },
-      { id: 'api', kind: 'own', x: 16, y: 250, w: 130, h: 60, title: 'Backend API', tech: '.NET 10', text: 'The business logic behind a versioned REST API. Clean Architecture, CQRS-style handlers, and a transactional outbox for domain events. It also proxies OpenStreetMap, so visitors’ IPs never leave the server (ADR 5).', drill: 'components' },
-      { id: 'db', kind: 'db', x: 214, y: 246, w: 130, h: 68, title: 'PostgreSQL 18', tech: 'Database', text: 'Opportunities, organizations, engagements, and user associations. Keycloak keeps its realm data here too.' },
+      { id: 'volunteer', kind: 'person', x: 6, y: 10, w: 108, h: 44, title: 'Volunteer', tech: 'Person', text: 'Finds an opportunity, signs up for a time slot, and gets notified when something changes.' },
+      { id: 'organizer', kind: 'person', x: 126, y: 10, w: 108, h: 44, title: 'Organizer', tech: 'Person', text: 'Publishes opportunities and runs their organization: members, invitations, sign-ups.' },
+      { id: 'admin', kind: 'person', x: 246, y: 10, w: 108, h: 44, title: 'Admin', tech: 'Person', text: 'Works through the moderation queue and administers users.' },
+      module('engagements', 10, ROW1, 'Engagements', 'sign-ups', 'Sign-up and withdrawal, confirmation and cancellation by the organizer, check-in, feedback, and calendar. Reads slot capacity from Opportunities.'),
+      module('opportunities', 128, ROW1, 'Opportunities', 'post & publish', 'The lifecycle of a volunteer opportunity, from draft to published, with its time slots, categories, and check-in PINs.'),
+      module('reports', 246, ROW1, 'Reports', 'moderation', 'Abuse reports against opportunities, organizations, and users, and the moderation queue that resolves them.'),
+      module('notifications', 10, ROW2, 'Notifications', 'in-app inbox', 'The in-app inbox. Notifications come from other modules’ domain events, so those modules never reference this one.'),
+      module('organizations', 128, ROW2, 'Organizations', 'teams & invites', 'Organization profiles, memberships and roles, and invitations.'),
+      module('users', 246, ROW2, 'Users', 'profiles & admin', 'Profiles, streaks, achievements, account deletion, and user administration for admins.'),
     ],
     edges: [
-      ['users', 'spa', 'uses'],
-      ['spa', 'keycloak', 'login'],
-      ['spa', 'api', 'REST'],
-      ['api', 'db', 'SQL'],
+      ['volunteer', 'engagements', 'signs up'],
+      ['organizer', 'opportunities', 'publishes'],
+      ['admin', 'reports', 'moderates'],
+      ['notifications', 'engagements', 'reacts to events'],
     ],
   },
-  {
-    id: 'components',
-    crumb: 'Inside the API',
-    h: 400,
-    boundary: { x: 6, y: 20, w: 348, h: 296, title: 'One module of the Backend API' },
-    nodes: [
-      { id: 'endpoint', kind: 'own', x: 16, y: 40, w: 130, h: 56, title: 'Endpoint', tech: 'per feature', text: 'One Minimal API endpoint per feature, with its request and response records. Binds and validates the payload, then dispatches.' },
-      { id: 'handler', kind: 'own', x: 16, y: 140, w: 130, h: 56, title: 'Handler', tech: 'command or query', text: 'One handler per feature. Enforces authorization and use-case rules, orchestrates the aggregate, and returns Result<T> instead of throwing. Queries read through a repository port.' },
-      { id: 'aggregate', kind: 'own', x: 16, y: 240, w: 130, h: 56, title: 'Aggregate', tech: 'Domain', text: 'VolunteerOpportunity with TimeSlot and Address. Business invariants and state transitions live here, and it raises domain events.' },
-      { id: 'infra', kind: 'own', x: 214, y: 240, w: 130, h: 56, title: 'Repository', tech: 'Infrastructure', text: 'The EF Core implementation of the ports, entity configurations, migrations, and the geocoding adapter.' },
-      { id: 'modules', kind: 'ext', x: 16, y: 334, w: 130, h: 50, title: 'Other modules', tech: 'via outbox', text: 'Notifications and Achievements subscribe to this module’s domain events, delivered through the transactional outbox.' },
-    ],
-    edges: [
-      ['endpoint', 'handler', 'dispatches'],
-      ['handler', 'aggregate', 'modifies'],
-      ['infra', 'aggregate', 'persists'],
-      ['aggregate', 'modules', 'events'],
-    ],
-  },
+  moduleLevel('module-opportunities', 'Opportunities', [
+    ['Lifecycle', 'draft to published', 'An opportunity starts as a draft, gets published, and can be unpublished or cancelled.'],
+    ['Time slots', 'incl. series', 'The concrete slots volunteers sign up for, including recurring series.'],
+    ['Categories & tags', 'discovery', 'Categories and tags that make opportunities easy to find.'],
+    ['Banner images', 'media', 'A banner image for each opportunity.'],
+    ['Check-in PINs', 'on site', 'The PIN volunteers use to check in on the day.'],
+    ['Geocoding', 'addresses', 'Addresses are geocoded so an opportunity can be placed on the map.'],
+  ]),
+  moduleLevel('module-engagements', 'Engagements', [
+    ['Sign-up', 'volunteer', 'A volunteer signs up for a time slot and can withdraw again.'],
+    ['Confirmation', 'organizer', 'The organizer confirms or cancels a sign-up.'],
+    ['Check-in', 'on site', 'The volunteer checks in on the day.'],
+    ['Feedback', 'afterwards', 'Feedback once the engagement is over.'],
+    ['Calendar', 'overview', 'Engagements in a calendar.'],
+  ]),
+  moduleLevel('module-reports', 'Reports', [
+    ['Abuse reports', 'anyone', 'Reports against opportunities, organizations, and users.'],
+    ['Moderation queue', 'admin', 'Where admins resolve reports by disabling or restoring content.'],
+    ['Audit log', 'admin', 'An append-only record of administrative actions. Its own module, read by admins.'],
+  ]),
+  moduleLevel('module-notifications', 'Notifications', [
+    ['From events', 'domain events', 'Notifications are created from domain events after a change is committed.'],
+    ['Inbox', 'in-app', 'Each user’s notification inbox in the app.'],
+    ['Read state', 'per message', 'Marking notifications as read, and deleting them.'],
+    ['Retention', 'cleanup', 'Old notifications are removed after a retention period.'],
+  ]),
+  moduleLevel('module-organizations', 'Organizations', [
+    ['Profiles', 'public page', 'The organization profile volunteers see.'],
+    ['Memberships', 'roles', 'Who belongs to an organization, and in which role.'],
+    ['Invitations', 'both sides', 'Organizers invite, resend, or dismiss; invitees accept or decline. The invitee side is its own small module.'],
+    ['Dashboard', 'organizer', 'The layout of the organizer dashboard.'],
+  ]),
+  moduleLevel('module-users', 'Users', [
+    ['Profiles', 'everyone', 'User profiles.'],
+    ['Streaks', 'motivation', 'Streaks for regular volunteering.'],
+    ['Achievements', 'badges', 'Milestone, streak, and hidden badges, awarded from domain events. Its own module.'],
+    ['Account deletion', 'privacy', 'Users can delete their own account.'],
+    ['User administration', 'admin', 'Admins manage user accounts.'],
+  ]),
 ];
 
 export function getLevel(id: LevelId): C4Level {
   const level = LEVELS.find((l) => l.id === id);
   if (!level) throw new Error(`Unknown C4 level: ${id}`);
   return level;
+}
+
+/** The chain of levels from the first one down to `id`, for the breadcrumb. */
+export function trail(id: LevelId): C4Level[] {
+  const chain: C4Level[] = [];
+  for (let level: C4Level | undefined = getLevel(id); level; level = level.parent ? getLevel(level.parent) : undefined) {
+    if (chain.includes(level)) throw new Error(`C4 level ${id} has a parent cycle`);
+    chain.unshift(level);
+  }
+  return chain;
 }
 
 // --- Geometry ----------------------------------------------------------------

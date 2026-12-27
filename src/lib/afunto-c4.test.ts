@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LEVELS, VIEW_WIDTH, edgeGeometry, getLevel, renderLevel, type C4Node } from './afunto-c4';
+import { LEVELS, VIEW_WIDTH, edgeGeometry, getLevel, renderLevel, trail, type C4Node } from './afunto-c4';
 
 const overlaps = (a: C4Node, b: C4Node) =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -11,8 +11,8 @@ describe.each(LEVELS)('level $id', (level) => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('stays simple: at most five boxes and five arrows', () => {
-    expect(level.nodes.length).toBeLessThanOrEqual(5);
+  it('stays simple: at most nine boxes and five arrows', () => {
+    expect(level.nodes.length).toBeLessThanOrEqual(9);
     expect(level.edges.length).toBeLessThanOrEqual(5);
   });
 
@@ -39,17 +39,16 @@ describe.each(LEVELS)('level $id', (level) => {
     }
   });
 
-  it('only drills into a deeper level', () => {
-    const depth = LEVELS.indexOf(level);
+  it('only drills into its own child levels', () => {
     for (const n of level.nodes.filter((node) => node.drill)) {
-      expect(LEVELS.indexOf(getLevel(n.drill!))).toBe(depth + 1);
+      expect(getLevel(n.drill!).parent).toBe(level.id);
     }
   });
 
   it('renders every node and edge', () => {
     const svg = renderLevel(level);
     for (const id of ids) expect(svg).toContain(`data-node="${id}"`);
-    expect(svg.match(/class="c4-edge"/g)).toHaveLength(level.edges.length);
+    expect(svg.match(/class="c4-edge"/g) ?? []).toHaveLength(level.edges.length);
   });
 });
 
@@ -57,11 +56,27 @@ describe('navigation', () => {
   it('reaches every level from the first one by drilling', () => {
     const reached = new Set([LEVELS[0].id]);
     for (const level of LEVELS) for (const n of level.nodes) if (n.drill) reached.add(n.drill);
-    expect([...reached]).toEqual(LEVELS.map((l) => l.id));
+    expect([...reached].sort()).toEqual(LEVELS.map((l) => l.id).sort());
+  });
+
+  it('builds the breadcrumb from the first level down', () => {
+    expect(trail('context').map((l) => l.id)).toEqual(['context']);
+    expect(trail('module-reports').map((l) => l.id)).toEqual(['context', 'modules', 'module-reports']);
+  });
+
+  it('gives every level but the first a parent that exists', () => {
+    const [first, ...rest] = LEVELS;
+    expect(first.parent).toBeUndefined();
+    for (const level of rest) expect(() => getLevel(level.parent!)).not.toThrow();
+  });
+
+  it('opens one level per functional module', () => {
+    const modules = getLevel('modules').nodes.filter((n) => n.kind === 'own');
+    expect(modules.length).toBeGreaterThan(0);
+    for (const m of modules) expect(m.drill).toBe(`module-${m.id}`);
   });
 
   it('throws for an unknown level', () => {
-    // @ts-expect-error: testing a runtime guard
     expect(() => getLevel('deployment')).toThrow(/Unknown C4 level/);
   });
 });

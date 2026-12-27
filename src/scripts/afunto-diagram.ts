@@ -1,4 +1,4 @@
-import { LEVELS, VIEW_WIDTH, center, getLevel, renderLevel, type C4Level, type LevelId } from '../lib/afunto-c4';
+import { LEVELS, VIEW_WIDTH, center, getLevel, renderLevel, trail, type C4Level, type LevelId } from '../lib/afunto-c4';
 
 /**
  * Makes the server-rendered Afunto diagram explorable: tapping a box with a
@@ -16,11 +16,12 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
   let selected: string | null = null;
 
   const renderCrumbs = () => {
-    const depth = LEVELS.indexOf(current);
+    const path = trail(current.id);
+    const depth = path.length - 1;
     // The top level needs no trail; it appears once there is a way back.
     crumbs.hidden = depth === 0;
     crumbs.replaceChildren(
-      ...LEVELS.slice(0, depth + 1).flatMap((level, i) => {
+      ...path.flatMap((level, i) => {
         const parts: Node[] = [];
         if (i > 0) {
           const slash = document.createElement('i');
@@ -60,7 +61,7 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
 
   const show = (id: LevelId, origin?: string) => {
     const next = getLevel(id);
-    const dir = LEVELS.indexOf(next) >= LEVELS.indexOf(current) ? 'in' : 'out';
+    const dir = trail(next.id).length >= trail(current.id).length ? 'in' : 'out';
     current = next;
     selected = null;
 

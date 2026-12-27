@@ -25,9 +25,11 @@ a scrolling page, a plain menu, real subpages.
   Section kickers use C4 notation in brackets, e.g. `[Container · event log]`,
   via the `label` utility.
 - **Signature:** the Afunto diagram in the hero
-  (`src/components/index/AfuntoDiagram.astro`). Three C4 levels: context,
-  containers, components. Tapping a box with a ⊕ opens the next level;
-  any other box shows one sentence below. Breadcrumbs lead back. The data
+  (`src/components/index/AfuntoDiagram.astro`). A functional view, no
+  technology: business context, then the backend's functional modules and
+  who uses them, then the parts of each module (arc42 building block view).
+  Tapping a box with an ↗ opens its level; any other box shows its sentence
+  in the note above the diagram. Breadcrumbs lead back. The data
   lives in `src/lib/afunto-c4.ts` and is copied from Afunto's arc42 docs, so
   keep it in sync with github.com/maik-hasler/afunto rather than inventing
   boxes.
