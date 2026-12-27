@@ -45,7 +45,12 @@ needs Playwright).
   `npm run diagrams`, and commit both files. `<PlantUML file="x.puml">`
   shows the committed SVG; a test fails if an SVG is stale.
 - `npm run check` and `npm test` must stay green; CI
-  (`.github/workflows/ci.yaml`) runs check, tests, and build.
+  (`.github/workflows/ci.yaml`) runs check, tests, and build, and the
+  deploy runs check and tests again before it builds. Both read the Node
+  version from `.nvmrc`.
+- MDX gets `gfm` and `smartypants` explicitly in `astro.config.ts`: with
+  Astro 6.4 and `@astrojs/mdx` 5 they are otherwise off, and post tables
+  render as plain text without any build error.
 
 ## Development Setup
 
