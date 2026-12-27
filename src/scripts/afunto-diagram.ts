@@ -15,6 +15,8 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
 
   const renderCrumbs = () => {
     const depth = LEVELS.indexOf(current);
+    // The top level needs no trail; it appears once there is a way back.
+    crumbs.hidden = depth === 0;
     crumbs.replaceChildren(
       ...LEVELS.slice(0, depth + 1).flatMap((level, i) => {
         const parts: Node[] = [];

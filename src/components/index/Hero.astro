@@ -12,7 +12,7 @@ const { roles } = getProfile(lang);
 
 <section class="hero container-page">
   <div class="hero__text">
-    <p class="label">{t('hero.place')}</p>
+    <p class="hero__hi">{t('hero.greeting')}</p>
     <h1 class="hero__title">Maik Hasler</h1>
     <TypedRole words={roles} class="hero__role" />
     <p class="lede hero__lede">
@@ -57,6 +57,10 @@ const { roles } = getProfile(lang);
       opacity: 0;
       transform: translateY(16px);
     }
+  }
+  .hero__hi {
+    font: 500 0.95rem var(--font-mono);
+    color: var(--c-blog);
   }
   .hero__title {
     margin-top: 0.6rem;

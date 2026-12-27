@@ -48,7 +48,7 @@ export interface Profile {
 
 const en: Profile = {
   intro: 'I’m a software architect at VRG in Oldenburg, Germany. I work on technical strategy, cloud migration, and the long-term health of our systems, and I train the next generation of software developers.',
-  roles: ['Software Architect', 'Trainer for apprentices', 'IHK Examiner', '.NET and cloud'],
+  roles: ['Software Architect', 'Trainer for apprentices', 'IHK Examiner'],
   career: [
     { title: 'Software Architect', when: 'since 2026', where: 'VRG GmbH · PROVIA' },
     { title: 'iSAQB certified', when: 'CPSA-F · IMPROVE', where: 'Certification' },
@@ -86,7 +86,7 @@ const en: Profile = {
 
 const de: Profile = {
   intro: 'Ich bin Softwarearchitekt bei der VRG in Oldenburg. Ich kümmere mich um technische Strategie, Cloud-Migration und darum, dass unsere Systeme langfristig gesund bleiben. Außerdem bilde ich angehende Softwareentwickler aus.',
-  roles: ['Softwarearchitekt', 'Ausbilder', 'IHK-Prüfer', '.NET und Cloud'],
+  roles: ['Softwarearchitekt', 'Ausbilder', 'IHK-Prüfer'],
   career: [
     { title: 'Softwarearchitekt', when: 'seit 2026', where: 'VRG GmbH · PROVIA' },
     { title: 'iSAQB-zertifiziert', when: 'CPSA-F · IMPROVE', where: 'Zertifizierung' },

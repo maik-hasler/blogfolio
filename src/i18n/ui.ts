@@ -38,8 +38,8 @@ const en = {
   'footer.place': 'Oldenburg, Germany',
   'common.newTab': ' (opens in a new tab)',
 
-  'hero.place': '[Oldenburg, Germany]',
-  'hero.lede': 'Software architect at VRG GmbH, trainer for software development apprentices, and IHK examiner. I write about .NET, software architecture, and technical decision-making.',
+  'hero.greeting': 'Hi, I’m',
+  'hero.lede': 'Software architect at VRG GmbH, trainer and examiner for software development apprentices.',
   'hero.blog': 'Read the blog',
   'hero.about': 'About me',
 
@@ -116,8 +116,8 @@ const de: Record<UiKey, string> = {
   'footer.place': 'Oldenburg',
   'common.newTab': ' (öffnet in neuem Tab)',
 
-  'hero.place': '[Oldenburg]',
-  'hero.lede': 'Softwarearchitekt bei der VRG GmbH, Ausbilder für Fachinformatiker und IHK-Prüfer. Ich schreibe über .NET, Softwarearchitektur und technische Entscheidungen.',
+  'hero.greeting': 'Hi, ich bin',
+  'hero.lede': 'Softwarearchitekt bei der VRG GmbH, Ausbilder und IHK-Prüfer für Fachinformatiker für Anwendungsentwicklung.',
   'hero.blog': 'Zum Blog',
   'hero.about': 'Über mich',
 
