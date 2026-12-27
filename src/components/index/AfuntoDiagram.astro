@@ -1,6 +1,6 @@
 ---
 import { LEVELS, VIEW_WIDTH, renderLevel } from '../../lib/afunto-c4';
-import ForkedLinks from '../ui/ForkedLinks.astro';
+import ArrowNote from '../ui/ArrowNote.astro';
 import { langFromPath } from '../../i18n';
 import { useTranslations } from '../../i18n/ui';
 
@@ -38,7 +38,7 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
     </div>
   </div>
 
-  <ForkedLinks markerId="c4-links-head" class="c4__foot" />
+  <ArrowNote markerId="c4-why-head" href="#afunto" label={t('home.afunto.title')} class="c4__foot" />
 </figure>
 
 <script>

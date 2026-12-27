@@ -49,7 +49,6 @@ const en = {
   'c4.docs': 'Architecture docs',
   'c4.levels': 'Diagram level',
 
-  'home.afunto.label': 'Case study',
   'home.afunto.title': 'Why Afunto exists',
   'home.posts.label': 'Writing',
   'home.posts.title': 'Latest posts',
@@ -124,7 +123,6 @@ const de: Record<UiKey, string> = {
   'c4.docs': 'Architekturdoku',
   'c4.levels': 'Diagrammebene',
 
-  'home.afunto.label': 'Fallbeispiel',
   'home.afunto.title': 'Warum es Afunto gibt',
   'home.posts.label': 'Artikel',
   'home.posts.title': 'Neueste Artikel',

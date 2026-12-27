@@ -24,8 +24,8 @@ const latest = (await getPublishedPosts()).slice(0, 3);
 <Base title={t('meta.home.title')} description={t('meta.home.description')}>
   <Hero />
 
-  <section class="container-page block">
-    <SectionHead label={t('home.afunto.label')} title={t('home.afunto.title')} tone="blog" />
+  <section id="afunto" class="container-page block">
+    <SectionHead title={t('home.afunto.title')} tone="blog" />
     <div class="sandbox">
       <div class="sandbox__story reveal">
         {profile.afunto.story.map((paragraph) => <p>{paragraph}</p>)}
@@ -62,6 +62,9 @@ const latest = (await getPublishedPosts()).slice(0, 3);
 <style>
   .block {
     padding-block: 2.75rem;
+  }
+  #afunto {
+    scroll-margin-top: 4rem;
   }
   .sandbox {
     display: grid;
@@ -124,61 +127,7 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     align-items: start;
   }
   @media (max-width: 560px) {
-    .sandbox {
-    display: grid;
-    gap: 1.5rem;
-  }
-  @media (min-width: 900px) {
-    .sandbox {
-      grid-template-columns: 0.9fr 1.1fr;
-      gap: 3rem;
-    }
-  }
-  .sandbox__story p {
-    max-width: 52ch;
-    color: var(--muted);
-    font-size: 1.05rem;
-  }
-  .sandbox__story :global(.sandbox__links) {
-    margin-top: 1.1rem;
-    padding-left: 0.5rem;
-  }
-  .sandbox__story p + p {
-    margin-top: 0.9rem;
-  }
-  .sandbox__list {
-    display: grid;
-    gap: 0.75rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .sandbox__list li {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.15rem 1rem;
-    padding: 1rem 1.1rem;
-    border: 1px solid var(--border);
-    border-radius: 1rem;
-    background: var(--surface);
-  }
-  .sandbox__num {
-    grid-row: span 2;
-    font: 600 0.85rem var(--font-mono);
-    color: var(--c-blog);
-    padding-top: 0.2rem;
-  }
-  .sandbox__list h3 {
-    font-size: 1.05rem;
-    font-weight: 650;
-    letter-spacing: -0.01em;
-  }
-  .sandbox__list p {
-    font-size: 0.95rem;
-    line-height: 1.5;
-    color: var(--muted);
-  }
-  .about {
+    .about {
       grid-template-columns: 1fr;
     }
   }
