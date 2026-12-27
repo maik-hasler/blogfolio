@@ -6,7 +6,7 @@ import SectionHead from '../ui/SectionHead.astro';
 import PostList from '../PostList.astro';
 import ForkedLinks from '../ui/ForkedLinks.astro';
 import { getPublishedPosts } from '../../lib/posts';
-import { getProfile, GITHUB } from '../../data/profile';
+import { getProfile } from '../../data/profile';
 import { localizePath, type Lang } from '../../i18n';
 import { useTranslations } from '../../i18n/ui';
 import portrait from '../../assets/me.png';
@@ -51,15 +51,14 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   </section>
 
   <section class="container-page block">
-    <SectionHead title={t('home.projects.title')} tone="blog" more={{ url: GITHUB, label: t('home.projects.more') }} />
+    <SectionHead title={t('home.projects.title')} tone="blog" />
     <ul class="projects">
       {profile.projects.map((project) => (
         <li class="reveal">
           <h3>{project.title}</h3>
-          <p class="projects__stack">{project.stack}</p>
           <p class="projects__text">{project.text}</p>
           {project.url
-            ? <a class="projects__link" href={project.url} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
+            ? <a class="projects__link" href={project.url} target="_blank" rel="noopener noreferrer">{project.linkLabel ?? 'GitHub'} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
             : <p class="projects__link is-private">{t('home.projects.private')}</p>}
         </li>
       ))}
@@ -204,11 +203,6 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     font-size: 1.15rem;
     font-weight: 650;
     letter-spacing: -0.01em;
-  }
-  .projects__stack {
-    margin-top: 0.15rem;
-    font: 400 0.78rem var(--font-mono);
-    color: var(--c-blog);
   }
   .projects__text {
     margin-block: 0.6rem 0.8rem;

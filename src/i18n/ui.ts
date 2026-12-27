@@ -51,8 +51,7 @@ const en = {
 
   'home.afunto.title': 'Why Afunto exists',
   'home.projects.title': 'Other projects',
-  'home.projects.more': 'More on GitHub',
-  'home.projects.private': 'Private repository',
+  'home.projects.private': 'Private for now',
   'home.posts.title': 'Latest posts',
   'home.posts.more': 'All posts',
   'home.about.title': 'About me',
@@ -122,8 +121,7 @@ const de: Record<UiKey, string> = {
 
   'home.afunto.title': 'Warum es Afunto gibt',
   'home.projects.title': 'Weitere Projekte',
-  'home.projects.more': 'Mehr auf GitHub',
-  'home.projects.private': 'Privates Repository',
+  'home.projects.private': 'Noch privat',
   'home.posts.title': 'Neueste Artikel',
   'home.posts.more': 'Alle Artikel',
   'home.about.title': 'Über mich',

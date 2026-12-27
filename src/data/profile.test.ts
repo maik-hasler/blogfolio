@@ -6,12 +6,12 @@ describe('projects', () => {
   const de = getProfile('de').projects;
 
   it('lists the same projects with the same links in both languages', () => {
-    expect(de.map((p) => [p.stack, p.url])).toEqual(en.map((p) => [p.stack, p.url]));
+    expect(de.map((p) => [p.url, p.linkLabel])).toEqual(en.map((p) => [p.url, p.linkLabel]));
   });
 
-  it('links only to public repositories on GitHub', () => {
+  it('links only to GitHub', () => {
     for (const { url } of en) {
-      if (url) expect(url).toMatch(/^https:\/\/github\.com\/maik-hasler\//);
+      if (url) expect(url).toMatch(/^https:\/\/github\.com\/maik-hasler(\/|$)/);
     }
   });
 

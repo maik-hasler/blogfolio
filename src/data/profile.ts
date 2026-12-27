@@ -23,12 +23,13 @@ export interface OffDuty {
   link?: { url: string; label: string };
 }
 
-/** A side project next to Afunto. Without `url` the repository is private. */
+/** A side project next to Afunto: why it exists and where to find it. Without `url` it is private. */
 export interface Project {
   title: string;
-  stack: string;
   text: string;
   url?: string;
+  /** Link text; defaults to "GitHub". */
+  linkLabel?: string;
 }
 
 export interface Profile {
@@ -76,9 +77,9 @@ const en: Profile = {
     ],
   },
   projects: [
-    { title: 'Khaart', stack: 'Kotlin · .NET', text: 'Lists Magic cards on Cardmarket with as few clicks as possible and keeps the bulk findable through chaos sorting: an Android app with card recognition, a local server, and a browser extension.' },
-    { title: 'Blogfolio', stack: 'Astro · Tailwind', text: 'This site. A static build with an explorable architecture diagram, in English and German.', url: 'https://github.com/maik-hasler/blogfolio' },
-    { title: 'FIAE training', stack: 'Jupyter', text: 'Learning material and exercises for software development apprentices, in German.', url: 'https://github.com/maik-hasler/fiae-ausbildung' },
+    { title: 'Khaart', text: 'I play Magic and sell cards on Cardmarket. Listing them one by one took forever, and with thousands of cards in boxes I never knew where one was. Khaart lists cards in a few clicks and remembers which box each one is in.' },
+    { title: 'Blogfolio', text: 'This site. I wanted one place for my articles and a page that shows how I think about architecture, built and maintained in the open.', url: 'https://github.com/maik-hasler/blogfolio' },
+    { title: 'More on GitHub', text: 'Smaller tools, old school projects, and learning material for software development apprentices.', url: GITHUB, linkLabel: 'github.com/maik-hasler' },
   ],
 };
 
@@ -111,9 +112,9 @@ const de: Profile = {
     ],
   },
   projects: [
-    { title: 'Khaart', stack: 'Kotlin · .NET', text: 'Stellt Magic-Karten mit möglichst wenig Klicks auf Cardmarket ein und hält den Bulk per Chaos Sorting auffindbar: eine Android-App mit Kartenerkennung, ein lokaler Server und eine Browser-Erweiterung.' },
-    { title: 'Blogfolio', stack: 'Astro · Tailwind', text: 'Diese Seite. Ein statischer Build mit erkundbarem Architekturdiagramm, auf Englisch und Deutsch.', url: 'https://github.com/maik-hasler/blogfolio' },
-    { title: 'FIAE-Ausbildung', stack: 'Jupyter', text: 'Lernmaterial und Übungsaufgaben für Fachinformatiker für Anwendungsentwicklung.', url: 'https://github.com/maik-hasler/fiae-ausbildung' },
+    { title: 'Khaart', text: 'Ich spiele Magic und verkaufe Karten auf Cardmarket. Jede Karte einzeln einzustellen hat ewig gedauert, und bei Tausenden Karten in Kisten wusste ich nie, wo eine liegt. Khaart stellt Karten mit wenigen Klicks ein und merkt sich, in welcher Kiste jede liegt.' },
+    { title: 'Blogfolio', text: 'Diese Seite. Ich wollte einen Ort für meine Artikel und eine Seite, die zeigt, wie ich über Architektur denke, offen entwickelt.', url: 'https://github.com/maik-hasler/blogfolio' },
+    { title: 'Mehr auf GitHub', text: 'Kleinere Werkzeuge, alte Schulprojekte und Lernmaterial für Fachinformatiker für Anwendungsentwicklung.', url: GITHUB, linkLabel: 'github.com/maik-hasler' },
   ],
 };
 
