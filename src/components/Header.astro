@@ -65,7 +65,7 @@ const isCurrent = (url: string) => (blogRoots.includes(url) ? path.startsWith('/
     min-width: 2.75rem;
     height: 2.75rem;
     border-radius: 999px;
-    font: 500 0.8rem var(--font-mono);
+    font: 500 var(--text-meta) var(--font-mono);
     color: var(--muted);
     transition: color 150ms ease, background-color 150ms ease;
   }
@@ -103,7 +103,7 @@ const isCurrent = (url: string) => (blogRoots.includes(url) ? path.startsWith('/
     }
     nav {
       margin-right: auto;
-      font-size: 0.875rem;
+      font-size: var(--text-note);
     }
     .nav-link {
       padding-inline: 0.4rem;

@@ -22,6 +22,9 @@ a scrolling page, a plain menu, real subpages.
 - **Section tones:** two accent colours, `--c-blog` (blue) for sections and links, `--c-skills` (green) for the data flowing through the diagram. No third accent. Set
   `data-tone="blog"` and friends on an element; it then exposes `--tone`.
 - **Type:** Inter for text, IBM Plex Mono for labels, dates, and code.
+  Eight size steps in `global.css` (`--text-meta`, `-note`, `-body`,
+  `-prose`, `-heading`, `-feature`, `-title`, `-display`); components use
+  these, not raw rem values (SVG diagram labels excepted).
   Sections open with their heading alone, no bracketed kicker above it.
   Every section heading ends in a blue full stop (`.title-dot`), like the
   name in the hero.

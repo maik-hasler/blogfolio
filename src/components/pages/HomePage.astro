@@ -182,13 +182,13 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   .sandbox__story p {
     max-width: 52ch;
     color: var(--text);
-    font-size: 1.05rem;
+    font-size: var(--text-prose);
   }
   .sandbox__story .sandbox__links {
     display: flex;
     gap: 1.25rem;
     margin-top: 1.1rem;
-    font-size: 0.92rem;
+    font-size: var(--text-note);
     font-weight: 550;
   }
   /* Links are blue and underlined on hover; grey italics are for notes. */
@@ -218,7 +218,7 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   }
   .sandbox__note {
     max-width: 22rem;
-    font-size: 0.9rem;
+    font-size: var(--text-note);
     font-style: italic;
     line-height: 1.45;
     color: var(--muted);
@@ -286,27 +286,27 @@ const latest = (await getPublishedPosts()).slice(0, 3);
       align-items: center;
     }
     .projects li.has-screens h3 {
-      font-size: 1.5rem;
+      font-size: var(--text-feature);
     }
     .projects li.has-screens .projects__text {
-      font-size: 1.02rem;
+      font-size: var(--text-body);
     }
   }
   .projects h3 {
-    font-size: 1.15rem;
+    font-size: var(--text-heading);
     font-weight: 650;
     letter-spacing: -0.01em;
   }
   .projects__text {
     margin-block: 0.6rem 0.8rem;
-    font-size: 0.95rem;
+    font-size: var(--text-body);
     line-height: 1.55;
     color: var(--text);
   }
   .projects__link {
     margin-top: auto;
     width: fit-content;
-    font-size: 0.92rem;
+    font-size: var(--text-note);
     font-weight: 550;
     color: var(--c-blog);
     text-underline-offset: 0.2em;
@@ -355,7 +355,7 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     margin-top: 0.7rem;
   }
   .about__text {
-    font-size: 1.05rem;
+    font-size: var(--text-prose);
     color: var(--text);
   }
   .about__contact {

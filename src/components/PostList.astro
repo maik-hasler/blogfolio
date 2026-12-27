@@ -80,7 +80,7 @@ const dayMonth = (date: Date) => date.toLocaleDateString(LOCALE[lang], { day: 'n
   .post__when {
     display: flex;
     gap: 0.6rem;
-    font: 400 0.78rem/1.5 var(--font-mono);
+    font: 400 var(--text-meta)/1.5 var(--font-mono);
     color: var(--muted);
   }
   @media (min-width: 640px) {
@@ -121,7 +121,7 @@ const dayMonth = (date: Date) => date.toLocaleDateString(LOCALE[lang], { day: 'n
   .post__text {
     margin-top: 0.3rem;
     max-width: 62ch;
-    font-size: 0.98rem;
+    font-size: var(--text-body);
     color: var(--muted);
   }
   .post :global(.post__tags) {

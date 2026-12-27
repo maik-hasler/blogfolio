@@ -86,7 +86,7 @@ const posts = (await getPublishedPosts()).map((post) => ({
       padding: 0 0.4rem 0 0.75rem;
       border: 1px solid var(--border);
       background: var(--surface);
-      font-size: 0.875rem;
+      font-size: var(--text-note);
     }
     .search-open:hover {
       border-color: color-mix(in srgb, var(--text) 25%, var(--border));
@@ -101,7 +101,7 @@ const posts = (await getPublishedPosts()).map((post) => ({
       border: 1px solid var(--border);
       border-radius: 0.375rem;
       background: var(--bg);
-      font: 500 0.72rem var(--font-mono);
+      font: 500 var(--text-meta) var(--font-mono);
       color: var(--muted);
     }
   }

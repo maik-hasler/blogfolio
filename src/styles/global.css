@@ -57,6 +57,13 @@
   --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
 
+  /* Type scale: eight steps, smallest to largest. Use these instead of raw sizes. */
+  --text-meta: 0.78rem; /* mono labels, tags, dates */
+  --text-note: 0.9rem; /* notes, captions, small links */
+  --text-body: 1rem; /* UI text, short project texts */
+  --text-prose: 1.05rem; /* reading paragraphs on the home page */
+  --text-heading: 1.3rem; /* small headings (h3) */
+  --text-feature: 1.5rem; /* the lead project's heading */
   --text-display: clamp(2.75rem, 1.6rem + 5.5vw, 5rem);
   --text-display--line-height: 1.02;
   --text-title: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
@@ -188,7 +195,7 @@
 }
 
 @utility eyebrow {
-  font-size: 0.9375rem;
+  font-size: var(--text-note);
   font-weight: 500;
   color: var(--muted);
 }
@@ -214,7 +221,7 @@
 /* A small monospace kicker in C4 notation, e.g. "[Container · event log]". */
 @utility label {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: var(--text-meta);
   font-weight: 500;
   letter-spacing: 0.01em;
   color: var(--tone);
@@ -242,7 +249,7 @@
   gap: 0.5rem;
   padding: 0.8rem 1.25rem;
   border-radius: 999px;
-  font-size: 0.97rem;
+  font-size: var(--text-body);
   font-weight: 600;
   transition: transform 180ms ease, box-shadow 180ms ease;
   &:hover {
