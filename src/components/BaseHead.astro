@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { LANGS, LOCALE, hasTranslation, langFromPath, localizePath } from '../i18n';
 
 interface Props {
   title: string;
@@ -11,6 +12,11 @@ interface Props {
 const { title, description, type = 'website', publishedTime } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og-default.png', Astro.site);
+const lang = langFromPath(Astro.url.pathname);
+/** hreflang links, only for pages that exist in more than one language. */
+const alternates = LANGS.every((l) => hasTranslation(Astro.url.pathname, l))
+  ? LANGS.map((l) => ({ lang: l, href: new URL(localizePath(Astro.url.pathname, l), Astro.site) }))
+  : [];
 ---
 
 <meta charset="utf-8" />
@@ -68,6 +74,9 @@ const ogImage = new URL('/og-default.png', Astro.site);
 <link rel="preload" href="/fonts/inter-400-700-normal.woff2" as="font" type="font/woff2" crossorigin />
 
 <link rel="canonical" href={canonicalURL} />
+{alternates.map((alt) => <link rel="alternate" hreflang={alt.lang} href={alt.href} />)}
+{alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={alternates[0].href} />}
+<meta property="og:locale" content={LOCALE[lang].replace('-', '_')} />
 
 <title>{title}</title>
 <meta name="description" content={description} />

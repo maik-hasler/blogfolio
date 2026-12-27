@@ -1,6 +1,8 @@
 ---
 import { formatDate } from '../lib/format';
 import { postUrl, type Post } from '../lib/posts';
+import { langFromPath } from '../i18n';
+import { useTranslations } from '../i18n/ui';
 
 /** Posts as a ruled list. `full` adds the description and tags. */
 interface Props {
@@ -9,6 +11,8 @@ interface Props {
   headingLevel?: 'h2' | 'h3';
 }
 const { posts, full = false, headingLevel: Heading = 'h3' } = Astro.props;
+const lang = langFromPath(Astro.url.pathname);
+const t = useTranslations(lang);
 ---
 
 <ul class="posts">
@@ -16,11 +20,11 @@ const { posts, full = false, headingLevel: Heading = 'h3' } = Astro.props;
     <li class="reveal">
       <article class="post">
         <p class="post__meta">
-          <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time> · {post.data.ttr} min · {post.data.tags.join(', ')}
+          <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, lang)}</time> · {post.data.ttr} min · {post.data.tags.join(', ')}
         </p>
-        <Heading class="post__title"><a href={postUrl(post)}>{post.data.title}</a></Heading>
+        <Heading class="post__title"><a href={postUrl(post)} hreflang="en">{post.data.title}</a></Heading>
         {full && <p class="post__text">{post.data.description}</p>}
-        <span class="post__go" aria-hidden="true">Read <span class="arr">→</span></span>
+        <span class="post__go" aria-hidden="true">{t('post.read')} <span class="arr">→</span></span>
       </article>
     </li>
   ))}

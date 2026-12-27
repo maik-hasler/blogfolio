@@ -1,0 +1,35 @@
+---
+/**
+ * The site's own icon set: drawn by hand on a 20 × 20 grid, one stroke weight,
+ * square ends, as few lines as each shape needs. No icon library.
+ */
+export type GlyphName = 'search' | 'sun' | 'moon' | 'arrow' | 'external';
+
+interface Props {
+  name: GlyphName;
+  class?: string;
+}
+const { name, class: className = '' } = Astro.props;
+
+const paths: Record<GlyphName, string> = {
+  search: 'M8.5 3.5a5 5 0 1 1 0 10a5 5 0 1 1 0-10zM12.2 12.2L17 17',
+  sun: 'M10 6.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7zM10 1.5v2.5M10 16v2.5M1.5 10H4M16 10h2.5',
+  moon: 'M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z',
+  arrow: 'M3 10h13M11.5 5.5L16 10l-4.5 4.5',
+  external: 'M6 14L14 6M7.5 6H14v6.5',
+};
+---
+
+<svg
+  viewBox="0 0 20 20"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="square"
+  stroke-linejoin="miter"
+  aria-hidden="true"
+  focusable="false"
+  class:list={['glyph', className]}
+>
+  <path d={paths[name]} />
+</svg>

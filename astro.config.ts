@@ -1,7 +1,6 @@
 import { defineConfig } from 'astro/config';
 
 import sitemap from "@astrojs/sitemap";
-import icon from "astro-icon";
 import mdx from "@astrojs/mdx";
 
 import tailwindcss from "@tailwindcss/vite";
@@ -11,11 +10,6 @@ export default defineConfig({
   trailingSlash: 'ignore',
   integrations: [
     sitemap(),
-    icon({
-      include: {
-        mdi: ['github', 'linkedin', 'magnify', 'weather-night', 'white-balance-sunny'],
-      }
-    }),
     mdx()
   ],
   markdown: {

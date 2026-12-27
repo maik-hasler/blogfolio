@@ -1,33 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro';
-import SectionHead from '../../components/ui/SectionHead.astro';
-import PostList from '../../components/PostList.astro';
-import { getPublishedPosts } from '../../lib/posts';
-
-const posts = await getPublishedPosts();
+import BlogIndexPage from '../../components/pages/BlogIndexPage.astro';
 ---
 
-<Base
-  title="Blog | Maik Hasler"
-  description="Posts by Maik Hasler about .NET, software architecture, domain-driven design, and documentation."
->
-  <section class="container-page page">
-    <SectionHead as="h1" label="Writing" title="Blog" tone="blog" />
-    <p class="lede reveal">{posts.length} articles on .NET, software architecture, domain-driven design, and documentation.</p>
-    <div class="page__list"><PostList posts={posts} full headingLevel="h2" /></div>
-  </section>
-</Base>
-
-<style>
-  .page {
-    padding-block: 3.5rem 3rem;
-  }
-  @media (min-width: 900px) {
-    .page {
-      padding-top: 6rem;
-    }
-  }
-  .page__list {
-    margin-top: 2rem;
-  }
-</style>
+<BlogIndexPage lang="en" />

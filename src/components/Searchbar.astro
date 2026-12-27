@@ -1,12 +1,17 @@
 ---
-import { Icon } from 'astro-icon/components';
+import Glyph from './ui/Glyph.astro';
 import { getPublishedPosts, postUrl } from '../lib/posts';
+import { langFromPath } from '../i18n';
+import { useTranslations } from '../i18n/ui';
 
 /** Search across posts. Only the title, summary, tags, and URL ship in the page. */
 interface Props {
   class?: string;
 }
 const { class: className = '' } = Astro.props;
+const t = useTranslations(langFromPath(Astro.url.pathname));
+/** Strings the client script needs; {n} is filled in there. */
+const strings = { count: t('search.count'), none: t('search.none'), noneLong: t('search.noneLong') };
 
 const posts = (await getPublishedPosts()).map((post) => ({
   url: postUrl(post),
@@ -19,44 +24,92 @@ const posts = (await getPublishedPosts()).map((post) => ({
 <button
   id="search-open"
   type="button"
-  class:list={['flex size-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-text', className]}
-  aria-label="Search posts" 
+  class:list={['search-open', className]}
+  aria-label={t('search.open')}
+  aria-keyshortcuts="Control+K Meta+K /"
   aria-haspopup="dialog"
   aria-controls="search-dialog"
 >
-  <Icon name="mdi:magnify" class="size-5" aria-hidden="true" />
+  <Glyph name="search" class="size-[1.15rem] shrink-0" />
+  <span class="search-open__text" aria-hidden="true">{t('search.label')}</span>
+  <kbd class="search-open__kbd" aria-hidden="true" data-shortcut>Ctrl K</kbd>
 </button>
 
 <dialog
   id="search-dialog"
   class="search-dialog m-auto w-[min(100%-2rem,40rem)] mt-[12vh] mb-auto rounded-card border border-border bg-bg p-0 text-text shadow-soft backdrop:bg-black/30"
-  aria-label="Search posts"
+  aria-label={t('search.open')}
 >
   <form method="dialog" class="flex items-center gap-3 border-b border-border px-4 py-3">
     <input
       id="search-input"
       type="search"
       autocomplete="off"
-      placeholder="Search posts by title, topic, or tag"
-      aria-label="Search query"
+      placeholder={t('search.placeholder')}
+      aria-label={t('search.query')}
       aria-describedby="search-status"
       class="min-w-0 grow bg-transparent placeholder:text-muted focus:outline-none"
     />
     <button type="submit" class="-mr-2 shrink-0 whitespace-nowrap px-3 py-2 text-sm text-muted hover:text-text">
-      Close<span class="sr-only"> search</span>
+      {t('search.close')}
     </button>
   </form>
   <p id="search-status" class="sr-only" aria-live="polite"></p>
-  <ul id="search-results" class="max-h-[60vh] overflow-y-auto p-2" role="list" aria-label="Results"></ul>
+  <ul id="search-results" class="max-h-[60vh] overflow-y-auto p-2" role="list" aria-label={t('search.results')}></ul>
 </dialog>
 
 <style>
+  .search-open {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    min-width: 2.75rem;
+    justify-content: center;
+    border-radius: 999px;
+    color: var(--muted);
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  }
+  .search-open:hover {
+    color: var(--text);
+    background: var(--surface);
+  }
+  .search-open__text,
+  .search-open__kbd {
+    display: none;
+  }
+  @media (min-width: 720px) {
+    .search-open {
+      height: 2.25rem;
+      margin-inline: 0.35rem 0.15rem;
+      padding: 0 0.4rem 0 0.75rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.875rem;
+    }
+    .search-open:hover {
+      border-color: color-mix(in srgb, var(--text) 25%, var(--border));
+    }
+    .search-open__text {
+      display: inline;
+      margin-right: 1.25rem;
+    }
+    .search-open__kbd {
+      display: inline-block;
+      padding: 0.1rem 0.4rem;
+      border: 1px solid var(--border);
+      border-radius: 0.375rem;
+      background: var(--bg);
+      font: 500 0.72rem var(--font-mono);
+      color: var(--muted);
+    }
+  }
   .search-dialog::backdrop {
     backdrop-filter: blur(4px);
   }
 </style>
 
-<script is:inline type="module" define:vars={{ posts }}>
+<script is:inline type="module" define:vars={{ posts, strings }}>
   const dialog = document.getElementById('search-dialog');
   const openButton = document.getElementById('search-open');
   const input = document.getElementById('search-input');
@@ -79,16 +132,16 @@ const posts = (await getPublishedPosts()).map((post) => ({
 
   function render(query) {
     const hits = search(query);
-    status.textContent = hits.length ? `${hits.length} results, press Enter to open the first` : 'No results';
+    status.textContent = hits.length ? strings.count.replace('{n}', String(hits.length)) : strings.none;
     if (hits.length === 0) {
-      results.innerHTML = `<li class="px-3 py-4 text-sm text-muted">No posts match that search.</li>`;
+      results.innerHTML = `<li class="px-3 py-4 text-sm text-muted">${strings.noneLong}</li>`;
       return;
     }
     results.innerHTML = hits
       .map(
         (post) => `
         <li>
-          <a href="${post.url}" class="block rounded-xl px-3 py-3 hover:bg-surface focus-visible:bg-surface">
+          <a href="${post.url}" hreflang="en" class="block rounded-xl px-3 py-3 hover:bg-surface focus-visible:bg-surface">
             <span class="block font-semibold text-text">${escapeHtml(post.title)}</span>
             <span class="block text-sm text-muted">${escapeHtml(post.description)}</span>
           </a>
@@ -103,6 +156,11 @@ const posts = (await getPublishedPosts()).map((post) => ({
     input.value = '';
     render('');
     input.focus();
+  }
+
+  // Show the shortcut the visitor's keyboard actually has.
+  if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {
+    document.querySelectorAll('[data-shortcut]').forEach((kbd) => (kbd.textContent = '⌘ K'));
   }
 
   const isEditable = (element) =>

@@ -11,6 +11,11 @@ describe.each(LEVELS)('level $id', (level) => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  it('stays simple: at most five boxes and five arrows', () => {
+    expect(level.nodes.length).toBeLessThanOrEqual(5);
+    expect(level.edges.length).toBeLessThanOrEqual(5);
+  });
+
   it('only connects nodes that exist', () => {
     for (const [from, to] of level.edges) {
       expect(ids).toContain(from);
@@ -23,7 +28,7 @@ describe.each(LEVELS)('level $id', (level) => {
     for (const n of level.nodes) {
       expect(n.x).toBeGreaterThanOrEqual(0);
       expect(n.x + n.w).toBeLessThanOrEqual(VIEW_WIDTH);
-      expect(n.y - (n.kind === 'person' ? 10 : 0)).toBeGreaterThanOrEqual(0);
+      expect(n.y).toBeGreaterThanOrEqual(0);
       expect(n.y + n.h).toBeLessThanOrEqual(level.h);
     }
   });

@@ -1,11 +1,15 @@
 ---
-import { CAREER } from '../data/profile';
+import type { CareerEvent } from '../data/profile';
 
 /** The career as a compact timeline, newest first. */
+interface Props {
+  events: CareerEvent[];
+}
+const { events } = Astro.props;
 ---
 
 <ol class="log" data-tone="career">
-  {CAREER.map((event) => (
+  {events.map((event) => (
     <li class="log__row reveal">
       <span class="log__dot" aria-hidden="true"></span>
       <div>

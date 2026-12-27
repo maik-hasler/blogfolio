@@ -2,6 +2,8 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { LOCALE, langFromPath } from '../i18n';
+import { useTranslations } from '../i18n/ui';
 
 /**
  * Page shell: head, skip link, main area, footer.
@@ -16,17 +18,19 @@ interface Props {
 }
 
 const { title, description, type = 'website', publishedTime } = Astro.props;
+const lang = langFromPath(Astro.url.pathname);
+const t = useTranslations(lang);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={LOCALE[lang].slice(0, 2)}>
   <head>
     <BaseHead title={title} description={description} type={type} publishedTime={publishedTime} />
     <slot name="head" />
   </head>
   <body class="flex min-h-screen flex-col">
     <a href="#main" class="sr-only-focusable z-50 rounded-full bg-accent px-4 py-2 text-sm font-medium text-on-accent">
-      Skip to content
+      {t('nav.skip')}
     </a>
     <Header />
     <main id="main" class="grow">

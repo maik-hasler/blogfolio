@@ -3,28 +3,36 @@ import { Image } from 'astro:assets';
 import Searchbar from './Searchbar.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import portrait from '../assets/me.png';
+import { langFromPath, localizePath, switchPath } from '../i18n';
+import { useTranslations } from '../i18n/ui';
 
+const lang = langFromPath(Astro.url.pathname);
+const t = useTranslations(lang);
+const other = lang === 'en' ? 'de' : 'en';
 const links = [
-  { url: '/blog/', label: 'Blog' },
-  { url: '/about/', label: 'About' },
+  { url: localizePath('/', lang), label: t('nav.home') },
+  { url: localizePath('/blog/', lang), label: t('nav.blog') },
+  { url: localizePath('/about/', lang), label: t('nav.about') },
 ];
 const path = Astro.url.pathname.replace(/\/?$/, '/');
-const isCurrent = (url: string) => (url === '/blog/' ? path.startsWith(url) : path === url);
+const blogRoots = ['/blog/', '/de/blog/'];
+const isCurrent = (url: string) => (blogRoots.includes(url) ? path.startsWith('/blog/') || path.startsWith(url) : path === url);
 ---
 
 <header class="site-header sticky top-0 z-40">
   <div class="container-page flex h-16 items-center gap-2">
-    <a href="/" class="brand mr-auto">
+    <a href={localizePath('/', lang)} class="brand mr-auto">
       <Image src={portrait} alt="" width={64} height={64} class="brand__img" loading="eager" />
-      <span class="brand__name">Maik Hasler</span><span class="sr-only">, home</span>
+      <span class="brand__name">Maik Hasler</span><span class="sr-only">{t('nav.homeLink')}</span>
     </a>
 
-    <nav aria-label="Main navigation" class="flex items-center gap-0.5 text-[0.94rem]">
+    <nav aria-label={t('nav.main')} class="flex items-center gap-0.5 text-[0.94rem]">
       {links.map((link) => (
         <a href={link.url} class="nav-link" aria-current={isCurrent(link.url) ? 'page' : undefined}>{link.label}</a>
       ))}
     </nav>
     <Searchbar />
+    <a class="lang" href={switchPath(Astro.url.pathname, other)} hreflang={other} lang={other} aria-label={t('lang.switch')}>{t('lang.switchShort')}</a>
     <ThemeToggle />
   </div>
 </header>
@@ -45,13 +53,29 @@ const isCurrent = (url: string) => (url === '/blog/' ? path.startsWith(url) : pa
     white-space: nowrap;
   }
   .brand :global(.brand__img) {
+    flex-shrink: 0;
     width: 1.9rem;
     height: 1.9rem;
     border-radius: 50%;
     object-fit: cover;
     box-shadow: 0 0 0 1px var(--border);
   }
+  .lang {
+    display: grid;
+    place-items: center;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    font: 500 0.8rem var(--font-mono);
+    color: var(--muted);
+    transition: color 150ms ease, background-color 150ms ease;
+  }
+  .lang:hover {
+    color: var(--text);
+    background: var(--surface);
+  }
   .nav-link {
+    white-space: nowrap;
     padding: 0.5rem 0.7rem;
     border-radius: 999px;
     font-weight: 500;
@@ -70,7 +94,27 @@ const isCurrent = (url: string) => (url === '/blog/' ? path.startsWith(url) : pa
       display: none;
     }
     .nav-link {
-      padding-inline: 0.55rem;
+      padding-inline: 0.5rem;
+    }
+  }
+  /* Small phones: the Home link replaces the avatar, the buttons get tighter. */
+  @media (max-width: 420px) {
+    .brand {
+      display: none;
+    }
+    nav {
+      margin-right: auto;
+      font-size: 0.875rem;
+    }
+    .nav-link {
+      padding-inline: 0.4rem;
+    }
+    .lang,
+    .site-header :global(.theme-toggle),
+    .site-header :global(.search-open) {
+      flex-shrink: 0;
+      min-width: 2.4rem;
+      width: 2.4rem;
     }
   }
 </style>

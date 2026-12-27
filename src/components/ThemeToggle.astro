@@ -1,12 +1,15 @@
 ---
-import { Icon } from 'astro-icon/components';
+import Glyph from './ui/Glyph.astro';
+import { langFromPath } from '../i18n';
+import { useTranslations } from '../i18n/ui';
 
 /** Switches between light and dark. The initial theme is set in BaseHead. */
+const t = useTranslations(langFromPath(Astro.url.pathname));
 ---
 
-<button id="theme-toggle" type="button" class="theme-toggle" aria-label="Switch to dark theme">
-  <Icon name="mdi:weather-night" class="icon icon--moon size-5" aria-hidden="true" />
-  <Icon name="mdi:white-balance-sunny" class="icon icon--sun size-5" aria-hidden="true" />
+<button id="theme-toggle" type="button" class="theme-toggle" aria-label={t('theme.toDark')} data-to-dark={t('theme.toDark')} data-to-light={t('theme.toLight')}>
+  <Glyph name="moon" class="icon icon--moon size-5" />
+  <Glyph name="sun" class="icon icon--sun size-5" />
 </button>
 
 <style>
@@ -23,14 +26,13 @@ import { Icon } from 'astro-icon/components';
     color: var(--text);
     background: var(--surface);
   }
-  .icon {
+  .theme-toggle :global(.icon) {
     grid-area: 1 / 1;
-    transition: opacity 200ms ease, transform 300ms ease;
+    transition: opacity 150ms ease;
   }
-  :global([data-theme='dark']) .icon--moon,
-  :global([data-theme='light']) .icon--sun {
+  :global([data-theme='dark']) .theme-toggle :global(.icon--moon),
+  :global([data-theme='light']) .theme-toggle :global(.icon--sun) {
     opacity: 0;
-    transform: rotate(-90deg) scale(0.6);
   }
 </style>
 
@@ -40,7 +42,8 @@ import { Icon } from 'astro-icon/components';
 
   const label = () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    button?.setAttribute('aria-label', `Switch to ${next} theme`);
+    const text = next === 'dark' ? button?.dataset.toDark : button?.dataset.toLight;
+    if (text) button?.setAttribute('aria-label', text);
   };
 
   label();

@@ -23,13 +23,20 @@ needs Playwright).
 
 ## Conventions
 
-- Everything is English: UI strings, code identifiers, comments, docs.
+- Code identifiers, comments, docs, and blog posts are English. UI strings
+  exist in English and German (see below).
 - Blog posts come from `src/lib/posts.ts` (`getPublishedPosts()`,
   `postUrl()`); never call `getCollection('blog')` elsewhere.
 - Astro scoped styles beat Tailwind utilities (unlayered vs. `@layer`), so a
   component's scoped rule wins over a `class` passed in from outside. Put
   tone variants on `data-tone` and select on that.
-- Profile content (career, skills, interests) lives in `src/data/profile.ts`.
+- English is the default language at `/`; German lives under `/de/` for
+  home, about, and the blog index. Blog posts are English only. UI strings
+  live in `src/i18n/ui.ts`, path helpers in `src/i18n/index.ts`; page bodies
+  are `src/components/pages/*Page.astro`, rendered once per language.
+- Icons are the site's own (`src/components/ui/Glyph.astro`), no icon library.
+- Profile content (career, skills, interests) lives in `src/data/profile.ts`,
+  once per language (`getProfile(lang)`).
   The Afunto diagram data lives in `src/lib/afunto-c4.ts`; take changes from
   Afunto's arc42 docs, never invent components.
 - `npm run check` and `npm test` must stay green; CI

@@ -47,12 +47,12 @@ export const LEVELS: C4Level[] = [
     id: 'context',
     crumb: 'Afunto',
     caption: 'Tap Afunto to look inside.',
-    h: 300,
+    h: 268,
     nodes: [
-      { id: 'volunteer', kind: 'person', x: 6, y: 22, w: 108, h: 58, title: 'Volunteer', tech: 'Person', text: 'Looks for regional opportunities and signs up for exactly the time slot that fits. Not every week, just now and then.' },
-      { id: 'organizer', kind: 'person', x: 126, y: 22, w: 108, h: 58, title: 'Organizer', tech: 'Person', text: 'Posts opportunities with real time slots for their organization and manages the sign-ups.' },
-      { id: 'admin', kind: 'person', x: 246, y: 22, w: 108, h: 58, title: 'Admin', tech: 'Person', text: 'Reviews abuse reports, disables or restores content, and administers users and organizations.' },
-      { id: 'afunto', kind: 'system', x: 60, y: 172, w: 240, h: 92, title: 'Afunto', tech: 'Software system', text: 'Manages regional volunteer opportunities and registrations, and notifies volunteers and organizers in the app.', drill: 'containers' },
+      { id: 'volunteer', kind: 'person', x: 6, y: 12, w: 108, h: 58, title: 'Volunteer', tech: 'Person', text: 'Looks for regional opportunities and signs up for exactly the time slot that fits. Not every week, just now and then.' },
+      { id: 'organizer', kind: 'person', x: 126, y: 12, w: 108, h: 58, title: 'Organizer', tech: 'Person', text: 'Posts opportunities with real time slots for their organization and manages the sign-ups.' },
+      { id: 'admin', kind: 'person', x: 246, y: 12, w: 108, h: 58, title: 'Admin', tech: 'Person', text: 'Reviews abuse reports, disables or restores content, and administers users and organizations.' },
+      { id: 'afunto', kind: 'system', x: 60, y: 160, w: 240, h: 92, title: 'Afunto', tech: 'Software system', text: 'Manages regional volunteer opportunities and registrations, and notifies volunteers and organizers in the app.', drill: 'containers' },
     ],
     edges: [
       ['volunteer', 'afunto', 'signs up'],
@@ -64,51 +64,38 @@ export const LEVELS: C4Level[] = [
     id: 'containers',
     crumb: 'Inside Afunto',
     caption: 'Blue boxes are code written for Afunto. Tap the Backend API to go deeper.',
-    h: 520,
-    boundary: { x: 6, y: 104, w: 348, h: 288, title: 'Afunto' },
+    h: 360,
+    boundary: { x: 6, y: 92, w: 348, h: 254, title: 'Afunto' },
     nodes: [
-      { id: 'users', kind: 'person', x: 16, y: 24, w: 130, h: 52, title: 'Users', tech: 'Person', text: 'Volunteers, organizers, and platform admins. They all use the same web app.' },
-      { id: 'smtp', kind: 'ext', x: 214, y: 20, w: 130, h: 52, title: 'SMTP server', tech: 'Mail', text: 'Verification and password-reset mails. Only Keycloak sends mail; the backend never does (ADR 15).' },
-      { id: 'spa', kind: 'own', x: 16, y: 132, w: 130, h: 66, title: 'Web app', tech: 'React 19 · Vite', text: 'Single-page app for all three roles. Handles the OIDC login. Its API client is generated from the backend’s OpenAPI spec and never edited by hand.' },
-      { id: 'keycloak', kind: 'ext', x: 214, y: 132, w: 130, h: 66, title: 'Keycloak', tech: 'Identity · 3rd party', text: 'Authentication via OIDC. Manages users, roles, and organizations, and issues signed JWT access tokens.' },
-      { id: 'api', kind: 'own', x: 16, y: 300, w: 130, h: 66, title: 'Backend API', tech: '.NET 10 · Minimal API', text: 'The business logic behind a versioned REST API. Clean Architecture, CQRS-style handlers, and a transactional outbox for domain events.', drill: 'components' },
-      { id: 'db', kind: 'db', x: 214, y: 296, w: 130, h: 74, title: 'PostgreSQL 18', tech: 'Database · 3rd party', text: 'Opportunities, organizations, engagements, and user associations. Keycloak keeps its realm data here too.' },
-      { id: 's3', kind: 'ext', x: 6, y: 440, w: 166, h: 52, title: 'Object storage', tech: 'RustFS · S3 API', text: 'Avatars, organization logos, and opportunity banners.' },
-      { id: 'osm', kind: 'ext', x: 188, y: 440, w: 166, h: 52, title: 'OpenStreetMap', tech: 'Nominatim · tiles', text: 'Geocoding and map tiles. Every request goes through the backend, so OpenStreetMap only ever sees the server’s IP, never a visitor’s (ADR 5).' },
+      { id: 'users', kind: 'person', x: 16, y: 16, w: 130, h: 48, title: 'Users', tech: 'Person', text: 'Volunteers, organizers, and platform admins. They all use the same web app.' },
+      { id: 'spa', kind: 'own', x: 16, y: 120, w: 130, h: 60, title: 'Web app', tech: 'React 19 · Vite', text: 'Single-page app for all three roles. Handles the OIDC login. Its API client is generated from the backend’s OpenAPI spec and never edited by hand.' },
+      { id: 'keycloak', kind: 'ext', x: 214, y: 120, w: 130, h: 60, title: 'Keycloak', tech: 'Identity', text: 'Authentication via OIDC. Manages users, roles, and organizations, and issues signed JWT access tokens. It is also the only part that sends mail (ADR 15).' },
+      { id: 'api', kind: 'own', x: 16, y: 250, w: 130, h: 60, title: 'Backend API', tech: '.NET 10', text: 'The business logic behind a versioned REST API. Clean Architecture, CQRS-style handlers, and a transactional outbox for domain events. It also proxies OpenStreetMap, so visitors’ IPs never leave the server (ADR 5).', drill: 'components' },
+      { id: 'db', kind: 'db', x: 214, y: 246, w: 130, h: 68, title: 'PostgreSQL 18', tech: 'Database', text: 'Opportunities, organizations, engagements, and user associations. Keycloak keeps its realm data here too.' },
     ],
     edges: [
       ['users', 'spa', 'uses'],
-      ['spa', 'keycloak', 'OIDC + PKCE'],
-      ['spa', 'api', 'REST · JWT'],
-      ['api', 'keycloak', 'JWKS'],
-      ['keycloak', 'smtp', 'mail'],
-      ['keycloak', 'db', 'realm data'],
-      ['api', 'db', 'EF Core'],
-      ['api', 's3', 'assets'],
-      ['api', 'osm', 'proxies'],
+      ['spa', 'keycloak', 'login'],
+      ['spa', 'api', 'REST'],
+      ['api', 'db', 'SQL'],
     ],
   },
   {
     id: 'components',
     crumb: 'Inside the API',
     caption: 'Every module is built like this one. Dependencies point inward.',
-    h: 470,
-    boundary: { x: 6, y: 26, w: 348, h: 430, title: 'Backend API · Volunteer Opportunities module' },
+    h: 400,
+    boundary: { x: 6, y: 20, w: 348, h: 296, title: 'One module of the Backend API' },
     nodes: [
-      { id: 'endpoint', kind: 'own', x: 16, y: 52, w: 130, h: 60, title: 'Endpoint', tech: 'Api · per feature', text: 'One Minimal API endpoint per feature, with its request and response records. Binds and validates the payload, then dispatches.' },
-      { id: 'shared', kind: 'ext', x: 214, y: 52, w: 130, h: 60, title: 'Shared kernel', tech: 'Application/Common', text: 'ISender dispatch, pipeline behaviors for transactions and slow-request logging, Result and Error types, pagination.' },
-      { id: 'handler', kind: 'own', x: 16, y: 166, w: 130, h: 60, title: 'Handler', tech: 'Command / query', text: 'One handler per feature. Enforces authorization and use-case rules, orchestrates the aggregate, and returns Result<T> instead of throwing.' },
-      { id: 'port', kind: 'own', x: 214, y: 166, w: 130, h: 60, title: 'Read repository', tech: 'Application · port', text: 'IVolunteerOpportunityReadRepository, the interface that queries read through.' },
-      { id: 'aggregate', kind: 'own', x: 16, y: 280, w: 130, h: 60, title: 'Aggregate', tech: 'Domain', text: 'VolunteerOpportunity with TimeSlot and Address. Business invariants and state transitions live here, and it raises domain events.' },
-      { id: 'infra', kind: 'own', x: 214, y: 280, w: 130, h: 60, title: 'Repository', tech: 'Infrastructure', text: 'The EF Core implementation of the ports, entity configurations, migrations, and the geocoding adapter.' },
-      { id: 'modules', kind: 'ext', x: 16, y: 382, w: 130, h: 54, title: 'Other modules', tech: 'Notifications etc.', text: 'Notifications and Achievements subscribe to this module’s domain events, delivered through the transactional outbox.' },
+      { id: 'endpoint', kind: 'own', x: 16, y: 40, w: 130, h: 56, title: 'Endpoint', tech: 'per feature', text: 'One Minimal API endpoint per feature, with its request and response records. Binds and validates the payload, then dispatches.' },
+      { id: 'handler', kind: 'own', x: 16, y: 140, w: 130, h: 56, title: 'Handler', tech: 'command or query', text: 'One handler per feature. Enforces authorization and use-case rules, orchestrates the aggregate, and returns Result<T> instead of throwing. Queries read through a repository port.' },
+      { id: 'aggregate', kind: 'own', x: 16, y: 240, w: 130, h: 56, title: 'Aggregate', tech: 'Domain', text: 'VolunteerOpportunity with TimeSlot and Address. Business invariants and state transitions live here, and it raises domain events.' },
+      { id: 'infra', kind: 'own', x: 214, y: 240, w: 130, h: 56, title: 'Repository', tech: 'Infrastructure', text: 'The EF Core implementation of the ports, entity configurations, migrations, and the geocoding adapter.' },
+      { id: 'modules', kind: 'ext', x: 16, y: 334, w: 130, h: 50, title: 'Other modules', tech: 'via outbox', text: 'Notifications and Achievements subscribe to this module’s domain events, delivered through the transactional outbox.' },
     ],
     edges: [
-      ['endpoint', 'shared', 'dispatches'],
-      ['shared', 'handler', 'routes to'],
-      ['handler', 'port', 'queries'],
+      ['endpoint', 'handler', 'dispatches'],
       ['handler', 'aggregate', 'modifies'],
-      ['infra', 'port', 'implements'],
       ['infra', 'aggregate', 'persists'],
       ['aggregate', 'modules', 'events'],
     ],
@@ -185,15 +172,14 @@ function nodeSvg(n: C4Node): string {
   const shape = n.kind === 'db'
     ? `<path class="c4-shape" d="M${n.x} ${n.y + 9} a${n.w / 2} 9 0 0 1 ${n.w} 0 v${n.h - 18} a${n.w / 2} 9 0 0 1 ${-n.w} 0 z"/><path class="c4-lid" d="M${n.x} ${n.y + 9} a${n.w / 2} 9 0 0 0 ${n.w} 0"/>`
     : `<rect class="c4-shape" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${n.kind === 'system' ? 14 : 10}"/>`;
-  const head = n.kind === 'person' ? `<circle class="c4-head" cx="${cx}" cy="${n.y}" r="10"/>` : '';
   const drill = n.drill
-    ? `<g class="c4-drill" aria-hidden="true"><circle cx="${n.x + n.w - 14}" cy="${n.y + 14}" r="8"/><path d="M${n.x + n.w - 17} ${n.y + 14}h6M${n.x + n.w - 14} ${n.y + 11}v6"/></g>`
+    ? `<path class="c4-drill" aria-hidden="true" d="M${n.x + n.w - 19} ${n.y + 10}h9v9M${n.x + n.w - 10} ${n.y + 10}l-7 7"/>`
     : '';
   const action = n.drill ? `, opens the next level` : '';
-  return `<g class="c4-node c4-node--${n.kind}" data-node="${n.id}" tabindex="0" role="button" aria-label="${esc(`${n.title}, ${n.tech}${action}`)}">${shape}${head}<text class="c4-title" x="${cx}" y="${titleY}" text-anchor="middle">${esc(n.title)}</text><text class="c4-tech" x="${cx}" y="${titleY + 15}" text-anchor="middle">${esc(n.tech)}</text>${drill}</g>`;
+  return `<g class="c4-node c4-node--${n.kind}" data-node="${n.id}" tabindex="0" role="button" aria-label="${esc(`${n.title}, ${n.tech}${action}`)}">${shape}<text class="c4-title" x="${cx}" y="${titleY}" text-anchor="middle">${esc(n.title)}</text><text class="c4-tech" x="${cx}" y="${titleY + 15}" text-anchor="middle">${esc(n.tech)}</text>${drill}</g>`;
 }
 
-function edgeSvg(level: C4Level, [from, to, label]: C4Edge, index: number): string {
+function edgeSvg(level: C4Level, [from, to, label]: C4Edge): string {
   const a = level.nodes.find((n) => n.id === from);
   const b = level.nodes.find((n) => n.id === to);
   if (!a || !b) throw new Error(`Edge ${from} → ${to} in ${level.id} points at a missing node`);
@@ -201,16 +187,15 @@ function edgeSvg(level: C4Level, [from, to, label]: C4Edge, index: number): stri
   const d = `M${n1(g.start[0])} ${n1(g.start[1])}L${n1(g.end[0])} ${n1(g.end[1])}`;
   const lx = g.vertical ? g.mid[0] + 5 : g.mid[0];
   const ly = g.vertical ? g.mid[1] + 3.5 : g.mid[1] - 4;
-  const delay = ((index * 0.37) % 2.6).toFixed(2);
-  return `<g class="c4-edge" data-from="${from}" data-to="${to}"><path class="c4-line" d="${d}" pathLength="100" marker-end="url(#c4-arrow)"/><path class="c4-flow" d="${d}" pathLength="100" style="animation-delay:-${delay}s"/><text class="c4-label" x="${n1(lx)}" y="${n1(ly)}" text-anchor="${g.vertical ? 'start' : 'middle'}">${esc(label)}</text></g>`;
+  return `<g class="c4-edge" data-from="${from}" data-to="${to}"><path class="c4-line" d="${d}" marker-end="url(#c4-arrow)"/><text class="c4-label" x="${n1(lx)}" y="${n1(ly)}" text-anchor="${g.vertical ? 'start' : 'middle'}">${esc(label)}</text></g>`;
 }
 
 /** The whole level as an SVG string, 360 units wide. */
 export function renderLevel(level: C4Level): string {
   const b = level.boundary;
   const boundary = b
-    ? `<g class="c4-boundary"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="16"/><text x="${b.x + 12}" y="${b.y + b.h - 10}">${esc(b.title)}</text></g>`
+    ? `<g class="c4-boundary"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="16"/><text x="${b.x + b.w - 12}" y="${b.y + b.h - 10}" text-anchor="end">${esc(b.title)}</text></g>`
     : '';
-  const edges = level.edges.map((e, i) => edgeSvg(level, e, i)).join('');
+  const edges = level.edges.map((e) => edgeSvg(level, e)).join('');
   return `<svg class="c4-svg" viewBox="0 0 ${VIEW_WIDTH} ${level.h}" role="group" aria-label="${esc(`${level.crumb}: C4 ${level.id} view`)}"><defs><marker id="c4-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z"/></marker></defs>${boundary}${edges}${level.nodes.map(nodeSvg).join('')}</svg>`;
 }

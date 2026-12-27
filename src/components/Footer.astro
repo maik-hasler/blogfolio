@@ -1,22 +1,27 @@
 ---
-import { Icon } from 'astro-icon/components';
+import Glyph from './ui/Glyph.astro';
 import { getPublishedPosts } from '../lib/posts';
+import { langFromPath, localizePath } from '../i18n';
+import { useTranslations } from '../i18n/ui';
+
+const lang = langFromPath(Astro.url.pathname);
+const t = useTranslations(lang);
 
 const navigation = [
-  { url: '/', label: 'Home' },
-  { url: '/blog/', label: 'Blog' },
-  { url: '/about/', label: 'About' },
+  { url: localizePath('/', lang), label: t('nav.home') },
+  { url: localizePath('/blog/', lang), label: t('nav.blog') },
+  { url: localizePath('/about/', lang), label: t('nav.about') },
 ];
 
 const resources = [
-  { url: '/rss.xml', label: 'RSS Feed' },
-  { url: '/sitemap-index.xml', label: 'Sitemap' },
-  { url: 'https://github.com/maik-hasler/blogfolio', label: 'Source Code' },
+  { url: '/rss.xml', label: t('footer.rss') },
+  { url: '/sitemap-index.xml', label: t('footer.sitemap') },
+  { url: 'https://github.com/maik-hasler/blogfolio', label: t('footer.source') },
 ];
 
 const contact = [
-  { url: 'https://github.com/maik-hasler', icon: 'mdi:github', label: 'GitHub' },
-  { url: 'https://www.linkedin.com/in/maik-hasler/', icon: 'mdi:linkedin', label: 'LinkedIn' },
+  { url: 'https://github.com/maik-hasler', label: 'GitHub' },
+  { url: 'https://www.linkedin.com/in/maik-hasler/', label: 'LinkedIn' },
 ];
 
 /* The end year tracks the newest post, not build time. */
@@ -26,18 +31,17 @@ const copyrightYear = Math.max(new Date().getFullYear(), latest?.data.pubDate.ge
 
 <footer class="site-footer">
   <div class="container-page site-footer__inner">
-    <a class="site-footer__name" href="/">Maik Hasler</a>
-    <nav aria-label="Footer navigation">
+    <a class="site-footer__name" href={localizePath('/', lang)}>Maik Hasler</a>
+    <nav aria-label={t('footer.nav')}>
       {navigation.map((item) => <a href={item.url}>{item.label}</a>)}
       {resources.map((item) => <a href={item.url}>{item.label}</a>)}
       {contact.map((item) => (
         <a href={item.url} target="_blank" rel="noopener noreferrer">
-          <Icon name={item.icon} class="size-4" aria-hidden="true" />
-          {item.label}<span class="sr-only"> (opens in a new tab)</span>
+          {item.label}<Glyph name="external" class="size-3.5" /><span class="sr-only">{t('common.newTab')}</span>
         </a>
       ))}
     </nav>
-    <p>© {copyrightYear} Maik Hasler · Oldenburg, Germany</p>
+    <p>© {copyrightYear} Maik Hasler · {t('footer.place')}</p>
   </div>
 </footer>
 

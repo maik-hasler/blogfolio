@@ -1,25 +1,27 @@
 ---
 import TypedRole from './TypedRole.astro';
 import AfuntoDiagram from './AfuntoDiagram.astro';
-import { CREDENTIALS, ROLES } from '../../data/profile';
+import { getProfile } from '../../data/profile';
+import { langFromPath, localizePath } from '../../i18n';
+import { useTranslations } from '../../i18n/ui';
+
+const lang = langFromPath(Astro.url.pathname);
+const t = useTranslations(lang);
+const { roles } = getProfile(lang);
 ---
 
 <section class="hero container-page">
   <div class="hero__text">
-    <p class="label">[Oldenburg, Germany]</p>
+    <p class="label">{t('hero.place')}</p>
     <h1 class="hero__title">Maik Hasler</h1>
-    <TypedRole words={ROLES} class="hero__role" />
+    <TypedRole words={roles} class="hero__role" />
     <p class="lede hero__lede">
-      Software architect at VRG GmbH, trainer for software development apprentices, and IHK examiner. I write
-      about .NET, software architecture, and technical decision-making.
+      {t('hero.lede')}
     </p>
     <div class="hero__cta">
-      <a class="btn btn-solid" href="/blog/">Read the blog <span class="arr" aria-hidden="true">→</span></a>
-      <a class="btn btn-ghost" href="/about/">About me</a>
+      <a class="btn btn-solid" href={localizePath('/blog/', lang)}>{t('hero.blog')} <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost" href={localizePath('/about/', lang)}>{t('hero.about')}</a>
     </div>
-    <ul class="hero__facts" aria-label="Credentials">
-      {CREDENTIALS.map((fact) => <li>{fact}</li>)}
-    </ul>
   </div>
   <AfuntoDiagram />
 </section>
@@ -78,23 +80,6 @@ import { CREDENTIALS, ROLES } from '../../data/profile';
   .hero__lede {
     margin-top: 1rem;
   }
-  .hero__facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 1.5rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .hero__facts li {
-    padding: 0.3rem 0.7rem;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface);
-    font: 500 0.78rem var(--font-mono);
-    color: var(--muted);
-  }
-  .hero__text > :nth-child(6) { animation-delay: 0.3s; }
   .hero__cta {
     display: flex;
     flex-wrap: wrap;
