@@ -1,6 +1,5 @@
 ---
 import { LEVELS, VIEW_WIDTH, renderLevel } from '../../lib/afunto-c4';
-import ArrowNote from '../ui/ArrowNote.astro';
 import { langFromPath } from '../../i18n';
 import { useTranslations } from '../../i18n/ui';
 
@@ -38,7 +37,6 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
     </div>
   </div>
 
-  <ArrowNote markerId="c4-why-head" href="#afunto" label={t('home.afunto.title')} class="c4__foot" />
 </figure>
 
 <script>
@@ -140,9 +138,6 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
     font-weight: 650;
     font-style: normal;
     color: var(--text);
-  }
-  .c4 :global(.c4__foot) {
-    margin-top: 0.15rem;
   }
 </style>
 
