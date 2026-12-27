@@ -20,6 +20,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const profile = getProfile(lang);
+const [firstStory, ...restStory] = profile.afunto.story;
 /** The Einsatzbereit tech talk, exported from its slides (`public/talks/`). */
 const TALK_SLIDES = '/talks/einsatzbereit-techtalk.pdf';
 const afuntoLinks = [
@@ -43,7 +44,16 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     <SectionHead title={t('home.afunto.title')} tone="blog" />
     <div class="sandbox">
       <div class="sandbox__story reveal">
-        {profile.afunto.story.map((paragraph) => <p>{paragraph}</p>)}
+        <p>{firstStory}</p>
+        <!-- One real decision, set apart like a note in the margin of the docs. -->
+        <figure class="decision">
+          <figcaption class="decision__label">
+            {t('afunto.decision')} · <a href={profile.afunto.decision.url} target="_blank" rel="noopener noreferrer">ADR {profile.afunto.decision.adr} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
+          </figcaption>
+          <p class="decision__text">{profile.afunto.decision.text}</p>
+          <p class="decision__price"><b>{t('afunto.price')}</b> {profile.afunto.decision.price}</p>
+        </figure>
+        {restStory.map((paragraph) => <p>{paragraph}</p>)}
         <p class="sandbox__links">
           <a href={TALK_SLIDES} download>{t('afunto.talk')} <span aria-hidden="true">↓</span></a>
           {afuntoLinks.map((link) => (
@@ -201,6 +211,39 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   #afunto :global(.sandbox__preview) {
     margin-top: 0.75rem;
   }
+  /* The decision: a blue rule and a mono label, no box, so it reads as a note, not a card. */
+  .sandbox__story .decision {
+    max-width: 52ch;
+    margin: 1.4rem 0;
+    padding: 0.1rem 0 0.1rem 1.1rem;
+    border-left: 2px solid var(--c-blog);
+  }
+  .decision__label {
+    font: 500 var(--text-meta) var(--font-mono);
+    color: var(--muted);
+  }
+  .decision__label a {
+    color: var(--c-blog);
+    text-underline-offset: 0.2em;
+  }
+  .decision__label a:hover {
+    text-decoration: underline;
+  }
+  .sandbox__story .decision__text {
+    margin-top: 0.35rem;
+    font-size: var(--text-prose);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .sandbox__story .decision__price {
+    margin-top: 0.35rem;
+    font-size: var(--text-note);
+    color: var(--muted);
+  }
+  .decision__price b {
+    font-weight: 600;
+    color: var(--text);
+  }
   .sandbox__story p + p {
     margin-top: 0.9rem;
   }
@@ -262,7 +305,7 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   @media (min-width: 1000px) {
     .projects {
       grid-template-columns: repeat(3, 1fr);
-      row-gap: 4rem;
+      row-gap: 3rem;
     }
   }
   .projects li {
@@ -280,8 +323,11 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     /* Text on the left; the phones stand centred in the rest of the row. */
     .projects li.has-screens {
       grid-template-columns: minmax(0, 30rem) 1fr;
-      gap: 4.5rem;
-      align-items: center;
+      gap: 3rem;
+      align-items: start;
+    }
+    .projects li.has-screens .projects__body {
+      padding-top: 2rem;
     }
     .projects li.has-screens h3 {
       font-size: var(--text-feature);
@@ -302,7 +348,6 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     color: var(--text);
   }
   .projects__link {
-    margin-top: auto;
     width: fit-content;
     font-size: var(--text-note);
     font-weight: 550;

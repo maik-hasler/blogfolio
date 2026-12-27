@@ -43,7 +43,7 @@ const middle = (screens.length - 1) / 2;
         aria-label={`${t('khaart.open')}: ${screen.label}`}
         data-screen-open={index}
       >
-        <Image src={screen.image} alt={screen.alt} widths={[270, 540]} sizes="9.5rem" class="screens__shot" />
+        <Image src={screen.image} alt={screen.alt} widths={[270, 540]} sizes="8.5rem" class="screens__shot" />
       </button>
     ))}
   </div>
@@ -93,12 +93,12 @@ const middle = (screens.length - 1) / 2;
   .screens__fan {
     display: flex;
     justify-content: center;
-    padding-block: 0.75rem 0.5rem;
+    padding-block: 0.25rem 0;
   }
   /* --n runs from -1 to 1 (--a is its size): the outer phones tilt away and sit lower. */
   .screens__phone {
     flex: 0 0 auto;
-    width: min(9.5rem, 27vw);
+    width: min(8.5rem, 26vw);
     margin-inline: -0.75rem;
     padding: 0;
     overflow: hidden;
@@ -143,7 +143,7 @@ const middle = (screens.length - 1) / 2;
   }
   .screens__caption {
     max-width: 24rem;
-    margin: 1.5rem auto 0;
+    margin: 1.6rem auto 0;
     font-size: var(--text-note);
     font-style: italic;
     text-align: center;
