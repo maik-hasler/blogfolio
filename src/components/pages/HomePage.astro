@@ -96,7 +96,6 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     <div class="about__body">
       <h2 class="about__title">{t('home.about.title')}<span class="title-dot" aria-hidden="true">.</span></h2>
       {profile.intro.map((paragraph) => <p class="about__text">{paragraph}</p>)}
-      <p class="about__contact">{profile.contact}</p>
       <div class="about__actions">
         {CONTACT_LINKS.map((link, index) => (
           <a class:list={['btn', index === 0 ? 'btn-solid' : 'btn-ghost']} href={link.url} target="_blank" rel="noopener noreferrer">
@@ -357,14 +356,10 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     font-size: var(--text-prose);
     color: var(--text);
   }
-  .about__contact {
-    margin-top: 1.8rem;
-    font-weight: 550;
-  }
   .about__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
-    margin-top: 0.8rem;
+    margin-top: 1.6rem;
   }
 </style>

@@ -31,8 +31,6 @@ export interface Project {
 export interface Profile {
   /** "About me", one paragraph each: who I am, then what fills my days and evenings. */
   intro: string[];
-  /** The line above the contact buttons. */
-  contact: string;
   afunto: {
     /** Why Afunto exists. Product work is paused; the repository stays a sandbox. */
     story: string[];
@@ -45,14 +43,12 @@ const en: Profile = {
     'I’m a software architect at VRG in Oldenburg, Germany. I work on technical strategy, cloud migration, and the long-term health of our systems, and I train the next generation of software developers.',
     'My focus is software architecture, .NET, TypeScript, the cloud, PostgreSQL, and documentation as code with arc42. I train software development apprentices at VRG and examine them at the IHK. Off duty, it’s Magic: The Gathering, board games, and Path of Exile 2.',
   ],
-  contact: 'Questions about architecture or training apprentices? Write to me.',
   afunto: {
     story: [
-      'Afunto started as a side project: a platform that matches volunteers with local needs, one time slot at a time.',
-      'One decision I would make again: map tiles and city search go through Afunto\'s own backend instead of straight from the browser to OpenStreetMap, so OpenStreetMap only sees the server\'s IP address, never the visitor\'s. The price: the map now depends on the backend, and the tile cache needs rework if the backend ever runs on more than one instance.',
-      'I presented it in a tech talk to colleagues at VRG, with insights into how Einsatzbereit, as Afunto was called back then, was built. Afterwards I ran a live user test: everyone played one role, and I collected the difficulties, feedback, and suggestions for improvement.',
-      'It was the first such session I had ever run, a job that usually belongs to a product owner or a tester, not to a developer or architect. Two things stuck: people with a different background test aspects I would never have looked at, and preparing a session like this is a craft of its own. I know now what I would do differently next time.',
-      'Product development is on hold for now. Today Afunto is my sandbox for trying out new ideas: new tools and approaches on a real codebase instead of a toy example. I keep working on it.',
+      'Afunto started as a side project: a platform that matches volunteers with local needs.',
+      'One decision I would make again: map tiles and city search go through Afunto\'s own backend, so OpenStreetMap never sees the visitor\'s IP address. The price: the map now depends on the backend.',
+      'I presented it in a tech talk at VRG and then ran my first live user test, with everyone playing a role. People with other backgrounds test things I would never look at, and preparing such a session is a craft of its own.',
+      'Product development is on hold. Today Afunto is my sandbox for new tools and approaches on a real codebase.',
     ],
   },
   projects: [
@@ -68,14 +64,12 @@ const de: Profile = {
     'Ich bin Softwarearchitekt bei der VRG in Oldenburg. Ich kümmere mich um technische Strategie, Cloud-Migration und darum, dass unsere Systeme langfristig gesund bleiben. Außerdem bilde ich angehende Softwareentwickler aus.',
     'Meine Schwerpunkte sind Softwarearchitektur, .NET, TypeScript, Cloud, PostgreSQL und Dokumentation als Code mit arc42. Bei der VRG bilde ich Fachinformatiker für Anwendungsentwicklung aus und prüfe sie bei der IHK. Nach Feierabend: Magic: The Gathering, Brettspiele und Path of Exile 2.',
   ],
-  contact: 'Fragen zu Architektur oder Ausbildung? Schreib mir.',
   afunto: {
     story: [
-      'Afunto begann als Nebenprojekt: eine Plattform, die Ehrenamtliche mit Bedarf vor Ort zusammenbringt, Zeitfenster für Zeitfenster.',
-      'Eine Entscheidung, die ich wieder so treffen würde: Kartenkacheln und Ortssuche laufen über Afuntos eigenes Backend statt direkt vom Browser zu OpenStreetMap. So sieht OpenStreetMap nur die IP-Adresse des Servers, nie die der Besucher. Der Preis: Die Karte hängt jetzt am Backend, und der Kachel-Cache muss überarbeitet werden, sobald das Backend auf mehr als einer Instanz läuft.',
-      'Vor Kolleg:innen bei der VRG habe ich es in einem TechTalk vorgestellt und Einblicke in die Entwicklung von Einsatzbereit gegeben, wie Afunto damals hieß. Danach gab es ein Live-User-Testing: Jede Person hat eine Rolle gespielt, und ich habe Schwierigkeiten, Feedback und Verbesserungsvorschläge aufgenommen.',
-      'Es war die erste Veranstaltung dieser Art, die ich geleitet habe, eine Aufgabe, die sonst bei Product Owner oder Testern liegt, nicht bei Entwicklern oder Architekten. Zwei Dinge sind geblieben: Menschen mit anderem Hintergrund testen Aspekte, auf die ich nie geschaut hätte, und so eine Sitzung vorzubereiten ist ein Handwerk für sich. Ich weiß jetzt, was ich beim nächsten Mal anders machen würde.',
-      'Die Produktentwicklung ruht vorerst. Heute ist Afunto meine Sandbox für neue Ideen: neue Werkzeuge und Ansätze an einer echten Codebasis statt an einem Spielzeugbeispiel. Daran arbeite ich weiter.',
+      'Afunto begann als Nebenprojekt: eine Plattform, die Ehrenamtliche mit Bedarf vor Ort zusammenbringt.',
+      'Eine Entscheidung, die ich wieder so treffen würde: Kartenkacheln und Ortssuche laufen über Afuntos eigenes Backend, so sieht OpenStreetMap nie die IP-Adresse der Besucher. Der Preis: Die Karte hängt jetzt am Backend.',
+      'Vorgestellt habe ich es in einem TechTalk bei der VRG und danach mein erstes Live-User-Testing geleitet, in dem jede Person eine Rolle spielte. Menschen mit anderem Hintergrund testen Dinge, auf die ich nie geschaut hätte, und so eine Sitzung vorzubereiten ist ein Handwerk für sich.',
+      'Die Produktentwicklung ruht. Heute ist Afunto meine Sandbox für neue Werkzeuge und Ansätze an einer echten Codebasis.',
     ],
   },
   projects: [
