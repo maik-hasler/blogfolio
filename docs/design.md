@@ -28,7 +28,7 @@ a scrolling page, a plain menu, real subpages.
   technology: business context, then the backend's functional modules and
   who uses them, then the parts of each module (arc42 building block view).
   Tapping a box with an ↗ opens its level; any other box shows its sentence
-  in a strip below the boxes. Breadcrumbs lead back. All text exists in
+  in a small card that hangs over the diagram's lower left edge. Breadcrumbs lead back. All text exists in
   English and German (`afunto-c4.de.ts`, checked by a test). The data
   lives in `src/lib/afunto-c4.ts` and is copied from Afunto's arc42 docs, so
   keep it in sync with github.com/maik-hasler/afunto rather than inventing

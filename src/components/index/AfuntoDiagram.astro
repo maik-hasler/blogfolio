@@ -49,8 +49,8 @@ const ghostAt = `--tx: ${(tx / VIEW_WIDTH) * 100}%; --ty: ${(ty / first.h) * 100
       </div>
       <div class="c4-layer" set:html={renderLevel(first, lang)} />
     </div>
-    <!-- What the selected box does, right below the boxes; a hint until one is picked. -->
-    <p class="c4__detail" data-c4-info aria-live="polite">{t('c4.hint')}</p>
+    <!-- What the selected box does: a small card that hangs over the box's lower left edge. -->
+    <p class="c4__detail" data-c4-info aria-live="polite"></p>
   </div>
 
 </figure>
@@ -63,6 +63,8 @@ const ghostAt = `--tx: ${(tx / VIEW_WIDTH) * 100}%; --ty: ${(ty / first.h) * 100
 <style>
   /* Two layers: the diagram sits in the box, the notes around it point in. */
   .c4 {
+    position: relative;
+    z-index: 2; /* the detail card hangs over the content below */
     margin: 0;
   }
   .c4__box {
@@ -150,36 +152,41 @@ const ghostAt = `--tx: ${(tx / VIEW_WIDTH) * 100}%; --ty: ${(ty / first.h) * 100
     transition: aspect-ratio 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .c4__detail {
-    display: flex;
-    align-items: baseline;
-    gap: 0.55rem;
-    min-height: 3.2em;
-    margin: 0.4rem 0.25rem 0.3rem;
+    position: absolute;
+    z-index: 3;
+    left: -1rem;
+    top: calc(100% - 1.6rem);
+    width: min(21rem, 88%);
+    margin: 0;
+    padding: 0.8rem 1rem 0.85rem;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--c-blog);
+    border-radius: 0.85rem;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgb(20 16 10 / 0.06), 0 14px 34px rgb(20 16 10 / 0.14);
     font-size: 0.88rem;
-    font-style: italic;
     line-height: 1.5;
-    color: var(--muted);
+    color: var(--text);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(0.4rem) rotate(-0.6deg);
+  }
+  @media (min-width: 900px) {
+    .c4__detail {
+      left: -1.75rem;
+    }
   }
   .c4__detail.is-detail {
-    font-style: normal;
-    color: var(--text);
+    visibility: visible;
+    opacity: 1;
+    transform: rotate(-0.6deg);
     animation: c4-detail-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  /* The blue dot ties the text to the highlighted box. */
-  .c4__detail.is-detail::before {
-    content: '';
-    flex-shrink: 0;
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 50%;
-    background: var(--c-blog);
-    transform: translateY(-0.1rem);
   }
   .c4__detail :global(b) {
     font-weight: 650;
   }
   @keyframes c4-detail-in {
-    from { opacity: 0; transform: translateY(-0.3rem); }
+    from { opacity: 0; transform: translateY(0.4rem) rotate(-0.6deg); }
   }
   @media (prefers-reduced-motion: reduce) {
     .c4__detail.is-detail {

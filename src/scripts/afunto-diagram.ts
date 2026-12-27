@@ -9,8 +9,6 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
   const crumbs = root.querySelector<HTMLElement>('[data-c4-crumbs]');
   const info = root.querySelector<HTMLElement>('[data-c4-info]');
   if (!stage || !crumbs || !info) return;
-  // The strip below the boxes shows a hint until a box is selected.
-  const hint = info.textContent ?? '';
 
   const lang = root.dataset.lang === 'de' ? 'de' : 'en';
   const levels = levelsFor(lang);
@@ -55,10 +53,7 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
     info.classList.remove('is-detail');
     void info.offsetWidth;
     info.classList.toggle('is-detail', Boolean(node));
-    if (!node) {
-      info.textContent = hint;
-      return;
-    }
+    if (!node) return;
     const title = document.createElement('b');
     title.textContent = `${node.title}. `;
     const text = document.createElement('span');
