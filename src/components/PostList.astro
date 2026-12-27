@@ -1,4 +1,5 @@
 ---
+import TagList from './ui/TagList.astro';
 import { formatDate } from '../lib/format';
 import { postUrl, type Post } from '../lib/posts';
 import { langFromPath } from '../i18n';
@@ -20,10 +21,11 @@ const t = useTranslations(lang);
     <li class="reveal">
       <article class="post">
         <p class="post__meta">
-          <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, lang)}</time> · {post.data.ttr} min · {post.data.tags.join(', ')}
+          <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, lang)}</time> · {post.data.ttr} min
         </p>
         <Heading class="post__title"><a href={postUrl(post)} hreflang="en">{post.data.title}</a></Heading>
         {full && <p class="post__text">{post.data.description}</p>}
+        <TagList tags={post.data.tags} class="post__tags" />
         <span class="post__go" aria-hidden="true">{t('post.read')} <span class="arr">→</span></span>
       </article>
     </li>
@@ -51,6 +53,10 @@ const t = useTranslations(lang);
     grid-column: 1 / -1;
     font: 400 0.78rem var(--font-mono);
     color: var(--muted);
+  }
+  .post :global(.post__tags) {
+    grid-column: 1 / -1;
+    margin-top: 0.4rem;
   }
   .post__title {
     font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3rem);
