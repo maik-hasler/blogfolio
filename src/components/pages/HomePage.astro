@@ -241,10 +241,10 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     line-height: 1.5;
     color: var(--muted);
   }
-  /* Notes in a row, split by hairlines rather than boxed in cards. */
+  /* Notes in a row, separated by space alone: no cards, no rules. */
   .projects {
     display: grid;
-    gap: 1.75rem 2.5rem;
+    gap: 2.5rem 3rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -255,10 +255,8 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     }
   }
   .projects li {
-    position: relative;
     display: grid;
     gap: 1.5rem;
-    padding-top: 1rem;
   }
   .projects__body {
     display: flex;
@@ -270,29 +268,6 @@ const latest = (await getPublishedPosts()).slice(0, 3);
       grid-template-columns: 1fr 1fr;
       gap: 2.5rem;
       align-items: center;
-    }
-  }
-  /* The hairline above each project draws itself as the item comes in. */
-  .projects li::before,
-  .about__facts div::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: var(--border);
-    transform-origin: left;
-    transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 90ms + 0.1s);
-  }
-  :global(.js) .projects li:not(.is-in)::before,
-  :global(.js) .about:not(.is-in) .about__facts div::before {
-    transform: scaleX(0);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .projects li::before,
-    .about__facts div::before {
-      transition: none;
     }
   }
   .projects h3 {
@@ -356,7 +331,7 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     font-size: 1.05rem;
     color: var(--muted);
   }
-  /* Three short facts side by side, split by hairlines like the projects. */
+  /* Three short facts side by side, labelled in the tone colour. */
   .about__facts {
     display: grid;
     gap: 1rem 2rem;
@@ -367,12 +342,6 @@ const latest = (await getPublishedPosts()).slice(0, 3);
       grid-template-columns: repeat(3, 1fr);
     }
   }
-  .about__facts div {
-    position: relative;
-    padding-top: 0.75rem;
-  }
-  .about__facts div:nth-child(2) { --i: 1; }
-  .about__facts div:nth-child(3) { --i: 2; }
   .about__facts dt {
     font: 400 0.78rem var(--font-mono);
     color: var(--tone);
