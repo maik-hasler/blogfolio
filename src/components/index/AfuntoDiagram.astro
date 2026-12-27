@@ -1,5 +1,5 @@
 ---
-import { LEVELS, VIEW_WIDTH, center, renderLevel } from '../../lib/afunto-c4';
+import { VIEW_WIDTH, center, levelsFor, renderLevel } from '../../lib/afunto-c4';
 import { langFromPath } from '../../i18n';
 import { useTranslations } from '../../i18n/ui';
 
@@ -8,8 +8,9 @@ import { useTranslations } from '../../i18n/ui';
  * The server renders the context view; src/scripts/afunto-diagram.ts adds
  * the zoom into deeper levels. Without JavaScript the context view stays.
  */
-const [first] = LEVELS;
-const t = useTranslations(langFromPath(Astro.url.pathname));
+const lang = langFromPath(Astro.url.pathname);
+const [first] = levelsFor(lang);
+const t = useTranslations(lang);
 /** The heading with the project name set apart, e.g. "Explore | Afunto". */
 const [headBefore, headAfter] = t('c4.heading').split('{name}');
 /** Where the demo cursor clicks: the first box that opens a deeper level. */
@@ -18,11 +19,11 @@ const [tx, ty] = target ? center(target) : [VIEW_WIDTH / 2, first.h / 2];
 const ghostAt = `--tx: ${(tx / VIEW_WIDTH) * 100}%; --ty: ${(ty / first.h) * 100}%`;
 ---
 
-<figure class="c4 reveal" data-afunto aria-label={t('c4.aria')}>
+<figure class="c4 reveal" data-afunto data-lang={lang} aria-label={t('c4.aria')}>
   <figcaption class="c4__head">
     <p class="c4__title">{headBefore}<b>Afunto</b>{headAfter}</p>
     <p class="c4__note">
-      <span data-c4-info aria-live="polite">{t('c4.sub')}</span>
+      <span>{t('c4.sub')}</span>
       <svg class="c4__curl" viewBox="0 0 64 60" aria-hidden="true" focusable="false">
         <defs>
           <marker id="c4-note-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -46,8 +47,10 @@ const ghostAt = `--tx: ${(tx / VIEW_WIDTH) * 100}%; --ty: ${(ty / first.h) * 100
           <span class="c4-ghost__name">{t('c4.you')}</span>
         </span>
       </div>
-      <div class="c4-layer" set:html={renderLevel(first)} />
+      <div class="c4-layer" set:html={renderLevel(first, lang)} />
     </div>
+    <!-- What the selected box does, right below the boxes; a hint until one is picked. -->
+    <p class="c4__detail" data-c4-info aria-live="polite">{t('c4.hint')}</p>
   </div>
 
 </figure>
@@ -88,7 +91,6 @@ const ghostAt = `--tx: ${(tx / VIEW_WIDTH) * 100}%; --ty: ${(ty / first.h) * 100
   .c4__note {
     position: relative;
     margin: 0.4rem 0 1rem;
-    min-height: 4.4em;
     padding-right: 4.5rem;
     font-size: 0.92rem;
     font-style: italic;
@@ -147,10 +149,42 @@ const ghostAt = `--tx: ${(tx / VIEW_WIDTH) * 100}%; --ty: ${(ty / first.h) * 100
     border-radius: 0.9rem;
     transition: aspect-ratio 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .c4__note :global(b) {
-    font-weight: 650;
+  .c4__detail {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    min-height: 3.2em;
+    margin: 0.4rem 0.25rem 0.3rem;
+    font-size: 0.88rem;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .c4__detail.is-detail {
     font-style: normal;
     color: var(--text);
+    animation: c4-detail-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* The blue dot ties the text to the highlighted box. */
+  .c4__detail.is-detail::before {
+    content: '';
+    flex-shrink: 0;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--c-blog);
+    transform: translateY(-0.1rem);
+  }
+  .c4__detail :global(b) {
+    font-weight: 650;
+  }
+  @keyframes c4-detail-in {
+    from { opacity: 0; transform: translateY(-0.3rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .c4__detail.is-detail {
+      animation: none;
+    }
   }
 </style>
 

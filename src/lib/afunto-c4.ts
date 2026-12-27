@@ -13,6 +13,10 @@
  */
 
 /** person: a user role · own: a functional building block · ext: outside the module · db: a data store · system: Afunto as a whole */
+import { DE, type C4Translation } from './afunto-c4.de';
+
+export type DiagramLang = 'en' | 'de';
+
 export type NodeKind = 'person' | 'own' | 'ext' | 'db' | 'system';
 export type LevelId = string;
 
@@ -173,16 +177,48 @@ export const LEVELS: C4Level[] = [
   ]),
 ];
 
-export function getLevel(id: LevelId): C4Level {
-  const level = LEVELS.find((l) => l.id === id);
+const TRANSLATIONS: Record<Exclude<DiagramLang, 'en'>, C4Translation> = { de: DE };
+
+/** LEVELS with the text of `t` swapped in; geometry and links stay the same. */
+export function translateLevels(levels: C4Level[], t: C4Translation): C4Level[] {
+  const need = <T>(value: T | undefined, key: string): T => {
+    if (value === undefined) throw new Error(`Afunto diagram: no translation for ${key}`);
+    return value;
+  };
+  return levels.map((level) => ({
+    ...level,
+    crumb: need(t.crumbs[level.id], `crumb ${level.id}`),
+    boundary: level.boundary && { ...level.boundary, title: need(t.boundaries[level.id], `boundary ${level.id}`) },
+    nodes: level.nodes.map((node) => {
+      const [title, tech, text] = need(t.nodes[`${level.id}/${node.id}`], `node ${level.id}/${node.id}`);
+      return { ...node, title, tech, text };
+    }),
+    edges: level.edges.map(([from, to]) => [from, to, need(t.edges[`${level.id}/${from}>${to}`], `edge ${level.id}/${from}>${to}`)] as C4Edge),
+  }));
+}
+
+const cache = new Map<DiagramLang, C4Level[]>([['en', LEVELS]]);
+
+/** The diagram in one language. */
+export function levelsFor(lang: DiagramLang): C4Level[] {
+  let levels = cache.get(lang);
+  if (!levels) {
+    levels = translateLevels(LEVELS, TRANSLATIONS[lang as Exclude<DiagramLang, 'en'>]);
+    cache.set(lang, levels);
+  }
+  return levels;
+}
+
+export function getLevel(id: LevelId, levels: C4Level[] = LEVELS): C4Level {
+  const level = levels.find((l) => l.id === id);
   if (!level) throw new Error(`Unknown C4 level: ${id}`);
   return level;
 }
 
 /** The chain of levels from the first one down to `id`, for the breadcrumb. */
-export function trail(id: LevelId): C4Level[] {
+export function trail(id: LevelId, levels: C4Level[] = LEVELS): C4Level[] {
   const chain: C4Level[] = [];
-  for (let level: C4Level | undefined = getLevel(id); level; level = level.parent ? getLevel(level.parent) : undefined) {
+  for (let level: C4Level | undefined = getLevel(id, levels); level; level = level.parent ? getLevel(level.parent, levels) : undefined) {
     if (chain.includes(level)) throw new Error(`C4 level ${id} has a parent cycle`);
     chain.unshift(level);
   }
@@ -247,7 +283,12 @@ export function edgeGeometry(a: Box, b: Box): EdgeGeometry {
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
 const n1 = (v: number) => v.toFixed(1);
 
-function nodeSvg(n: C4Node): string {
+const A11Y = {
+  en: { opens: ', opens the next level', view: (crumb: string, id: string) => `${crumb}: C4 ${id} view` },
+  de: { opens: ', öffnet die nächste Ebene', view: (crumb: string) => `${crumb}: C4-Ansicht` },
+} satisfies Record<DiagramLang, unknown>;
+
+function nodeSvg(n: C4Node, lang: DiagramLang): string {
   const [cx] = center(n);
   const titleY = n.y + n.h / 2 - 1 + (n.kind === 'db' ? 5 : 0);
   const shape = n.kind === 'db'
@@ -256,7 +297,7 @@ function nodeSvg(n: C4Node): string {
   const drill = n.drill
     ? `<path class="c4-drill" aria-hidden="true" d="M${n.x + n.w - 19} ${n.y + 10}h9v9M${n.x + n.w - 10} ${n.y + 10}l-7 7"/>`
     : '';
-  const action = n.drill ? `, opens the next level` : '';
+  const action = n.drill ? A11Y[lang].opens : '';
   return `<g class="c4-node c4-node--${n.kind}" data-node="${n.id}" tabindex="0" role="button" aria-label="${esc(`${n.title}, ${n.tech}${action}`)}">${shape}<text class="c4-title" x="${cx}" y="${titleY}" text-anchor="middle">${esc(n.title)}</text><text class="c4-tech" x="${cx}" y="${titleY + 15}" text-anchor="middle">${esc(n.tech)}</text>${drill}</g>`;
 }
 
@@ -273,11 +314,11 @@ function edgeSvg(level: C4Level, [from, to, label]: C4Edge, index: number): stri
 }
 
 /** The whole level as an SVG string, 360 units wide. */
-export function renderLevel(level: C4Level): string {
+export function renderLevel(level: C4Level, lang: DiagramLang = 'en'): string {
   const b = level.boundary;
   const boundary = b
     ? `<g class="c4-boundary"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="16"/><text x="${b.x + b.w - 12}" y="${b.y + b.h - 10}" text-anchor="end">${esc(b.title)}</text></g>`
     : '';
   const edges = level.edges.map((e, i) => edgeSvg(level, e, i)).join('');
-  return `<svg class="c4-svg" viewBox="0 0 ${VIEW_WIDTH} ${level.h}" role="group" aria-label="${esc(`${level.crumb}: C4 ${level.id} view`)}"><defs><marker id="c4-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z"/></marker></defs>${boundary}${edges}${level.nodes.map(nodeSvg).join('')}</svg>`;
+  return `<svg class="c4-svg" viewBox="0 0 ${VIEW_WIDTH} ${level.h}" role="group" aria-label="${esc(A11Y[lang].view(level.crumb, level.id))}"><defs><marker id="c4-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z"/></marker></defs>${boundary}${edges}${level.nodes.map((n) => nodeSvg(n, lang)).join('')}</svg>`;
 }

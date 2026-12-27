@@ -1,4 +1,4 @@
-import { LEVELS, VIEW_WIDTH, center, getLevel, renderLevel, trail, type C4Level, type LevelId } from '../lib/afunto-c4';
+import { VIEW_WIDTH, center, getLevel, levelsFor, renderLevel, trail, type C4Level, type LevelId } from '../lib/afunto-c4';
 
 /**
  * Makes the server-rendered Afunto diagram explorable: tapping a box with a
@@ -9,14 +9,16 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
   const crumbs = root.querySelector<HTMLElement>('[data-c4-crumbs]');
   const info = root.querySelector<HTMLElement>('[data-c4-info]');
   if (!stage || !crumbs || !info) return;
-  // The note above the box shows its intro until a box is selected.
-  const intro = info.textContent ?? '';
+  // The strip below the boxes shows a hint until a box is selected.
+  const hint = info.textContent ?? '';
 
-  let current: C4Level = LEVELS[0];
+  const lang = root.dataset.lang === 'de' ? 'de' : 'en';
+  const levels = levelsFor(lang);
+  let current: C4Level = levels[0];
   let selected: string | null = null;
 
   const renderCrumbs = () => {
-    const path = trail(current.id);
+    const path = trail(current.id, levels);
     const depth = path.length - 1;
     // The top level needs no trail; it appears once there is a way back.
     crumbs.hidden = depth === 0;
@@ -49,19 +51,24 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
   const renderInfo = () => {
     const node = selected ? current.nodes.find((n) => n.id === selected) : undefined;
     info.replaceChildren();
+    // Re-adding the class replays the fade-in for every newly picked box.
+    info.classList.remove('is-detail');
+    void info.offsetWidth;
     info.classList.toggle('is-detail', Boolean(node));
     if (!node) {
-      info.textContent = intro;
+      info.textContent = hint;
       return;
     }
     const title = document.createElement('b');
     title.textContent = `${node.title}. `;
-    info.append(title, node.text);
+    const text = document.createElement('span');
+    text.append(title, node.text);
+    info.append(text);
   };
 
   const show = (id: LevelId, origin?: string) => {
-    const next = getLevel(id);
-    const dir = trail(next.id).length >= trail(current.id).length ? 'in' : 'out';
+    const next = getLevel(id, levels);
+    const dir = trail(next.id, levels).length >= trail(current.id, levels).length ? 'in' : 'out';
     current = next;
     selected = null;
 
@@ -69,7 +76,7 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
     const layer = document.createElement('div');
     layer.className = `c4-layer is-enter-${dir}`;
     if (origin) layer.style.transformOrigin = origin;
-    layer.innerHTML = renderLevel(next);
+    layer.innerHTML = renderLevel(next, lang);
     stage.style.aspectRatio = `${VIEW_WIDTH} / ${next.h}`;
     stage.append(layer);
     if (old) {

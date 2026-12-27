@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { LEVELS, VIEW_WIDTH, edgeGeometry, getLevel, renderLevel, trail, type C4Node } from './afunto-c4';
+import { LEVELS, VIEW_WIDTH, edgeGeometry, getLevel, levelsFor, renderLevel, trail, translateLevels, type C4Node } from './afunto-c4';
+import { DE } from './afunto-c4.de';
 
 const overlaps = (a: C4Node, b: C4Node) =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -116,5 +117,41 @@ describe('renderLevel', () => {
     expect(svg).toContain('&lt;b&gt;');
     expect(svg).toContain('A &amp; B');
     expect(svg).not.toContain('<b>');
+  });
+});
+
+describe('German diagram', () => {
+  const de = levelsFor('de');
+
+  it('translates every box, arrow, and level', () => {
+    expect(() => translateLevels(LEVELS, DE)).not.toThrow();
+    for (const [i, level] of de.entries()) {
+      const en = LEVELS[i];
+      expect(level.crumb).toBeTruthy();
+      for (const [j, node] of level.nodes.entries()) {
+        expect(node.text, `${level.id}/${node.id}`).not.toBe(en.nodes[j].text);
+      }
+    }
+  });
+
+  it('keeps ids, geometry, and links of the English data', () => {
+    const shape = (levels: typeof LEVELS) =>
+      levels.map((l) => [l.id, l.parent, l.h, l.nodes.map((n) => [n.id, n.kind, n.x, n.y, n.w, n.h, n.drill]), l.edges.map(([f, t]) => [f, t])]);
+    expect(shape(de)).toEqual(shape(LEVELS));
+  });
+
+  it('has no entries for boxes that no longer exist', () => {
+    const keys = new Set(LEVELS.flatMap((l) => l.nodes.map((n) => `${l.id}/${n.id}`)));
+    for (const key of Object.keys(DE.nodes)) expect(keys, key).toContain(key);
+  });
+
+  it('renders German labels for screen readers', () => {
+    const svg = renderLevel(getLevel('context', de), 'de');
+    expect(svg).toContain('öffnet die nächste Ebene');
+    expect(svg).toContain('Freiwillige');
+  });
+
+  it('builds the breadcrumb from the German levels', () => {
+    expect(trail('module-reports', de).map((l) => l.crumb)).toEqual(['Afunto', 'Module', 'Meldungen']);
   });
 });
