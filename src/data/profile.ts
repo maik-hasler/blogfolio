@@ -23,6 +23,14 @@ export interface OffDuty {
   link?: { url: string; label: string };
 }
 
+/** A side project next to Afunto. Without `url` the repository is private. */
+export interface Project {
+  title: string;
+  stack: string;
+  text: string;
+  url?: string;
+}
+
 export interface Profile {
   intro: string;
   /** The typed line under the name. */
@@ -36,6 +44,7 @@ export interface Profile {
     /** The three things the sandbox is for. Each backed by what is in the repo. */
     learnings: { title: string; text: string }[];
   };
+  projects: Project[];
 }
 
 const en: Profile = {
@@ -66,6 +75,11 @@ const en: Profile = {
       { title: 'Documentation as code', text: 'arc42 in AsciiDoc with PlantUML views, 16 architecture decision records, and technical debt records, published to GitHub Pages on every push.' },
     ],
   },
+  projects: [
+    { title: 'Khaart', stack: 'Kotlin · .NET', text: 'Lists Magic cards on Cardmarket with as few clicks as possible and keeps the bulk findable through chaos sorting: an Android app with card recognition, a local server, and a browser extension.' },
+    { title: 'Blogfolio', stack: 'Astro · Tailwind', text: 'This site. A static build with an explorable architecture diagram, in English and German.', url: 'https://github.com/maik-hasler/blogfolio' },
+    { title: 'FIAE training', stack: 'Jupyter', text: 'Learning material and exercises for software development apprentices, in German.', url: 'https://github.com/maik-hasler/fiae-ausbildung' },
+  ],
 };
 
 const de: Profile = {
@@ -96,6 +110,11 @@ const de: Profile = {
       { title: 'Dokumentation als Code', text: 'arc42 in AsciiDoc mit PlantUML-Sichten, 16 Architecture Decision Records und Technical Debt Records, bei jedem Push auf GitHub Pages veröffentlicht.' },
     ],
   },
+  projects: [
+    { title: 'Khaart', stack: 'Kotlin · .NET', text: 'Stellt Magic-Karten mit möglichst wenig Klicks auf Cardmarket ein und hält den Bulk per Chaos Sorting auffindbar: eine Android-App mit Kartenerkennung, ein lokaler Server und eine Browser-Erweiterung.' },
+    { title: 'Blogfolio', stack: 'Astro · Tailwind', text: 'Diese Seite. Ein statischer Build mit erkundbarem Architekturdiagramm, auf Englisch und Deutsch.', url: 'https://github.com/maik-hasler/blogfolio' },
+    { title: 'FIAE-Ausbildung', stack: 'Jupyter', text: 'Lernmaterial und Übungsaufgaben für Fachinformatiker für Anwendungsentwicklung.', url: 'https://github.com/maik-hasler/fiae-ausbildung' },
+  ],
 };
 
 const PROFILES: Record<Lang, Profile> = { en, de };

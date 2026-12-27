@@ -50,6 +50,10 @@ const en = {
   'c4.levels': 'Diagram level',
 
   'home.afunto.title': 'Why Afunto exists',
+  'home.projects.label': 'Projects',
+  'home.projects.title': 'Other projects',
+  'home.projects.more': 'More on GitHub',
+  'home.projects.private': 'Private repository',
   'home.posts.label': 'Writing',
   'home.posts.title': 'Latest posts',
   'home.posts.more': 'All posts',
@@ -124,6 +128,10 @@ const de: Record<UiKey, string> = {
   'c4.levels': 'Diagrammebene',
 
   'home.afunto.title': 'Warum es Afunto gibt',
+  'home.projects.label': 'Projekte',
+  'home.projects.title': 'Weitere Projekte',
+  'home.projects.more': 'Mehr auf GitHub',
+  'home.projects.private': 'Privates Repository',
   'home.posts.label': 'Artikel',
   'home.posts.title': 'Neueste Artikel',
   'home.posts.more': 'Alle Artikel',

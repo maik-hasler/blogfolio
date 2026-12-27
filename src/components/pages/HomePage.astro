@@ -6,7 +6,7 @@ import SectionHead from '../ui/SectionHead.astro';
 import PostList from '../PostList.astro';
 import ForkedLinks from '../ui/ForkedLinks.astro';
 import { getPublishedPosts } from '../../lib/posts';
-import { getProfile } from '../../data/profile';
+import { getProfile, GITHUB } from '../../data/profile';
 import { localizePath, type Lang } from '../../i18n';
 import { useTranslations } from '../../i18n/ui';
 import portrait from '../../assets/me.png';
@@ -48,6 +48,22 @@ const latest = (await getPublishedPosts()).slice(0, 3);
         ))}
       </ol>
     </div>
+  </section>
+
+  <section class="container-page block">
+    <SectionHead label={t('home.projects.label')} title={t('home.projects.title')} tone="blog" more={{ url: GITHUB, label: t('home.projects.more') }} />
+    <ul class="projects">
+      {profile.projects.map((project) => (
+        <li class="reveal">
+          <h3>{project.title}</h3>
+          <p class="projects__stack">{project.stack}</p>
+          <p class="projects__text">{project.text}</p>
+          {project.url
+            ? <a class="projects__link" href={project.url} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
+            : <p class="projects__link is-private">{t('home.projects.private')}</p>}
+        </li>
+      ))}
+    </ul>
   </section>
 
   <section class="container-page block">
@@ -165,6 +181,56 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     font-size: 0.95rem;
     line-height: 1.5;
     color: var(--muted);
+  }
+  /* Notes in a row, split by hairlines rather than boxed in cards. */
+  .projects {
+    display: grid;
+    gap: 1.75rem 2.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 760px) {
+    .projects {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .projects li {
+    display: flex;
+    flex-direction: column;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+  .projects h3 {
+    font-size: 1.15rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .projects__stack {
+    margin-top: 0.15rem;
+    font: 400 0.78rem var(--font-mono);
+    color: var(--c-blog);
+  }
+  .projects__text {
+    margin-block: 0.6rem 0.8rem;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .projects__link {
+    margin-top: auto;
+    width: fit-content;
+    font-size: 0.9rem;
+    font-style: italic;
+    font-weight: 500;
+    color: var(--muted);
+    transition: color 150ms ease;
+  }
+  a.projects__link:hover {
+    color: var(--text);
+  }
+  .projects__link.is-private {
+    opacity: 0.7;
   }
   .about {
     display: grid;
