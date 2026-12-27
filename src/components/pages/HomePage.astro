@@ -6,7 +6,7 @@ import SectionHead from '../ui/SectionHead.astro';
 import PostList from '../PostList.astro';
 import ForkedLinks from '../ui/ForkedLinks.astro';
 import { getPublishedPosts } from '../../lib/posts';
-import { getProfile } from '../../data/profile';
+import { CONTACT_LINKS, getProfile } from '../../data/profile';
 import { localizePath, type Lang } from '../../i18n';
 import { useTranslations } from '../../i18n/ui';
 import portrait from '../../assets/me.png';
@@ -71,23 +71,26 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   </section>
 
   <section id="about" class="container-page block about reveal" data-tone="about">
-    <Image src={portrait} alt={t('portrait.alt')} width={192} height={192} class="about__img" />
-    <div>
+    <Image src={portrait} alt={t('portrait.alt')} width={320} height={320} class="about__img" />
+    <div class="about__body">
       <h2 class="about__title">{t('home.about.title')}</h2>
       <p class="about__text">{profile.intro}</p>
       <dl class="about__facts">
         {profile.details.map((detail) => (
           <div>
             <dt>{detail.label}</dt>
-            <dd>
-              {detail.text}
-              {detail.links?.map((link) => (
-                <> <a href={link.url} target="_blank" rel="noopener noreferrer">{link.label} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a></>
-              ))}
-            </dd>
+            <dd>{detail.text}</dd>
           </div>
         ))}
       </dl>
+      <p class="about__contact">{profile.contact}</p>
+      <div class="about__actions">
+        {CONTACT_LINKS.map((link, index) => (
+          <a class:list={['btn', index === 0 ? 'btn-solid' : 'btn-ghost']} href={link.url} target="_blank" rel="noopener noreferrer">
+            {link.label} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span>
+          </a>
+        ))}
+      </div>
     </div>
   </section>
 </Base>
@@ -239,66 +242,72 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   }
   .about {
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 1.5rem;
+    gap: 1.75rem;
     align-items: start;
   }
-  @media (max-width: 560px) {
+  @media (min-width: 760px) {
     .about {
-      grid-template-columns: 1fr;
+      grid-template-columns: 15rem 1fr;
+      gap: 3rem;
     }
   }
   .about :global(.about__img) {
-    width: 6rem;
-    height: 6rem;
-    border-radius: 50%;
+    width: 100%;
+    max-width: 15rem;
+    aspect-ratio: 1;
+    height: auto;
+    border-radius: 1.5rem;
     object-fit: cover;
     box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--tone);
   }
+  #about {
+    scroll-margin-top: 4rem;
+  }
   .about__title {
-    margin-top: 0.6rem;
     font-size: var(--text-title);
     line-height: 1.1;
     font-weight: 700;
     letter-spacing: -0.025em;
   }
   .about__text {
-    max-width: 56ch;
-    margin-block: 0.75rem 0.9rem;
+    max-width: 58ch;
+    margin-top: 0.8rem;
+    font-size: 1.05rem;
     color: var(--muted);
   }
-  #about {
-    scroll-margin-top: 4rem;
-  }
+  /* Three short facts side by side, split by hairlines like the projects. */
   .about__facts {
     display: grid;
-    gap: 0.7rem;
-    max-width: 60ch;
-    margin: 0;
+    gap: 1rem 2rem;
+    margin: 1.6rem 0 0;
   }
-  .about__facts div {
-    display: grid;
-    gap: 0.1rem 1.25rem;
-  }
-  @media (min-width: 640px) {
-    .about__facts div {
-      grid-template-columns: 7.5rem 1fr;
+  @media (min-width: 900px) {
+    .about__facts {
+      grid-template-columns: repeat(3, 1fr);
     }
   }
+  .about__facts div {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
   .about__facts dt {
-    padding-top: 0.2rem;
     font: 400 0.78rem var(--font-mono);
     color: var(--tone);
   }
   .about__facts dd {
-    margin: 0;
+    margin: 0.3rem 0 0;
     font-size: 0.95rem;
     line-height: 1.55;
     color: var(--muted);
   }
-  .about__facts a {
-    font-style: italic;
-    font-weight: 500;
-    color: var(--text);
+  .about__contact {
+    margin-top: 1.8rem;
+    font-weight: 550;
+  }
+  .about__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.8rem;
   }
 </style>

@@ -11,12 +11,17 @@ export const AFUNTO_LINKS = {
   docs: 'https://maik-hasler.github.io/afunto/Architecture.html',
 };
 
-/** One line in the home page's "About me": a label and a sentence, maybe with links. */
+/** One fact in the home page's "About me": a label and a sentence. */
 export interface Detail {
   label: string;
   text: string;
-  links?: { url: string; label: string }[];
 }
+
+/** Where people reach Maik; shared by both languages. */
+export const CONTACT_LINKS = [
+  { url: LINKEDIN, label: 'LinkedIn' },
+  { url: GITHUB, label: 'GitHub' },
+];
 
 /** A side project next to Afunto: why it exists and where to find it. Without `url` it is private. */
 export interface Project {
@@ -32,6 +37,8 @@ export interface Profile {
   /** The typed line under the name. */
   roles: string[];
   details: Detail[];
+  /** The line above the contact buttons. */
+  contact: string;
   afunto: {
     /** Why Afunto exists. Product work is paused; the repository stays a sandbox. */
     story: string[];
@@ -48,8 +55,8 @@ const en: Profile = {
     { label: 'Focus', text: 'Software architecture, .NET, TypeScript, cloud, PostgreSQL, and documentation as code with arc42.' },
     { label: 'Teaching', text: 'I train software development apprentices at VRG and examine them at the IHK.' },
     { label: 'Off duty', text: 'Magic: The Gathering, board games, and Path of Exile 2.' },
-    { label: 'Contact', text: 'Questions about architecture or training apprentices? Write to me.', links: [{ url: LINKEDIN, label: 'LinkedIn' }, { url: GITHUB, label: 'GitHub' }] },
   ],
+  contact: 'Questions about architecture or training apprentices? Write to me.',
   afunto: {
     story: [
       'Afunto started as a side project: a platform that matches volunteers with local needs, one time slot at a time.',
@@ -75,8 +82,8 @@ const de: Profile = {
     { label: 'Schwerpunkte', text: 'Softwarearchitektur, .NET, TypeScript, Cloud, PostgreSQL und Dokumentation als Code mit arc42.' },
     { label: 'Ausbildung', text: 'Ich bilde bei der VRG Fachinformatiker für Anwendungsentwicklung aus und prüfe sie bei der IHK.' },
     { label: 'Freizeit', text: 'Magic: The Gathering, Brettspiele und Path of Exile 2.' },
-    { label: 'Kontakt', text: 'Fragen zu Architektur oder Ausbildung? Schreib mir.', links: [{ url: LINKEDIN, label: 'LinkedIn' }, { url: GITHUB, label: 'GitHub' }] },
   ],
+  contact: 'Fragen zu Architektur oder Ausbildung? Schreib mir.',
   afunto: {
     story: [
       'Afunto begann als Nebenprojekt: eine Plattform, die Ehrenamtliche mit Bedarf vor Ort zusammenbringt, Zeitfenster für Zeitfenster.',
