@@ -1,17 +1,15 @@
 ---
-/** Section heading with a C4-style kicker and an optional "more" link. */
+/** Section heading with an optional "more" link. */
 interface Props {
-  label?: string;
   title: string;
   tone?: 'blog' | 'skills' | 'about';
   more?: { url: string; label: string };
   as?: 'h1' | 'h2';
 }
-const { label, title, tone, more, as: Heading = 'h2' } = Astro.props;
+const { title, tone, more, as: Heading = 'h2' } = Astro.props;
 ---
 
 <header class="section-head reveal" data-tone={tone}>
-  {label && <p class="label">[{label}]</p>}
   <Heading class:list={['section-head__title', Heading === 'h1' && 'is-page']}>{title}</Heading>
   {more && <a class="section-head__more" href={more.url}>{more.label} <span class="arr" aria-hidden="true">→</span></a>}
 </header>
@@ -23,9 +21,6 @@ const { label, title, tone, more, as: Heading = 'h2' } = Astro.props;
     align-items: end;
     gap: 0.6rem 1rem;
     margin-bottom: 1.25rem;
-  }
-  .label {
-    grid-column: 1 / -1;
   }
   .section-head__title {
     font-size: var(--text-title);

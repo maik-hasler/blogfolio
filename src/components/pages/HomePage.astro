@@ -51,7 +51,7 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   </section>
 
   <section class="container-page block">
-    <SectionHead label={t('home.projects.label')} title={t('home.projects.title')} tone="blog" more={{ url: GITHUB, label: t('home.projects.more') }} />
+    <SectionHead title={t('home.projects.title')} tone="blog" more={{ url: GITHUB, label: t('home.projects.more') }} />
     <ul class="projects">
       {profile.projects.map((project) => (
         <li class="reveal">
@@ -67,14 +67,13 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   </section>
 
   <section class="container-page block">
-    <SectionHead label={t('home.posts.label')} title={t('home.posts.title')} tone="blog" more={{ url: localizePath('/blog/', lang), label: t('home.posts.more') }} />
+    <SectionHead title={t('home.posts.title')} tone="blog" more={{ url: localizePath('/blog/', lang), label: t('home.posts.more') }} />
     <PostList posts={latest} />
   </section>
 
   <section class="container-page block about reveal" data-tone="about">
     <Image src={portrait} alt={t('portrait.alt')} width={192} height={192} class="about__img" />
     <div>
-      <p class="label">{t('home.about.label')}</p>
       <h2 class="about__title">{t('home.about.title')}</h2>
       <p class="about__text">{profile.intro}</p>
       <a class="about__more" href={localizePath('/about/', lang)}>{t('home.about.more')} <span class="arr" aria-hidden="true">→</span></a>

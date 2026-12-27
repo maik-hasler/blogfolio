@@ -22,14 +22,14 @@ const [core, ...modules] = profile.skills;
     <div class="intro" data-tone="about">
       <Image src={portrait} alt={t('portrait.alt')} width={340} height={340} class="intro__img" loading="eager" />
       <div>
-        <SectionHead as="h1" label={t('about.label')} title={t('about.title')} tone="about" />
+        <SectionHead as="h1" title={t('about.title')} tone="about" />
         <p class="lede">{profile.intro}</p>
       </div>
     </div>
   </section>
 
   <section class="container-page block">
-    <SectionHead label={t('about.skills.label')} title={t('about.skills.title')} tone="skills" />
+    <SectionHead title={t('about.skills.title')} tone="skills" />
     <p class="muted reveal">{t('about.skills.lede')}</p>
     <div class="bus reveal" data-tone="skills">
       <div class="bus__core"><b>{core.title}</b><span>{core.text}</span></div>
@@ -40,7 +40,7 @@ const [core, ...modules] = profile.skills;
   </section>
 
   <section class="container-page block">
-    <SectionHead label={t('about.personal.label')} title={t('about.personal.title')} tone="about" />
+    <SectionHead title={t('about.personal.title')} tone="about" />
     <ul class="cards">
       {profile.offDuty.map((item) => (
         <li class="reveal">

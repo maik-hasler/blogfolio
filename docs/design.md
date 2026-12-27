@@ -22,8 +22,7 @@ a scrolling page, a plain menu, real subpages.
 - **Section tones:** one colour per section, `--c-blog` (blue), `--c-skills` (green), `--c-about` (rose). Set
   `data-tone="blog"` and friends on an element; it then exposes `--tone`.
 - **Type:** Inter for text, IBM Plex Mono for labels, dates, and code.
-  Section kickers use C4 notation in brackets, e.g. `[Container · event log]`,
-  via the `label` utility.
+  Sections open with their heading alone, no bracketed kicker above it.
 - **Signature:** the Afunto diagram in the hero
   (`src/components/index/AfuntoDiagram.astro`). A functional view, no
   technology: business context, then the backend's functional modules and
