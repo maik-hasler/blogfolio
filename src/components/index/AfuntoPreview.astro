@@ -2,78 +2,198 @@
 import { Image } from 'astro:assets';
 import { langFromPath } from '../../i18n';
 import { useTranslations } from '../../i18n/ui';
-import screenshot from '../../assets/afunto-home.png';
+import home from '../../assets/afunto-home.png';
+import opportunity from '../../assets/afunto-opportunity.png';
 
 /**
- * Afunto's home page in a small browser window that scrolls itself slowly
- * until the visitor scrolls it. The screenshot is taken with sample data
- * (see docs/design.md), so it shows the real UI, not real opportunities.
+ * Two screens of Afunto in a small browser window, one tab each. The window
+ * scrolls itself slowly and moves on to the next tab at the bottom, until the
+ * visitor scrolls or picks a tab. A margin note with a dotted arrow points at
+ * it. The screenshots are taken with sample data (see docs/design.md).
  */
 interface Props {
   class?: string;
 }
 const { class: className = '' } = Astro.props;
 const t = useTranslations(langFromPath(Astro.url.pathname));
+const views = [
+  { id: 'home', image: home, label: t('preview.home'), alt: t('preview.home.alt') },
+  { id: 'opportunity', image: opportunity, label: t('preview.opportunity'), alt: t('preview.opportunity.alt') },
+];
 ---
 
 <figure class:list={['preview', className]} data-afunto-preview>
+  <figcaption class="preview__note">
+    <span>{t('preview.caption')}</span>
+    <svg class="preview__arrow" viewBox="0 0 120 60" aria-hidden="true" focusable="false">
+      <path class="preview__arrow-line" d="M8 2C6 34 40 52 108 46" />
+      <path class="preview__arrow-head" d="M101 40.5L112 45.8L102 52.5z" />
+    </svg>
+  </figcaption>
   <div class="preview__window">
-    <div class="preview__bar" aria-hidden="true">
-      <span class="preview__dots"><i></i><i></i><i></i></span>
-      <span class="preview__url">afunto</span>
+    <div class="preview__bar">
+      <span class="preview__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div class="preview__tabs" role="tablist" aria-label={t('preview.aria')}>
+        {views.map((view, index) => (
+          <button
+            type="button"
+            role="tab"
+            id={`preview-tab-${view.id}`}
+            aria-controls={`preview-panel-${view.id}`}
+            aria-selected={index === 0 ? 'true' : 'false'}
+            tabindex={index === 0 ? 0 : -1}
+            class="preview__tab"
+            data-preview-tab
+          >{view.label}</button>
+        ))}
+      </div>
     </div>
-    <div class="preview__viewport" tabindex="0" role="region" aria-label={t('preview.aria')} data-preview-viewport>
-      <Image src={screenshot} alt={t('preview.alt')} widths={[600, 1200]} sizes="(min-width: 900px) 30rem, 100vw" class="preview__shot" />
-    </div>
+    {views.map((view, index) => (
+      <div
+        class="preview__viewport"
+        id={`preview-panel-${view.id}`}
+        role="tabpanel"
+        aria-labelledby={`preview-tab-${view.id}`}
+        tabindex="0"
+        hidden={index !== 0}
+        data-preview-panel
+      >
+        <Image src={view.image} alt={view.alt} widths={[700, 1200]} sizes="(min-width: 900px) 44rem, 100vw" class="preview__shot" />
+      </div>
+    ))}
   </div>
-  <figcaption class="preview__caption">{t('preview.caption')}</figcaption>
 </figure>
 
 <script>
-  /** Scrolls each preview slowly while it is on screen; the visitor's own scroll ends it for good. */
-  const SPEED = 28; // px per second
+  /**
+   * Tabs switch the visible screen. While the window is on screen it scrolls
+   * itself and moves to the next tab at the bottom; the visitor's own scroll,
+   * click, or key press ends that for good.
+   */
+  const SPEED = 30; // px per second
+  const REST_MS = 1600; // pause at the bottom and after switching tabs
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  document.querySelectorAll<HTMLElement>('[data-preview-viewport]').forEach((viewport) => {
-    if (reduced) return;
+  document.querySelectorAll<HTMLElement>('[data-afunto-preview]').forEach((preview) => {
+    const tabs = [...preview.querySelectorAll<HTMLButtonElement>('[data-preview-tab]')];
+    const panels = [...preview.querySelectorAll<HTMLElement>('[data-preview-panel]')];
+    let current = 0;
+    let autoplay = !reduced;
+
+    const select = (index: number) => {
+      current = (index + tabs.length) % tabs.length;
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === current));
+        tab.tabIndex = i === current ? 0 : -1;
+      });
+      panels.forEach((panel, i) => {
+        panel.hidden = i !== current;
+        if (i === current) panel.scrollTop = 0;
+      });
+    };
+
+    const stop = () => (autoplay = false);
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => {
+        stop();
+        select(i);
+      });
+      tab.addEventListener('keydown', (event) => {
+        const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+        if (!step) return;
+        stop();
+        select(current + step);
+        tabs[current].focus();
+      });
+    });
+    panels.forEach((panel) =>
+      ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((type) => panel.addEventListener(type, stop, { passive: true })),
+    );
+
+    if (!autoplay) return;
     let visible = false;
-    let stopped = false;
-    let pauseUntil = 0;
+    let pauseUntil = performance.now() + 1200;
     let last = 0;
     let position = 0;
 
-    const stop = () => (stopped = true);
-    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((type) => viewport.addEventListener(type, stop, { passive: true }));
-
-    const step = (now: number) => {
-      if (stopped) return;
+    const tick = (now: number) => {
+      if (!autoplay) return;
       const dt = last ? (now - last) / 1000 : 0;
       last = now;
       if (visible && now >= pauseUntil) {
-        const end = viewport.scrollHeight - viewport.clientHeight;
+        const panel = panels[current];
+        const end = panel.scrollHeight - panel.clientHeight;
         position += SPEED * dt;
         if (position >= end) {
-          // Rest at the bottom, then start over from the top.
           position = 0;
-          pauseUntil = now + 1800;
-          viewport.scrollTo({ top: 0, behavior: 'smooth' });
+          pauseUntil = now + REST_MS * 2;
+          setTimeout(() => autoplay && select(current + 1), REST_MS);
         } else {
-          viewport.scrollTop = position;
+          panel.scrollTop = position;
         }
       }
-      requestAnimationFrame(step);
+      requestAnimationFrame(tick);
     };
 
-    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), { threshold: 0.4 }).observe(viewport);
-    pauseUntil = performance.now() + 1200;
-    requestAnimationFrame(step);
+    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), { threshold: 0.4 }).observe(preview);
+    requestAnimationFrame(tick);
   });
 </script>
 
 <style>
   .preview {
+    display: grid;
+    gap: 0.75rem;
     margin: 0;
   }
+  @media (min-width: 900px) {
+    .preview {
+      grid-template-columns: 12rem minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: center;
+    }
+  }
+
+  /* The margin note: a short handwritten-feeling remark and a dotted arrow
+     that curves into the window, like the swoop above the section. */
+  .preview__note {
+    font-size: 0.95rem;
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .preview__arrow {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .preview__note {
+      position: relative;
+      align-self: start;
+      margin-top: 4rem;
+      text-align: right;
+    }
+    .preview__arrow {
+      display: block;
+      width: 7.5rem;
+      height: 3.75rem;
+      margin: 0.5rem 0 0 auto;
+      overflow: visible;
+      color: var(--c-blog);
+      transform: translateX(1.6rem);
+    }
+    .preview__arrow-line {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-dasharray: 0.1 4.2;
+    }
+    .preview__arrow-head {
+      fill: currentColor;
+    }
+  }
+
   .preview__window {
     overflow: hidden;
     border: 1px solid var(--border);
@@ -85,7 +205,7 @@ const t = useTranslations(langFromPath(Astro.url.pathname));
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.55rem 0.8rem;
+    padding: 0.45rem 0.8rem;
     border-bottom: 1px solid var(--border);
   }
   .preview__dots {
@@ -98,36 +218,54 @@ const t = useTranslations(langFromPath(Astro.url.pathname));
     border-radius: 50%;
     background: var(--border);
   }
-  .preview__url {
-    flex: 1;
-    max-width: 14rem;
+  .preview__tabs {
+    display: flex;
+    gap: 0.25rem;
     margin-inline: auto;
-    padding: 0.1rem 0.6rem;
-    border-radius: 0.4rem;
+    padding: 0.15rem;
+    border-radius: 0.5rem;
     background: color-mix(in srgb, var(--muted) 10%, transparent);
+  }
+  .preview__tab {
+    padding: 0.1rem 0.7rem;
+    border: 0;
+    border-radius: 0.35rem;
+    background: none;
     font: 400 0.72rem/1.6 var(--font-mono);
     color: var(--muted);
-    text-align: center;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .preview__tab:hover {
+    color: var(--text);
+  }
+  .preview__tab[aria-selected='true'] {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgb(40 30 10 / 0.08);
+  }
+  .preview__tab:focus-visible,
+  .preview__viewport:focus-visible {
+    outline: 2px solid var(--c-blog);
+    outline-offset: -2px;
   }
   .preview__viewport {
-    height: 20rem;
+    height: 22rem;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
   }
-  .preview__viewport:focus-visible {
-    outline: 2px solid var(--c-blog);
-    outline-offset: -2px;
+  .preview__viewport[hidden] {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .preview__viewport {
+      height: 26rem;
+    }
   }
   .preview :global(.preview__shot) {
     display: block;
     width: 100%;
     height: auto;
-  }
-  .preview__caption {
-    margin-top: 0.6rem;
-    font-size: 0.85rem;
-    font-style: italic;
-    color: var(--muted);
   }
 </style>
