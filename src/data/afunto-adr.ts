@@ -14,11 +14,11 @@ export const AFUNTO_ADR = {
   sections: [
     {
       label: 'Context',
-      text: 'The browser loaded map tiles and city suggestions straight from OpenStreetMap, so every visitor\'s IP address, and their search text, reached a third party. The privacy policy disclosed it; it did not stop it.',
+      text: 'The browser loaded map tiles and city suggestions straight from OpenStreetMap, so every visitor’s IP address, and their search text, reached a third party. The privacy policy disclosed it; it did not stop it.',
     },
     {
       label: 'Decision',
-      text: 'Proxy both through the backend. Two anonymous, rate-limited endpoints forward tiles and city search; tiles are cached for 24 hours. OpenStreetMap only sees the server\'s IP address.',
+      text: 'Proxy both through the backend. Two anonymous, rate-limited endpoints forward tiles and city search; tiles are cached for 24 hours. OpenStreetMap only sees the server’s IP address.',
     },
     {
       label: 'Consequences',

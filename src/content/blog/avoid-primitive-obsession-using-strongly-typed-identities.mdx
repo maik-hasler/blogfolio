@@ -1,9 +1,9 @@
 ---
-title: 'Avoid primitive obsession using strongly-typed identities'
+title: 'Avoid primitive obsession using strongly typed identities'
 description: 'Two Guid parameters, swapped by accident, and the compiler says nothing. A one-line record struct per identifier fixes that.'
 pubDate: 'Jun 13 2025'
 tags:
-  - 'Domain Driven Design'
+  - 'Domain-Driven Design'
   - 'C#'
   - 'Primitive obsession'
 ttr: '4 min read'
@@ -48,7 +48,7 @@ public static void Main()
     var bid = new Bid { Id = Guid.NewGuid() };
     var auctionService = new AuctionService();
 
-    // Oops! The parameters are swapped.
+    // Oops! The arguments are swapped.
     auctionService.PlaceBid(bid.Id, auction.Id);
 }
 ```

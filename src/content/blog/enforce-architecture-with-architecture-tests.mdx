@@ -9,7 +9,7 @@ ttr: '3 min read'
 published: true
 ---
 
-Every codebase starts with a structure someone had in mind. A year later, a few `using` statements point the wrong way, and the layers are layers in name only. Nobody decided that. It happened one pull request at a time.
+Every codebase starts with a structure someone had in mind. A year later, a few `using` directives point the wrong way, and the layers are layers in name only. Nobody decided that. It happened one pull request at a time.
 
 You can stop that with a few unit tests.
 
@@ -21,7 +21,7 @@ Then someone needs a service in a hurry:
 
 ```csharp
 // In Domain project
-using Infrastructure.SomeService; // Oops! Domain should not reference Infrastructure
+using Infrastructure.Services; // Oops! Domain should not reference Infrastructure
 
 public class OrderService
 {
@@ -29,7 +29,7 @@ public class OrderService
 }
 ```
 
-One line. Easy to write, easy to miss in a review, especially when the diff is long.
+One line, plus a project reference if there isn't one yet. Easy to write, easy to miss in a review, especially when the diff is long.
 
 ## Write the rule down as a test
 

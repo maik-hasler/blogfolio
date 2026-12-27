@@ -44,10 +44,10 @@ export const DE: C4Translation = {
     'modules/admin': ['Admin', 'Person', 'Arbeitet die Moderationsliste ab und verwaltet Nutzer:innen.'],
     'modules/engagements': ['Anmeldungen', 'Teilnahme', 'An- und Abmeldung, Bestätigung und Absage durch die Organisation, Check-in, Feedback und Kalender. Liest die freien Plätze aus dem Modul Einsätze.'],
     'modules/opportunities': ['Einsätze', 'ausschreiben', 'Der Lebenszyklus eines Einsatzes vom Entwurf bis zur Veröffentlichung, mit Zeitfenstern, Kategorien und Check-in-PINs.'],
-    'modules/reports': ['Meldungen', 'Moderation', 'Meldungen zu Missbrauch gegen Einsätze, Organisationen und Nutzer:innen und die Moderationsliste, die sie abarbeitet.'],
-    'modules/notifications': ['Mitteilungen', 'In-App-Postfach', 'Das Postfach in der App. Mitteilungen entstehen aus Domain Events anderer Module, deshalb kennt keines dieser Module dieses hier.'],
+    'modules/reports': ['Meldungen', 'Moderation', 'Missbrauchsmeldungen zu Einsätzen, Organisationen und Nutzer:innen sowie die Moderationsliste, über die Admins sie abarbeiten.'],
+    'modules/notifications': ['Mitteilungen', 'In-App-Postfach', 'Das Postfach in der App. Mitteilungen entstehen aus Domain-Events anderer Module, deshalb kennt keines dieser Module dieses hier.'],
     'modules/organizations': ['Organisation', 'Mitglieder', 'Profile von Organisationen, Mitgliedschaften und Rollen sowie Einladungen.'],
-    'modules/users': ['Nutzer:innen', 'Profile & Admin', 'Profile, Serien, Erfolge, Kontolöschung und die Verwaltung von Nutzer:innen durch Admins.'],
+    'modules/users': ['Nutzer:innen', 'Profile & Admin', 'Profile, Streaks, Erfolge, Kontolöschung und die Verwaltung von Nutzer:innen durch Admins.'],
     ...parts('module-opportunities', [
       ['Lebenszyklus', 'Entwurf bis live', 'Ein Einsatz beginnt als Entwurf, wird veröffentlicht und kann zurückgezogen oder abgesagt werden.'],
       ['Zeitfenster', 'auch Serien', 'Die konkreten Zeitfenster, für die sich Freiwillige anmelden, auch als wiederkehrende Serie.'],
@@ -69,7 +69,7 @@ export const DE: C4Translation = {
       ['Audit-Log', 'Admin', 'Ein Protokoll administrativer Aktionen, an das nur angehängt wird. Ein eigenes Modul, das Admins lesen.'],
     ]),
     ...parts('module-notifications', [
-      ['Aus Events', 'Domain Events', 'Mitteilungen entstehen aus Domain Events, nachdem eine Änderung gespeichert ist.'],
+      ['Aus Events', 'Domain-Events', 'Mitteilungen entstehen aus Domain-Events, nachdem eine Änderung gespeichert ist.'],
       ['Postfach', 'in der App', 'Das Postfach jeder Person in der App.'],
       ['Gelesen-Status', 'pro Nachricht', 'Mitteilungen als gelesen markieren und löschen.'],
       ['Aufbewahrung', 'Aufräumen', 'Alte Mitteilungen werden nach einer Aufbewahrungsfrist entfernt.'],
@@ -82,8 +82,8 @@ export const DE: C4Translation = {
     ]),
     ...parts('module-users', [
       ['Profile', 'alle', 'Profile von Nutzer:innen.'],
-      ['Serien', 'Motivation', 'Serien für regelmäßiges Engagement.'],
-      ['Erfolge', 'Abzeichen', 'Abzeichen für Meilensteine, Serien und versteckte Ziele, vergeben aus Domain Events. Ein eigenes Modul.'],
+      ['Streaks', 'Motivation', 'Streaks für regelmäßiges Engagement.'],
+      ['Erfolge', 'Abzeichen', 'Abzeichen für Meilensteine, Streaks und versteckte Ziele, vergeben aus Domain-Events. Ein eigenes Modul.'],
       ['Kontolöschung', 'Datenschutz', 'Nutzer:innen können ihr eigenes Konto löschen.'],
       ['Verwaltung', 'Admin', 'Admins verwalten Konten von Nutzer:innen.'],
     ]),

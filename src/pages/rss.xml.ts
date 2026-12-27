@@ -6,7 +6,7 @@ export async function GET(context: APIContext) {
   const posts = await getPublishedPosts();
   return rss({
     title: 'Maik Hasler: Blog',
-    description: 'Posts about .NET, software architecture, and software development.',
+    description: 'Posts about .NET, software architecture, domain-driven design, and documentation.',
     site: context.site!,
     customData: '<language>en</language>',
     items: posts.map((post) => ({

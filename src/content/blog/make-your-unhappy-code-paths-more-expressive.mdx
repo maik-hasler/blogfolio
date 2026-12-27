@@ -11,7 +11,7 @@ published: true
 
 ## Exceptions as control flow
 
-Here is a domain model for an auction. It has two rules: owners can't bid on their own auction, and a bid has to beat the starting price and the current highest bid.
+Here is a domain model for an auction. It has two rules: owners can't bid on their own auction, and a bid has to reach the starting price and beat the current highest bid.
 ```csharp
 public sealed class Auction
 {
