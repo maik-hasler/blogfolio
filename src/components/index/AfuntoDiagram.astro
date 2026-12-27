@@ -1,6 +1,6 @@
 ---
 import { LEVELS, VIEW_WIDTH, renderLevel } from '../../lib/afunto-c4';
-import { AFUNTO_LINKS } from '../../data/profile';
+import ForkedLinks from '../ui/ForkedLinks.astro';
 import { langFromPath } from '../../i18n';
 import { useTranslations } from '../../i18n/ui';
 
@@ -38,16 +38,7 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
     </div>
   </div>
 
-  <div class="c4__foot">
-    <svg class="c4__curl c4__curl--up" viewBox="0 0 40 66" aria-hidden="true" focusable="false">
-      <path class="c4__curl-line" d="M36 30C20 30 11 26 11 6" marker-end="url(#c4-note-head)" />
-      <path class="c4__curl-line" d="M36 58C16 58 11 46 11 24" />
-    </svg>
-    <p class="c4__links">
-      <a href={AFUNTO_LINKS.docs} target="_blank" rel="noopener noreferrer">{t('c4.docs')} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
-      <a href={AFUNTO_LINKS.repo} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
-    </p>
-  </div>
+  <ForkedLinks markerId="c4-links-head" class="c4__foot" />
 </figure>
 
 <script>
@@ -150,36 +141,8 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
     font-style: normal;
     color: var(--text);
   }
-  .c4__foot {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: flex-start;
-    gap: 0.35rem;
+  .c4 :global(.c4__foot) {
     margin-top: 0.15rem;
-    padding-left: 1.5rem;
-  }
-  .c4__curl.c4__curl--up {
-    position: static;
-    flex-shrink: 0;
-    width: 2.5rem;
-    margin-top: -0.6rem;
-  }
-  .c4__links {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    padding-top: 0.55rem;
-    font-size: 0.9rem;
-    font-style: italic;
-    font-weight: 500;
-  }
-  .c4__links a {
-    color: var(--muted);
-    transition: color 150ms ease;
-  }
-  .c4__links a:hover {
-    color: var(--text);
   }
 </style>
 
