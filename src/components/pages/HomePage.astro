@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Hero from '../index/Hero.astro';
 import SectionHead from '../ui/SectionHead.astro';
+import SectionDivider from '../ui/SectionDivider.astro';
 import PostList from '../PostList.astro';
 import AfuntoPreview from '../index/AfuntoPreview.astro';
 import ProjectScreens from '../index/ProjectScreens.astro';
@@ -86,7 +87,10 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     <PostList posts={latest} />
   </section>
 
-  <section id="about" class="container-page block about reveal" data-tone="about">
+  <!-- The one divider on the page: from the work to the person. -->
+  <SectionDivider />
+
+  <section id="about" class="container-page block about reveal" data-tone="blog">
     <Image src={portrait} alt={t('portrait.alt')} width={320} height={320} class="about__img" />
     <div class="about__body">
       <h2 class="about__title">{t('home.about.title')}</h2>

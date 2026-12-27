@@ -19,7 +19,7 @@ a scrolling page, a plain menu, real subpages.
   `--dot`, `--accent`, `--accent-soft`, `--on-accent`), exposed to Tailwind
   as `bg-bg`, `text-muted`, `border-border` and so on. Light: paper `#f4f2ed`,
   ink `#1c1b19`. Dark: `#111214`, `#ecebe7`.
-- **Section tones:** one colour per section, `--c-blog` (blue), `--c-skills` (green), `--c-about` (rose). Set
+- **Section tones:** two accent colours, `--c-blog` (blue) for sections and links, `--c-skills` (green) for the data flowing through the diagram. No third accent. Set
   `data-tone="blog"` and friends on an element; it then exposes `--tone`.
 - **Type:** Inter for text, IBM Plex Mono for labels, dates, and code.
   Sections open with their heading alone, no bracketed kicker above it.
@@ -42,6 +42,10 @@ a scrolling page, a plain menu, real subpages.
   note with a dotted arrow, in the same style as the swoop, points at it.
   A toggle in its bar enlarges the window over the page and shrinks it
   again (also Escape or a click on the backdrop).
+- **Divider:** `SectionDivider.astro`, a dotted wave ending in the name's
+  blue dot, appears once on the home page, before "About me", where the
+  page turns from the work to the person. Don't add it between every
+  section; space separates the rest.
 - **Talk slides:** `public/talks/einsatzbereit-techtalk.pdf` is Maik's
   Einsatzbereit tech talk (German), exported from the PowerPoint file with
   LibreOffice and the deck's own fonts (Source Sans 3, Source Serif 4, IBM

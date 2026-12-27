@@ -84,7 +84,6 @@
     --header: rgb(244 242 237 / 0.82);
     --c-blog: #2f63d0;
     --c-skills: #1f7d59;
-    --c-about: #bd4060;
     --tone: var(--text);
   }
   :root[data-theme='dark'] {
@@ -102,11 +101,9 @@
     --header: rgb(17 18 20 / 0.82);
     --c-blog: #7aa2ff;
     --c-skills: #4cc493;
-    --c-about: #f07a96;
   }
   [data-tone='blog'] { --tone: var(--c-blog); }
   [data-tone='skills'] { --tone: var(--c-skills); }
-  [data-tone='about'] { --tone: var(--c-about); }
 
   html {
     scroll-behavior: smooth;

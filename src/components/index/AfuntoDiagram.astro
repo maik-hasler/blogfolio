@@ -215,7 +215,7 @@ const ghostAt = `--tx: ${(tx / VIEW_WIDTH) * 100}%; --ty: ${(ty / first.h) * 100
   .c4-line { fill: none; stroke: var(--muted); stroke-width: 1.2; opacity: 0.75; }
   .c4-flow {
     fill: none;
-    stroke: var(--c-about);
+    stroke: var(--c-skills);
     stroke-width: 2.6;
     stroke-linecap: round;
     stroke-dasharray: 3 97;
@@ -256,7 +256,7 @@ const ghostAt = `--tx: ${(tx / VIEW_WIDTH) * 100}%; --ty: ${(ty / first.h) * 100
     display: flex;
     align-items: flex-start;
     gap: 0.1rem;
-    color: var(--c-about);
+    color: var(--text);
     opacity: 0;
     animation: c4-ghost-move 9s 1.2s infinite;
   }
@@ -275,8 +275,8 @@ const ghostAt = `--tx: ${(tx / VIEW_WIDTH) * 100}%; --ty: ${(ty / first.h) * 100
     padding: 0.1rem 0.45rem;
     border-radius: 0.5rem;
     white-space: nowrap;
-    background: var(--c-about);
-    color: #fff;
+    background: var(--text);
+    color: var(--bg);
     font: 600 0.7rem/1.4 var(--font-sans);
   }
   .c4-ghost__ring {

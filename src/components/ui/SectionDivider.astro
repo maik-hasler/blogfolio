@@ -1,0 +1,65 @@
+---
+/**
+ * A hand-drawn break between two parts of a page: a dotted wave, in the
+ * swoop's style, that ends in the blue dot from the hero's name. It draws
+ * itself once in view. Use it sparingly, where the page changes subject.
+ */
+---
+
+<div class="divider reveal" aria-hidden="true">
+  <svg viewBox="0 0 160 24" focusable="false">
+    <path class="divider__wave" d="M2 12C14 2 26 2 38 12S62 22 74 12S98 2 110 12S134 22 146 12" />
+    <circle class="divider__dot" cx="155" cy="12" r="3.6" />
+  </svg>
+</div>
+
+<style>
+  .divider {
+    display: flex;
+    justify-content: center;
+    padding-block: 1.5rem;
+    color: var(--c-blog);
+  }
+  .divider svg {
+    width: 10rem;
+    height: 1.5rem;
+    overflow: visible;
+  }
+  .divider__wave {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 0.1 5;
+  }
+  .divider__dot {
+    fill: currentColor;
+  }
+  /* Drawn left to right; the dot pops in at the end. */
+  :global(.js) .divider.reveal {
+    opacity: 1;
+    transform: none;
+  }
+  :global(.js) .divider.reveal svg {
+    clip-path: inset(-1rem 100% -1rem -1rem);
+    transition: clip-path 1s cubic-bezier(0.5, 0, 0.2, 1) 0.1s;
+  }
+  :global(.js) .divider.reveal.is-in svg {
+    clip-path: inset(-1rem -1rem -1rem -1rem);
+  }
+  :global(.js) .divider.reveal .divider__dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(0);
+    transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) 1s;
+  }
+  :global(.js) .divider.reveal.is-in .divider__dot {
+    transform: scale(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .divider.reveal svg,
+    :global(.js) .divider.reveal .divider__dot {
+      transition: none;
+    }
+  }
+</style>
