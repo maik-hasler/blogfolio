@@ -1,0 +1,92 @@
+---
+import { Image } from 'astro:assets';
+import { langFromPath } from '../../i18n';
+import { useTranslations } from '../../i18n/ui';
+import type { Project } from '../../data/profile';
+import lager from '../../assets/khaart-lager.png';
+import search from '../../assets/khaart-search.png';
+import picklist from '../../assets/khaart-picklist.png';
+
+/**
+ * Phone screenshots beside a project, fanned out like cards on a table.
+ * They come from the real app (status and navigation bars cropped).
+ */
+interface Props {
+  set: NonNullable<Project['screens']>;
+}
+const { set } = Astro.props;
+const t = useTranslations(langFromPath(Astro.url.pathname));
+const sets = {
+  khaart: {
+    caption: t('khaart.screens'),
+    screens: [
+      { image: lager, alt: t('khaart.lager.alt') },
+      { image: search, alt: t('khaart.search.alt') },
+      { image: picklist, alt: t('khaart.picklist.alt') },
+    ],
+  },
+};
+const { caption, screens } = sets[set];
+---
+
+<figure class="screens">
+  <div class="screens__fan">
+    {screens.map((screen, index) => (
+      <div class="screens__phone" style={`--n: ${index - (screens.length - 1) / 2}; --a: ${Math.abs(index - (screens.length - 1) / 2)}`}>
+        <Image src={screen.image} alt={screen.alt} widths={[270, 540]} sizes="9rem" class="screens__shot" />
+      </div>
+    ))}
+  </div>
+  <figcaption class="screens__caption">{caption}</figcaption>
+</figure>
+
+<style>
+  .screens {
+    margin: 0;
+  }
+  .screens__fan {
+    display: flex;
+    justify-content: center;
+    padding-block: 0.75rem 0.5rem;
+  }
+  /* --n runs from -1 to 1 (--a is its size): the outer phones tilt away and sit lower. */
+  .screens__phone {
+    flex: 0 0 auto;
+    width: min(9rem, 30vw);
+    margin-inline: -0.6rem;
+    overflow: hidden;
+    border: 3px solid #1d2622;
+    border-radius: 1.1rem;
+    background: #0b1411;
+    box-shadow: 0 1px 2px rgb(20 16 10 / 0.12), 0 14px 30px rgb(20 16 10 / 0.18);
+    transform: translateY(calc(var(--a) * 0.9rem)) rotate(calc(var(--n) * 5deg));
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .screens__phone:nth-child(2) {
+    z-index: 1;
+  }
+  .screens__fan:hover .screens__phone {
+    transform: translateY(calc(var(--a) * 0.3rem)) rotate(calc(var(--n) * 2deg)) translateX(calc(var(--n) * 1rem));
+  }
+  /* Stacked until the project comes into view, then dealt out. */
+  :global(.js) :global(.reveal:not(.is-in)) .screens__phone {
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .screens__phone {
+      transition: none;
+    }
+  }
+  .screens :global(.screens__shot) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .screens__caption {
+    margin-top: 1.25rem;
+    font-size: 0.85rem;
+    font-style: italic;
+    text-align: center;
+    color: var(--muted);
+  }
+</style>

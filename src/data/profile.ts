@@ -30,6 +30,8 @@ export interface Project {
   url?: string;
   /** Link text; defaults to "GitHub". */
   linkLabel?: string;
+  /** Screenshot set shown beside the project (see `ProjectScreens.astro`). */
+  screens?: 'khaart';
 }
 
 export interface Profile {
@@ -69,7 +71,7 @@ const en: Profile = {
     ],
   },
   projects: [
-    { title: 'Khaart', text: 'A scan app for Magic cards: point the phone camera at a card and Khaart recognises it, then keeps track of my collection and which box each card is in. Listing cards on Cardmarket is built in too. I wanted to scan cards instead of typing them in.' },
+    { title: 'Khaart', text: 'A scan app for Magic cards: point the phone camera at a card and Khaart recognises it, then keeps track of my collection and which box each card is in. Listing cards on Cardmarket is built in too. I wanted to scan cards instead of typing them in.', screens: 'khaart' },
     { title: 'Skin sniper', text: 'Bots that watched Counter-Strike skin markets, bought skins below their usual price within seconds, and resold them. C# and Selenium. The code is gone; the Selenium helpers I wrote for it live on as my library SeleniumSharper.', url: 'https://github.com/maik-hasler/SeleniumSharper', linkLabel: 'SeleniumSharper' },
     { title: 'Blogfolio', text: 'This site. I wanted one place for my articles and a page that shows how I think about architecture, built and maintained in the open.', url: 'https://github.com/maik-hasler/blogfolio' },
     { title: 'More on GitHub', text: 'Smaller tools, old school projects, and learning material for software development apprentices.', url: GITHUB, linkLabel: 'github.com/maik-hasler' },
@@ -97,7 +99,7 @@ const de: Profile = {
     ],
   },
   projects: [
-    { title: 'Khaart', text: 'Eine Scan-App für Magic-Karten: Handykamera auf die Karte halten, Khaart erkennt sie und verwaltet meine Sammlung samt der Kiste, in der jede Karte liegt. Karten auf Cardmarket einstellen kann sie auch. Ich wollte Karten scannen statt abtippen.' },
+    { title: 'Khaart', text: 'Eine Scan-App für Magic-Karten: Handykamera auf die Karte halten, Khaart erkennt sie und verwaltet meine Sammlung samt der Kiste, in der jede Karte liegt. Karten auf Cardmarket einstellen kann sie auch. Ich wollte Karten scannen statt abtippen.', screens: 'khaart' },
     { title: 'Skin-Sniper', text: 'Bots, die Märkte für Counter-Strike-Skins beobachtet, Skins unter ihrem üblichen Preis binnen Sekunden gekauft und weiterverkauft haben. C# und Selenium. Der Code ist weg; die Selenium-Helfer dafür leben als meine Bibliothek SeleniumSharper weiter.', url: 'https://github.com/maik-hasler/SeleniumSharper', linkLabel: 'SeleniumSharper' },
     { title: 'Blogfolio', text: 'Diese Seite. Ich wollte einen Ort für meine Artikel und eine Seite, die zeigt, wie ich über Architektur denke, offen entwickelt.', url: 'https://github.com/maik-hasler/blogfolio' },
     { title: 'Mehr auf GitHub', text: 'Kleinere Werkzeuge, alte Schulprojekte und Lernmaterial für Fachinformatiker für Anwendungsentwicklung.', url: GITHUB, linkLabel: 'github.com/maik-hasler' },

@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { langFromPath } from '../../i18n';
 import { useTranslations } from '../../i18n/ui';
+import Glyph from '../ui/Glyph.astro';
 import home from '../../assets/afunto-home.png';
 import opportunity from '../../assets/afunto-opportunity.png';
 
@@ -30,7 +31,8 @@ const views = [
       <path class="preview__arrow-head" d="M101 40.5L112 45.8L102 52.5z" />
     </svg>
   </figcaption>
-  <div class="preview__window">
+  <div class="preview__backdrop" data-preview-backdrop hidden></div>
+  <div class="preview__window" data-preview-window>
     <div class="preview__bar">
       <span class="preview__dots" aria-hidden="true"><i></i><i></i><i></i></span>
       <div class="preview__tabs" role="tablist" aria-label={t('preview.aria')}>
@@ -47,6 +49,10 @@ const views = [
           >{view.label}</button>
         ))}
       </div>
+      <button type="button" class="preview__toggle" aria-expanded="false" aria-label={t('preview.expand')} data-label-expand={t('preview.expand')} data-label-shrink={t('preview.shrink')} data-preview-toggle>
+        <Glyph name="expand" class="preview__icon is-expand" />
+        <Glyph name="shrink" class="preview__icon is-shrink" />
+      </button>
     </div>
     {views.map((view, index) => (
       <div
@@ -58,7 +64,7 @@ const views = [
         hidden={index !== 0}
         data-preview-panel
       >
-        <Image src={view.image} alt={view.alt} widths={[700, 1200]} sizes="(min-width: 900px) 44rem, 100vw" class="preview__shot" />
+        <Image src={view.image} alt={view.alt} widths={[700, 1200]} sizes="(min-width: 900px) 76rem, 100vw" class="preview__shot" />
       </div>
     ))}
   </div>
@@ -109,6 +115,38 @@ const views = [
     panels.forEach((panel) =>
       ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((type) => panel.addEventListener(type, stop, { passive: true })),
     );
+
+    // Expand into a large window over the page and back, animated from the
+    // window's old box to its new one (FLIP).
+    const win = preview.querySelector<HTMLElement>('[data-preview-window]')!;
+    const toggle = preview.querySelector<HTMLButtonElement>('[data-preview-toggle]')!;
+    const backdrop = preview.querySelector<HTMLElement>('[data-preview-backdrop]')!;
+    const setExpanded = (expanded: boolean) => {
+      const first = win.getBoundingClientRect();
+      preview.style.minHeight = expanded ? `${preview.getBoundingClientRect().height}px` : '';
+      preview.classList.toggle('is-expanded', expanded);
+      backdrop.hidden = !expanded;
+      document.documentElement.style.overflow = expanded ? 'hidden' : '';
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.setAttribute('aria-label', (expanded ? toggle.dataset.labelShrink : toggle.dataset.labelExpand) ?? '');
+      if (reduced) return;
+      const last = win.getBoundingClientRect();
+      win.animate(
+        [
+          { transformOrigin: 'top left', transform: `translate(${first.left - last.left}px, ${first.top - last.top}px) scale(${first.width / last.width}, ${first.height / last.height})` },
+          { transformOrigin: 'top left', transform: 'none' },
+        ],
+        { duration: 320, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },
+      );
+    };
+    toggle.addEventListener('click', () => setExpanded(!preview.classList.contains('is-expanded')));
+    backdrop.addEventListener('click', () => setExpanded(false));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && preview.classList.contains('is-expanded')) {
+        setExpanded(false);
+        toggle.focus();
+      }
+    });
 
     if (!autoplay) return;
     let visible = false;
@@ -248,6 +286,66 @@ const views = [
   .preview__viewport:focus-visible {
     outline: 2px solid var(--c-blog);
     outline-offset: -2px;
+  }
+  .preview__toggle {
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.4rem;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .preview__toggle:hover {
+    background: color-mix(in srgb, var(--muted) 10%, transparent);
+    color: var(--text);
+  }
+  .preview__toggle:focus-visible {
+    outline: 2px solid var(--c-blog);
+    outline-offset: 1px;
+  }
+  .preview :global(.preview__icon) {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+  .preview :global(.preview__icon.is-shrink),
+  .preview.is-expanded :global(.preview__icon.is-expand) {
+    display: none;
+  }
+  .preview.is-expanded :global(.preview__icon.is-shrink) {
+    display: block;
+  }
+  /* Balances the toggle so the tabs stay centred. */
+  .preview__dots {
+    width: 1.6rem;
+  }
+
+  /* Expanded: the window floats over the page; the grid cell keeps its
+     height so nothing below jumps. */
+  .preview__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(20 16 10 / 0.45);
+    backdrop-filter: blur(2px);
+  }
+  .preview__backdrop[hidden] {
+    display: none;
+  }
+  .preview.is-expanded .preview__window {
+    position: fixed;
+    inset: 4vh max(4vw, calc((100vw - 76rem) / 2));
+    z-index: 61;
+    display: flex;
+    flex-direction: column;
+  }
+  .preview.is-expanded .preview__viewport {
+    flex: 1;
+    height: auto;
   }
   .preview__viewport {
     height: 22rem;

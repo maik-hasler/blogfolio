@@ -40,6 +40,13 @@ a scrolling page, a plain menu, real subpages.
   tabs in a browser window below the section's text, scrolls slowly and
   moves on to the next tab until the visitor scrolls or picks one. A margin
   note with a dotted arrow, in the same style as the swoop, points at it.
+  A toggle in its bar enlarges the window over the page and shrinks it
+  again (also Escape or a click on the backdrop).
+- **Khaart screens:** three real phone screenshots from Maik (storage,
+  search, pick list), status and navigation bars cropped, in
+  `src/assets/khaart-*.png`. `ProjectScreens.astro` fans them out like
+  cards and deals them when the project scrolls in. Khaart's repository is
+  private, so the screenshots are the only look at it; never link it.
 - **Motion:** the typed role (`TypedRole.astro`), data dots flowing along the
   diagram's arrows, the zoom between levels, scroll reveals
   (`src/scripts/reveal.ts`), and small hover lifts. All of it stops under

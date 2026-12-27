@@ -5,6 +5,7 @@ import Hero from '../index/Hero.astro';
 import SectionHead from '../ui/SectionHead.astro';
 import PostList from '../PostList.astro';
 import AfuntoPreview from '../index/AfuntoPreview.astro';
+import ProjectScreens from '../index/ProjectScreens.astro';
 import { getPublishedPosts } from '../../lib/posts';
 import { AFUNTO_LINKS, CONTACT_LINKS, getProfile } from '../../data/profile';
 import { localizePath, type Lang } from '../../i18n';
@@ -63,12 +64,15 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     <SectionHead title={t('home.projects.title')} tone="blog" />
     <ul class="projects">
       {profile.projects.map((project) => (
-        <li class="reveal">
-          <h3>{project.title}</h3>
-          <p class="projects__text">{project.text}</p>
-          {project.url
-            ? <a class="projects__link" href={project.url} target="_blank" rel="noopener noreferrer">{project.linkLabel ?? 'GitHub'} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
-            : <p class="projects__link is-private">{t('home.projects.private')}</p>}
+        <li class:list={['reveal', { 'has-screens': project.screens }]}>
+          <div class="projects__body">
+            <h3>{project.title}</h3>
+            <p class="projects__text">{project.text}</p>
+            {project.url
+              ? <a class="projects__link" href={project.url} target="_blank" rel="noopener noreferrer">{project.linkLabel ?? 'GitHub'} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
+              : <p class="projects__link is-private">{t('home.projects.private')}</p>}
+          </div>
+          {project.screens && <ProjectScreens set={project.screens} />}
         </li>
       ))}
     </ul>
@@ -249,9 +253,21 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   }
   .projects li {
     position: relative;
+    display: grid;
+    gap: 1.5rem;
+    padding-top: 1rem;
+  }
+  .projects__body {
     display: flex;
     flex-direction: column;
-    padding-top: 1rem;
+  }
+  @media (min-width: 760px) {
+    .projects li.has-screens {
+      grid-column: 1 / -1;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
   }
   /* The hairline above each project draws itself as the item comes in. */
   .projects li::before,
