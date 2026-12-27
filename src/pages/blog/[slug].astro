@@ -1,22 +1,17 @@
 ---
-import { type CollectionEntry, getCollection } from 'astro:content';
-import BlogPost from '../../layouts/BlogPost.astro';
 import { render } from 'astro:content';
+import BlogPost from '../../layouts/BlogPost.astro';
+import ScrollTable from '../../components/ScrollTable.astro';
+import { postPaths } from '../../lib/posts';
 
-export async function getStaticPaths() {
-	const posts = await getCollection('blog', ({ data }) => {
-		return data.published;
-	});
-	return posts.map((post) => ({
-		params: { slug: post.id },
-		props: post,
-	}));
+export function getStaticPaths() {
+  return postPaths('en');
 }
 
-const post = Astro.props;
+const { post, newer, older } = Astro.props;
 const { Content, headings } = await render(post);
 ---
 
-<BlogPost {...post.data} headings={headings}>
-	<Content />
+<BlogPost {...post.data} newer={newer} older={older} headings={headings}>
+  <Content components={{ table: ScrollTable }} />
 </BlogPost>

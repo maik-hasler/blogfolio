@@ -1,102 +1,187 @@
 ---
-import { getCollection } from 'astro:content';
-import { Icon } from 'astro-icon/components';
+import Glyph from './ui/Glyph.astro';
+import { getPublishedPosts, postUrl } from '../lib/posts';
+import { langFromPath } from '../i18n';
+import { useTranslations } from '../i18n/ui';
 
-const blogPosts = await getCollection('blog');
-const jsonBlogPosts = JSON.stringify(blogPosts);
+/** Search across posts. Only the title, summary, tags, and URL ship in the page. */
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+const lang = langFromPath(Astro.url.pathname);
+const t = useTranslations(lang);
+/** Strings the client script needs; {n} is filled in there. */
+const strings = { count: t('search.count'), none: t('search.none'), noneLong: t('search.noneLong') };
+
+const posts = (await getPublishedPosts()).map((post) => ({
+  url: postUrl(post, lang),
+  title: post.data.title,
+  description: post.data.description,
+  tags: post.data.tags,
+}));
 ---
 
-<div id="search-component" class="relative">
-  <button
-    id="search-button"
-    type="button"
-    class="flex items-center gap-2 bg-[#f5f4fa] text-gray-700 rounded-full px-3 sm:px-4 py-2 text-sm hover:bg-[#ece9f5] transition-colors"
-  >
-    <Icon name="mdi:magnify" class="text-[20px] text-gray-500" />
-    <span class="hidden sm:inline text-gray-700 text-sm">Search...</span>
-    <kbd
-      class="hidden sm:inline ml-2 rounded-full border border-gray-300 bg-gray-200 px-2 py-1 text-xs font-medium text-gray-600"
-    >
-      Ctrl + K
-    </kbd>
-  </button>
-  <div
-    id="search-overlay"
-    class="hidden fixed inset-0 bg-black/50 z-40"
-  ></div>
-  <div
-    id="search-panel"
-    class="hidden fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-xl bg-white rounded-xl shadow-xl z-50 p-4"
-  >
+<button
+  id="search-open"
+  type="button"
+  class:list={['search-open', className]}
+  aria-label={t('search.open')}
+  aria-keyshortcuts="Control+K Meta+K"
+  aria-haspopup="dialog"
+  aria-controls="search-dialog"
+>
+  <Glyph name="search" class="size-[1.15rem] shrink-0" />
+  <span class="search-open__text" aria-hidden="true">{t('search.label')}</span>
+  <kbd class="search-open__kbd" aria-hidden="true" data-shortcut>Ctrl K</kbd>
+</button>
+
+<dialog
+  id="search-dialog"
+  class="search-dialog m-auto w-[min(100%-2rem,40rem)] mt-[12vh] mb-auto rounded-card border border-border bg-bg p-0 text-text shadow-soft backdrop:bg-black/30"
+  aria-label={t('search.open')}
+>
+  <form method="dialog" class="flex items-center gap-3 border-b border-border px-4 py-3">
     <input
       id="search-input"
-      type="text"
-      placeholder="Search blog posts..."
-      class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring focus:ring-indigo-200"
+      type="search"
+      autocomplete="off"
+      placeholder={t('search.placeholder')}
+      aria-label={t('search.query')}
+      aria-describedby="search-status"
+      class="min-w-0 grow bg-transparent text-ellipsis placeholder:text-muted focus:outline-none"
     />
-    <ul id="search-results" class="mt-4 max-h-80 overflow-y-auto"></ul>
-  </div>
-</div>
+    <button type="submit" class="-mr-2 shrink-0 whitespace-nowrap px-3 py-2 text-sm text-muted hover:text-text">
+      {t('search.close')}
+    </button>
+  </form>
+  <p id="search-status" class="sr-only" aria-live="polite"></p>
+  <ul id="search-results" class="max-h-[60vh] overflow-y-auto p-2" role="list" aria-label={t('search.results')}></ul>
+</dialog>
 
-<script type="module" define:vars={{ blogPosts }}>
-  const searchButton = document.getElementById('search-button');
-  const searchPanel = document.getElementById('search-panel');
-  const searchOverlay = document.getElementById('search-overlay');
-  const searchInput = document.getElementById('search-input');
-  const searchResults = document.getElementById('search-results');
-
-  function openSearch() {
-    searchPanel.classList.remove('hidden');
-    searchOverlay.classList.remove('hidden');
-    searchInput.focus();
-    renderResults('');
+<style>
+  .search-open {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    min-width: 2.75rem;
+    justify-content: center;
+    border-radius: 999px;
+    color: var(--muted);
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
   }
-
-  function closeSearch() {
-    searchPanel.classList.add('hidden');
-    searchOverlay.classList.add('hidden');
-    searchInput.value = '';
-    searchResults.innerHTML = '';
+  .search-open:hover {
+    color: var(--text);
+    background: var(--surface);
   }
+  .search-open__text,
+  .search-open__kbd {
+    display: none;
+  }
+  @media (min-width: 720px) {
+    .search-open {
+      height: 2.25rem;
+      margin-inline: 0.35rem 0.15rem;
+      padding: 0 0.4rem 0 0.75rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: var(--text-note);
+    }
+    .search-open:hover {
+      border-color: color-mix(in srgb, var(--text) 25%, var(--border));
+    }
+    .search-open__text {
+      display: inline;
+      margin-right: 1.25rem;
+    }
+    .search-open__kbd {
+      display: inline-block;
+      padding: 0.1rem 0.4rem;
+      border: 1px solid var(--border);
+      border-radius: 0.375rem;
+      background: var(--bg);
+      font: 500 var(--text-meta) var(--font-mono);
+      color: var(--muted);
+    }
+  }
+  .search-dialog::backdrop {
+    backdrop-filter: blur(4px);
+  }
+</style>
 
-  function renderResults(query) {
-    const results = blogPosts.filter(post =>
-      post.data.title?.toLowerCase().includes(query.toLowerCase())
+<script is:inline type="module" define:vars={{ posts, strings }}>
+  const dialog = document.getElementById('search-dialog');
+  const openButton = document.getElementById('search-open');
+  const input = document.getElementById('search-input');
+  const results = document.getElementById('search-results');
+  const status = document.getElementById('search-status');
+
+  const escapeHtml = (text) =>
+    text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  function search(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) return posts;
+    return posts.filter(
+      (post) =>
+        post.title.toLowerCase().includes(q) ||
+        post.description.toLowerCase().includes(q) ||
+        post.tags.some((tag) => tag.toLowerCase().includes(q)),
     );
+  }
 
-    if (!results.length && query.length > 0) {
-      searchResults.innerHTML = `<li class="p-2 text-gray-400">No results found.</li>`;
+  function render(query) {
+    const hits = search(query);
+    status.textContent = hits.length ? strings.count.replace('{n}', String(hits.length)) : strings.none;
+    if (hits.length === 0) {
+      results.innerHTML = `<li class="px-3 py-4 text-sm text-muted">${strings.noneLong}</li>`;
       return;
     }
-
-    searchResults.innerHTML = results
+    results.innerHTML = hits
       .map(
-        post => `
-      <li class="p-2 hover:bg-gray-100 rounded">
-        <a href="/blog/${post.id}" class="block">
-          <span class="font-semibold">${post.data.title}</span>
-          <p class="text-gray-500 text-sm">${post.data.description}</p>
-        </a>
-      </li>
-    `
+        (post) => `
+        <li>
+          <a href="${post.url}" hreflang="en" lang="en" class="block rounded-xl px-3 py-3 hover:bg-surface focus-visible:bg-surface">
+            <span class="block font-semibold text-text">${escapeHtml(post.title)}</span>
+            <span class="block text-sm text-muted">${escapeHtml(post.description)}</span>
+          </a>
+        </li>`,
       )
       .join('');
   }
 
-  // Events
-  searchButton.addEventListener('click', openSearch);
-  searchOverlay.addEventListener('click', closeSearch);
+  function open() {
+    if (dialog.open) return;
+    dialog.showModal();
+    input.value = '';
+    render('');
+    input.focus();
+  }
 
-  document.addEventListener('keydown', (e) => {
-    // Ctrl + K or Cmd + K
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      openSearch();
-    }
-    // Escape
-    if (e.key === 'Escape') closeSearch();
+  // Show the shortcut the visitor's keyboard actually has.
+  if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {
+    document.querySelectorAll('[data-shortcut]').forEach((kbd) => (kbd.textContent = '⌘ K'));
+  }
+
+  openButton.addEventListener('click', open);
+  input.addEventListener('input', () => render(input.value));
+  input.addEventListener('keydown', (event) => {
+    // Enter opens the first hit, but only for an actual query.
+    if (event.key !== 'Enter' || !input.value.trim()) return;
+    event.preventDefault();
+    const first = results.querySelector('a');
+    if (first) window.location.assign(first.href);
   });
-
-  searchInput.addEventListener('input', () => renderResults(searchInput.value));
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  // Only a modifier shortcut: a single-key one would fire on speech input (WCAG 2.1.4).
+  document.addEventListener('keydown', (event) => {
+    const ctrlK = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
+    if (ctrlK) {
+      event.preventDefault();
+      open();
+    }
+  });
 </script>
-

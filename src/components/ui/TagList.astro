@@ -1,0 +1,33 @@
+---
+/** Tags as small tinted labels, in post lists and the article header. */
+interface Props {
+  tags: string[];
+  class?: string;
+}
+const { tags, class: className = '' } = Astro.props;
+---
+
+<ul class:list={['tags', className]} role="list" aria-label="Tags">
+  {tags.map((tag) => (
+    <li>{tag}</li>
+  ))}
+</ul>
+
+<style>
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    /* No margin here: callers space the list with a utility class. */
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    padding: 0.12rem 0.5rem;
+    border-radius: 0.4rem;
+    /* Neutral: tags are labels, not links, so they don't borrow the link blue. */
+    background: var(--surface-2);
+    color: var(--text);
+    font: 400 var(--text-meta)/1.5 var(--font-mono);
+  }
+</style>

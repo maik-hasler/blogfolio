@@ -1,34 +1,32 @@
 ---
-import { readFileSync } from 'fs';
-import { resolve } from 'path';
-import plantumlEncoder from 'plantuml-encoder';
-
+/**
+ * Shows a PlantUML diagram from src/assets/diagrams as its committed SVG
+ * (rendered by `npm run diagrams`). A missing filename fails the build
+ * instead of shipping a broken image; the SVG's own size prevents layout
+ * shifts.
+ */
 interface Props {
-  diagram?: string;
-  file?: string;
-  maxWidth?: string; // Add this prop
+  /** The source file, e.g. `c4-example.puml`. */
+  file: string;
+  alt: string;
 }
 
-const { diagram, file } = Astro.props; // Default max width
+const diagrams = import.meta.glob<ImageMetadata>('../assets/diagrams/*.svg', { import: 'default', eager: true });
 
-let diagramSource = diagram;
-
-// If file is provided, read it from the assets/diagrams folder
-if (file) {
-  const filePath = resolve('src/assets/diagrams', file);
-  diagramSource = readFileSync(filePath, 'utf-8');
+const { file, alt } = Astro.props;
+const svgName = file.replace(/\.puml$/, '.svg');
+const diagram = diagrams[`../assets/diagrams/${svgName}`];
+if (!diagram) {
+  throw new Error(`PlantUML: no SVG for "${file}" in src/assets/diagrams. Run "npm run diagrams". Available: ${Object.keys(diagrams).map((key) => key.split('/').pop()).join(', ')}`);
 }
-
-if (!diagramSource) {
-  throw new Error('Either diagram or file prop must be provided to PlantUML component');
-}
-
-const encoded = plantumlEncoder.encode(diagramSource);
-const imageUrl = `https://www.plantuml.com/plantuml/svg/${encoded}`;
 ---
 
 <img
-        src={imageUrl}
-        alt="PlantUML diagram"
-        class="h-auto my-4 mx-auto"
+  src={diagram.src}
+  alt={alt}
+  width={diagram.width}
+  height={diagram.height}
+  loading="lazy"
+  decoding="async"
+  class="mx-auto my-4 h-auto max-w-full"
 />

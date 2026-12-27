@@ -1,22 +1,20 @@
 ---
-title: 'Avoid primitive obsession using strongly-typed identities'
-description: 'Create a more robust domain by avoiding obsession with primitive types. Stop using primitive types as entity identifiers. Learn how to create and use strongly-typed identities as entity identifiers instead.'
+title: 'Avoid primitive obsession using strongly typed identities'
+description: 'Two Guid parameters, swapped by accident, and the compiler says nothing. A one-line record struct per identifier fixes that.'
 pubDate: 'Jun 13 2025'
 tags:
-  - 'Domain Driven Design'
+  - 'Domain-Driven Design'
   - 'C#'
   - 'Primitive obsession'
-ttr: '9 min read'
+ttr: '4 min read'
 published: true
 ---
 
-We've all written code that uses primitive types such as `Guid`, `int`, or `string` as entity identifiers. This approach is simple and direct, and seems harmless. However, this common practice, known as **primitive obsession**, can silently introduce subtle bugs into your application.
+Most of us use `Guid`, `int`, or `string` as entity identifiers. It is simple and it looks harmless. It has a name, though: primitive obsession. And it lets a certain kind of bug through that the compiler could have caught for free.
 
-This post will show you how to avoid primitive obsession by creating **strongly-typed identities**. By wrapping identifiers in dedicated value objects, you can leverage the compiler to prevent bugs, clarify your domain, and build more robust applications.
+## The bug
 
-## A Bug Hiding in Plain Sight
-
-Imagine a simple auction application where a `User` can place a `Bid` on an `Auction`. Your initial, straightforward domain models might look like this:
+Take a small auction app. A user places a bid on an auction. The first version of the model looks like this:
 
 ```csharp
 public class Auction
@@ -31,7 +29,7 @@ public class Bid
     // ... other properties
 }
 ```
-And the service method to place a bid is defined as follows:
+The service that places a bid:
 ```csharp
 public class AuctionService
 {
@@ -42,7 +40,7 @@ public class AuctionService
     }
 }
 ```
-Now, look at how easily a bug can creep in when this service is called:
+And the caller:
 ```csharp
 public static void Main()
 {
@@ -50,22 +48,21 @@ public static void Main()
     var bid = new Bid { Id = Guid.NewGuid() };
     var auctionService = new AuctionService();
 
-    // Oops! The parameters are swapped.
+    // Oops! The arguments are swapped.
     auctionService.PlaceBid(bid.Id, auction.Id);
 }
 ```
-The issue here is subtle. The parameters are swapped, but since both are `Guid`s and therefore interchangeable, the compiler allows it. This code compiles and runs but leads to incorrect behavior. In production, that kind of mistake could be costly.
+The arguments are swapped. Both are `Guid`, so the compiler has no reason to complain. The code builds, runs, and does the wrong thing. You find out in production, or in a support ticket.
 
-## A Safer Approach: Strongly-Typed Identities
+## One type per identifier
 
-To avoid this, we can define specific types for each kind of identifier. A `readonly record struct` is ideal: it's lightweight, immutable, and enforces value-based equality.
+Give each identifier its own type. A `readonly record struct` fits well: it is small, immutable, and compares by value.
 
-Refactor the identifiers like this:
 ```csharp
 public readonly record struct AuctionId(Guid Value);
 public readonly record struct BidId(Guid Value);
 ```
-Update your entities and service to use them:
+Entities and service use the new types:
 ```csharp
 public class Auction
 {
@@ -85,7 +82,7 @@ public class AuctionService
     }
 }
 ```
-Now, let’s go back to the earlier mistake:
+Back to the caller:
 ```csharp
 public static void Main()
 {
@@ -100,15 +97,14 @@ public static void Main()
     auctionService.PlaceBid(auction.Id, bid.Id);
 }
 ```
-With these changes, the compiler enforces the correct parameter order. A category of bug has been eliminated.
-## Benefits Beyond Safety
-Using strongly-typed identities offers more than just compile-time safety:
+The swapped call no longer compiles. That whole class of bug is gone.
 
-- **Type Safety**: Prevents passing identifiers of the wrong type by mistake.
-- **Clarity**: Method signatures are more self-explanatory.
-- **Expressive Code**: Identifiers carry domain meaning instead of being opaque primitives.
-- **Easier Refactoring**: Changes are easier to track and validate through the type system.
+## What else you get
 
-## Final Thoughts
+- Signatures explain themselves. `PlaceBid(AuctionId, BidId)` needs no comment.
+- The identifier carries domain meaning instead of being an opaque value.
+- Refactoring gets safer. Change how an ID works and the compiler shows you every place that cares.
 
-Switching from primitive identifiers to strongly-typed ones is a minor change with significant impact. It improves type safety, domain clarity, and overall maintainability. If you're building domain-oriented systems, this approach pays off quickly—especially in larger or more complex codebases.
+## The cost
+
+One line per identifier, plus some glue for serialization and your ORM. EF Core needs a value converter, for example. In a small CRUD app that may not be worth it. In a domain with many entities that reference each other, it pays off quickly.

@@ -1,0 +1,92 @@
+---
+import AfuntoDiagram from './AfuntoDiagram.astro';
+import { langFromPath, localizePath } from '../../i18n';
+import { useTranslations } from '../../i18n/ui';
+
+const lang = langFromPath(Astro.url.pathname);
+const t = useTranslations(lang);
+---
+
+<section class="hero container-page">
+  <div class="hero__text">
+    <h1 class="hero__title">Maik Hasler<span class="hero__dot">.</span></h1>
+    <p class="lede hero__lede">
+      {t('hero.lede')}
+    </p>
+    <div class="hero__cta">
+      <a class="btn btn-solid" href={localizePath('/blog/', lang)}>{t('hero.blog')} <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost" href={`${localizePath('/', lang)}#about`}>{t('hero.about')}</a>
+    </div>
+  </div>
+  <AfuntoDiagram />
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: 3rem 2rem;
+  }
+  @media (min-width: 900px) {
+    .hero {
+      grid-template-columns: 1fr 27.5rem;
+      align-items: start;
+      gap: 4rem;
+      padding-block: 4.5rem 3.5rem;
+    }
+    .hero__text {
+      position: sticky;
+      top: 5rem;
+      padding-top: 4.5rem;
+    }
+  }
+  .hero__text > * {
+    animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .hero__text > :nth-child(2) { animation-delay: 0.06s; }
+  .hero__text > :nth-child(3) { animation-delay: 0.12s; }
+  .hero__text > :nth-child(4) { animation-delay: 0.18s; }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  .hero__title {
+    font-size: var(--text-display);
+    line-height: 1.02;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+  /* Just above the breakpoint the text column is narrow; keep the name on one line. */
+  @media (min-width: 900px) and (max-width: 999.98px) {
+    .hero__title {
+      font-size: min(var(--text-display), 7vw);
+    }
+  }
+  .hero__lede {
+    margin-top: 1.25rem;
+    color: var(--text);
+  }
+  .hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.75rem;
+  }
+  .hero__dot {
+    display: inline-block;
+    color: var(--c-blog);
+    animation: hero-dot 0.7s 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+  /* The full stop lands last, with a small bounce. */
+  @keyframes hero-dot {
+    from { opacity: 0; transform: translateY(-0.4em) scale(0.3); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__dot {
+      animation: none;
+    }
+  }
+</style>

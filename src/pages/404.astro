@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import { useTranslations, type UiKey } from '../i18n/ui';
+
+/**
+ * One 404 page serves every path (GitHub Pages). It renders in English and
+ * switches to German on the client when the missing path is under /de/:
+ * the message, and the header, search and footer around it.
+ */
+const de = {
+  title: 'Seite nicht gefunden',
+  text: 'Diese Seite gibt es nicht oder sie ist umgezogen.',
+  back: 'Zur Startseite',
+  // Same English text as the search button's label, so it is set on its own.
+  placeholder: useTranslations('de')('search.placeholder'),
+};
+
+/** The shell's strings (header, search, footer) as [English, German], longest first so longer phrases win. */
+const shellKeys: UiKey[] = [
+  'nav.main', 'nav.home', 'nav.homeLink', 'nav.skip', 'lang.switch', 'lang.switchShort',
+  'search.open', 'search.label', 'search.query', 'search.close', 'search.results',
+  'theme.toDark', 'theme.toLight', 'footer.nav', 'footer.rss', 'footer.source', 'footer.place', 'common.newTab',
+];
+const en = useTranslations('en');
+const deT = useTranslations('de');
+const shell = shellKeys
+  .map((key) => [en(key), deT(key)])
+  .filter(([a, b]) => a !== b)
+  .sort(([a], [b]) => b.length - a.length);
+---
+
+<Base title="Page not found | Maik Hasler" description="The page you’re looking for doesn’t exist.">
+  <section class="container-page flex min-h-[calc(100svh-14rem)] flex-col items-start justify-center gap-5 py-20" data-not-found data-de={JSON.stringify(de)} data-shell={JSON.stringify(shell)}>
+    <p class="label">404</p>
+    <h1 class="text-display font-bold tracking-tight"><span data-nf="title">Page not found</span><span class="title-dot" aria-hidden="true">.</span></h1>
+    <p class="max-w-lg text-lg text-muted" data-nf="text">This page doesn’t exist or has moved.</p>
+    <a href="/" class="btn btn-solid mt-2" data-nf="back">Back to the home page</a>
+  </section>
+</Base>
+
+<script>
+  /** Header, search and footer: swap English strings for German ones and point the links at /de/. */
+  function translateShell(pairs: [string, string][]) {
+    const swap = (text: string) => pairs.reduce((out, [en, de]) => (out.includes(en) ? out.replace(en, de) : out), text);
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: (node) => (node.parentElement?.closest('[data-not-found], script, style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.textContent?.trim()) node.textContent = swap(node.textContent);
+    }
+    for (const name of ['aria-label', 'data-to-dark', 'data-to-light']) {
+      document.querySelectorAll<HTMLElement>(`[${name}]`).forEach((el) => {
+        if (!el.closest('[data-not-found]')) el.setAttribute(name, swap(el.getAttribute(name) ?? ''));
+      });
+    }
+    const lang = document.querySelector<HTMLAnchorElement>('a.lang');
+    document.querySelectorAll<HTMLAnchorElement>('header a[href="/"], header a[href="/blog/"], footer a[href="/"], footer a[href="/blog/"]').forEach((a) => {
+      a.setAttribute('href', `/de${a.getAttribute('href')}`);
+    });
+    if (lang) {
+      lang.href = '/';
+      lang.hreflang = 'en';
+      lang.lang = 'en';
+    }
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-not-found]');
+  if (root && /^\/de(\/|$)/.test(location.pathname)) {
+    const de: Record<string, string> = JSON.parse(root.dataset.de ?? '{}');
+    root.querySelectorAll<HTMLElement>('[data-nf]').forEach((el) => {
+      const text = de[el.dataset.nf ?? ''];
+      if (text) el.textContent = text;
+    });
+    root.querySelector('a')?.setAttribute('href', '/de/');
+    translateShell(JSON.parse(root.dataset.shell ?? '[]'));
+    document.querySelector<HTMLInputElement>('#search-input')?.setAttribute('placeholder', de.placeholder);
+    document.documentElement.lang = 'de';
+    document.title = `${de.title} | Maik Hasler`;
+  }
+</script>

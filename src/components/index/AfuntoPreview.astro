@@ -1,0 +1,301 @@
+---
+import { Image } from 'astro:assets';
+import { langFromPath } from '../../i18n';
+import { useTranslations } from '../../i18n/ui';
+import Glyph from '../ui/Glyph.astro';
+import home from '../../assets/afunto-home.png';
+import opportunity from '../../assets/afunto-opportunity.png';
+
+/**
+ * Two screens of Afunto in a small browser window, one tab each; only the
+ * visitor scrolls them. From 900px up a toggle enlarges the window into a
+ * modal over the page. The page puts a note with an arrow beside it. The
+ * screenshots are taken with sample data (see docs/design.md).
+ */
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+const t = useTranslations(langFromPath(Astro.url.pathname));
+const views = [
+  { id: 'home', image: home, label: t('preview.home'), alt: t('preview.home.alt') },
+  { id: 'opportunity', image: opportunity, label: t('preview.opportunity'), alt: t('preview.opportunity.alt') },
+];
+---
+
+<figure class:list={['preview', className]} data-afunto-preview>
+  <!-- The visible note pointing here lives in the page; this caption is for screen readers. -->
+  <figcaption class="sr-only">{t('preview.caption')}</figcaption>
+  <div class="preview__backdrop" data-preview-backdrop hidden></div>
+  <div class="preview__window" data-preview-window data-label={t('preview.aria')}>
+    <div class="preview__bar">
+      <div class="preview__tabs" role="tablist" aria-label={t('preview.aria')}>
+        {views.map((view, index) => (
+          <button
+            type="button"
+            role="tab"
+            id={`preview-tab-${view.id}`}
+            aria-controls={`preview-panel-${view.id}`}
+            aria-selected={index === 0 ? 'true' : 'false'}
+            tabindex={index === 0 ? 0 : -1}
+            class="preview__tab"
+            data-preview-tab
+          >{view.label}</button>
+        ))}
+      </div>
+      <button type="button" class="preview__toggle" aria-label={t('preview.expand')} data-label-expand={t('preview.expand')} data-label-shrink={t('preview.shrink')} data-preview-toggle>
+        <Glyph name="expand" class="preview__icon is-expand" />
+        <Glyph name="shrink" class="preview__icon is-shrink" />
+      </button>
+    </div>
+    {views.map((view, index) => (
+      <div
+        class="preview__viewport"
+        id={`preview-panel-${view.id}`}
+        role="tabpanel"
+        aria-labelledby={`preview-tab-${view.id}`}
+        tabindex="0"
+        hidden={index !== 0}
+        data-preview-panel
+      >
+        <Image src={view.image} alt={view.alt} widths={[700, 1200]} sizes="(min-width: 900px) 36rem, 100vw" class="preview__shot" />
+      </div>
+    ))}
+  </div>
+</figure>
+
+<script>
+  /**
+   * Tabs switch the visible screen; only the visitor scrolls it. The toggle
+   * enlarges the window over the page, with the rest of the page inert.
+   */
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-afunto-preview]').forEach((preview) => {
+    const tabs = [...preview.querySelectorAll<HTMLButtonElement>('[data-preview-tab]')];
+    const panels = [...preview.querySelectorAll<HTMLElement>('[data-preview-panel]')];
+    let current = 0;
+
+    const select = (index: number) => {
+      current = (index + tabs.length) % tabs.length;
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === current));
+        tab.tabIndex = i === current ? 0 : -1;
+      });
+      panels.forEach((panel, i) => {
+        panel.hidden = i !== current;
+        if (i === current) panel.scrollTop = 0;
+      });
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', (event) => {
+        const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+        if (!step) return;
+        select(current + step);
+        tabs[current].focus();
+      });
+    });
+
+    // Expand into a large window over the page and back, animated from the
+    // window's old box to its new one (FLIP).
+    const win = preview.querySelector<HTMLElement>('[data-preview-window]')!;
+    const toggle = preview.querySelector<HTMLButtonElement>('[data-preview-toggle]')!;
+    const backdrop = preview.querySelector<HTMLElement>('[data-preview-backdrop]')!;
+    /** Everything outside the preview, so keyboard focus can't wander behind the backdrop. */
+    const outside = (): HTMLElement[] => {
+      const result: HTMLElement[] = [];
+      for (let node: HTMLElement | null = preview; node && node !== document.body; node = node.parentElement) {
+        for (const sibling of node.parentElement?.children ?? []) {
+          if (sibling !== node && sibling instanceof HTMLElement) result.push(sibling);
+        }
+      }
+      return result;
+    };
+    const shots = [...preview.querySelectorAll<HTMLImageElement>('.preview__shot')];
+    const setExpanded = (expanded: boolean) => {
+      outside().forEach((element) => (element.inert = expanded));
+      // Announce the enlarged window as a modal dialog while it is open.
+      if (expanded) {
+        win.setAttribute('role', 'dialog');
+        win.setAttribute('aria-modal', 'true');
+        win.setAttribute('aria-label', win.dataset.label ?? '');
+      } else {
+        ['role', 'aria-modal', 'aria-label'].forEach((name) => win.removeAttribute(name));
+      }
+      // Load the larger file once the window is large.
+      if (expanded) shots.forEach((shot) => (shot.sizes = '76rem'));
+      const first = win.getBoundingClientRect();
+      preview.style.minHeight = expanded ? `${preview.getBoundingClientRect().height}px` : '';
+      preview.classList.toggle('is-expanded', expanded);
+      backdrop.hidden = !expanded;
+      document.documentElement.style.overflow = expanded ? 'hidden' : '';
+      toggle.setAttribute('aria-label', (expanded ? toggle.dataset.labelShrink : toggle.dataset.labelExpand) ?? '');
+      if (reduced) return;
+      const last = win.getBoundingClientRect();
+      win.animate(
+        [
+          { transformOrigin: 'top left', transform: `translate(${first.left - last.left}px, ${first.top - last.top}px) scale(${first.width / last.width}, ${first.height / last.height})` },
+          { transformOrigin: 'top left', transform: 'none' },
+        ],
+        { duration: 320, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },
+      );
+    };
+    toggle.addEventListener('click', () => setExpanded(!preview.classList.contains('is-expanded')));
+    backdrop.addEventListener('click', () => {
+      setExpanded(false);
+      toggle.focus();
+    });
+    document.addEventListener('keydown', (event) => {
+      // The search dialog sits on top and handles its own Escape first.
+      const searchOpen = document.querySelector('dialog[open]') !== null;
+      if (event.key === 'Escape' && !searchOpen && preview.classList.contains('is-expanded')) {
+        setExpanded(false);
+        toggle.focus();
+      }
+    });
+  });
+</script>
+
+<style>
+  .preview {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  .preview__window {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgb(40 30 10 / 0.04), 0 12px 40px rgb(40 30 10 / 0.08);
+  }
+  .preview__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.45rem 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .preview__tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin-inline: auto;
+    padding: 0.15rem;
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--muted) 10%, transparent);
+  }
+  .preview__tab {
+    padding: 0.35rem 0.7rem;
+    border: 0;
+    border-radius: 0.35rem;
+    background: none;
+    font: 400 var(--text-meta)/1.6 var(--font-mono);
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .preview__tab:hover {
+    color: var(--text);
+  }
+  .preview__tab[aria-selected='true'] {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgb(40 30 10 / 0.08);
+  }
+  .preview__tab:focus-visible,
+  .preview__viewport:focus-visible {
+    outline: 2px solid var(--c-blog);
+    outline-offset: -2px;
+  }
+  .preview__toggle {
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.4rem;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .preview__toggle:hover {
+    background: color-mix(in srgb, var(--muted) 10%, transparent);
+    color: var(--text);
+  }
+  .preview__toggle:focus-visible {
+    outline: 2px solid var(--c-blog);
+    outline-offset: 1px;
+  }
+  .preview :global(.preview__icon) {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+  .preview :global(.preview__icon.is-shrink),
+  .preview.is-expanded :global(.preview__icon.is-expand) {
+    display: none;
+  }
+  .preview.is-expanded :global(.preview__icon.is-shrink) {
+    display: block;
+  }
+  /* Below 900px the window already fills the column; enlarging would not
+     add anything, so the toggle only appears on wider screens. */
+  @media (max-width: 899.98px) {
+    .preview__toggle {
+      display: none;
+    }
+  }
+
+  /* Expanded: the window floats over the page; the grid cell keeps its
+     height so nothing below jumps. */
+  /* A scroll reveal still running would make the figure the containing
+     block of the fixed window and backdrop; end it at once. */
+  .preview.is-expanded {
+    transform: none;
+    transition: none;
+  }
+  .preview__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(20 16 10 / 0.45);
+    backdrop-filter: blur(2px);
+  }
+  .preview__backdrop[hidden] {
+    display: none;
+  }
+  .preview.is-expanded .preview__window {
+    position: fixed;
+    inset: 4vh max(4vw, calc((100vw - 76rem) / 2));
+    z-index: 61;
+    display: flex;
+    flex-direction: column;
+  }
+  .preview.is-expanded .preview__viewport {
+    flex: 1;
+    height: auto;
+  }
+  .preview__viewport {
+    height: 22rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .preview__viewport[hidden] {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .preview__viewport {
+      height: 26rem;
+    }
+  }
+  .preview :global(.preview__shot) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

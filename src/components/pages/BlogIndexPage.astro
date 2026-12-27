@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../ui/SectionHead.astro';
+import PostList from '../PostList.astro';
+import { getPublishedPosts } from '../../lib/posts';
+import type { Lang } from '../../i18n';
+import { useTranslations } from '../../i18n/ui';
+
+/** The blog index, rendered once per language. Posts themselves are English only. */
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const posts = await getPublishedPosts();
+const note = t('blog.englishOnly');
+---
+
+<Base title={t('meta.blog.title')} description={t('meta.blog.description')}>
+  <section class="container-page page">
+    <SectionHead as="h1" title={t('blog.title')} tone="blog" />
+    <p class="lede reveal">{t('blog.lede', { n: posts.length })}{note && ` ${note}`}</p>
+    <div class="page__list"><PostList posts={posts} headingLevel="h2" /></div>
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-block: 3.5rem 3rem;
+  }
+  @media (min-width: 900px) {
+    .page {
+      padding-top: 6rem;
+    }
+  }
+  .page__list {
+    margin-top: 2rem;
+  }
+</style>

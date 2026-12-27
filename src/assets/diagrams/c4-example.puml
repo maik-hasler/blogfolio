@@ -1,5 +1,5 @@
-﻿@startuml
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+@startuml
+!include <C4/C4_Container>
 
 Person(customer, "Customer", "A customer of the bank.")
 System_Boundary(c1, "Banking System") {
