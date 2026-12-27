@@ -1,0 +1,17 @@
+---
+import { render } from 'astro:content';
+import BlogPost from '../../../layouts/BlogPost.astro';
+import ScrollTable from '../../../components/ScrollTable.astro';
+import { postPaths } from '../../../lib/posts';
+
+export function getStaticPaths() {
+  return postPaths('de');
+}
+
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<BlogPost {...post.data} newer={newer} older={older} headings={headings}>
+  <Content components={{ table: ScrollTable }} />
+</BlogPost>

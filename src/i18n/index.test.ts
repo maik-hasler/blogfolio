@@ -32,7 +32,7 @@ describe('localizePath', () => {
   it('keeps English and untranslated pages unprefixed', () => {
     expect(localizePath('/blog/', 'en')).toBe('/blog/');
     expect(localizePath('/de/blog/', 'en')).toBe('/blog/');
-    expect(localizePath('/blog/some-post/', 'de')).toBe('/blog/some-post/');
+    expect(localizePath('/blog/some-post/', 'de')).toBe('/de/blog/some-post/');
   });
 });
 
@@ -42,8 +42,9 @@ describe('switchPath', () => {
     expect(switchPath('/de/blog/', 'en')).toBe('/blog/');
     expect(switchPath('/de/', 'en')).toBe('/');
   });
-  it('sends German visitors on an English-only post to the German blog index', () => {
-    expect(switchPath('/blog/some-post/', 'de')).toBe('/de/blog/');
+  it('keeps the post when switching: posts have a German frame', () => {
+    expect(switchPath('/blog/some-post/', 'de')).toBe('/de/blog/some-post/');
+    expect(switchPath('/de/blog/some-post/', 'en')).toBe('/blog/some-post/');
     expect(switchPath('/blog/some-post/', 'en')).toBe('/blog/some-post/');
   });
   it('falls back to the German home for other untranslated pages', () => {
@@ -54,7 +55,8 @@ describe('switchPath', () => {
 describe('hasTranslation', () => {
   it('knows which pages exist in German', () => {
     expect(hasTranslation('/de/blog/', 'de')).toBe(true);
-    expect(hasTranslation('/blog/a-post/', 'de')).toBe(false);
+    expect(hasTranslation('/blog/a-post/', 'de')).toBe(true);
+    expect(hasTranslation('/rss.xml/', 'de')).toBe(false);
     expect(hasTranslation('/blog/a-post/', 'en')).toBe(true);
   });
 });

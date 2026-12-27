@@ -9,7 +9,8 @@ export default defineConfig({
   site: 'https://maik-hasler.de',
   trailingSlash: 'ignore',
   integrations: [
-    sitemap(),
+    // German-framed posts point their canonical URL at the English page, so they stay out of the sitemap.
+    sitemap({ filter: (page) => !/\/de\/blog\/[^/]+\/$/.test(new URL(page).pathname) }),
     mdx()
   ],
   markdown: {

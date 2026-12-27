@@ -31,7 +31,9 @@ needs Playwright).
   component's scoped rule wins over a `class` passed in from outside. Put
   tone variants on `data-tone` and select on that.
 - English is the default language at `/`; German lives under `/de/` for
-  home and the blog index. Blog posts are English only. UI strings
+  home and the blog index. Blog posts are written in English only; under
+  `/de/blog/<slug>/` they get a German frame and a canonical link to the
+  English page (`postUrl(post, lang)`, `postPaths(lang)`). UI strings
   live in `src/i18n/ui.ts`, path helpers in `src/i18n/index.ts`; page bodies
   are `src/components/pages/*Page.astro`, rendered once per language.
 - Icons are the site's own (`src/components/ui/Glyph.astro`), no icon library.

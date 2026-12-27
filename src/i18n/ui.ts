@@ -76,6 +76,11 @@ const en = {
   'blog.lede': '{n} articles on .NET, software architecture, domain-driven design, and documentation.',
   'blog.englishOnly': '',
   'post.read': 'Read',
+  'post.contents': 'Contents',
+  'post.inThisPost': 'In this post',
+  'post.more': 'More posts',
+  'post.older': 'Older post',
+  'post.newer': 'Newer post',
 };
 
 export type UiKey = keyof typeof en;
@@ -155,6 +160,11 @@ const de: Record<UiKey, string> = {
   'blog.lede': '{n} Artikel über .NET, Softwarearchitektur, Domain-Driven Design und Dokumentation.',
   'blog.englishOnly': 'Die Artikel sind auf Englisch.',
   'post.read': 'Lesen',
+  'post.contents': 'Inhalt',
+  'post.inThisPost': 'In diesem Artikel',
+  'post.more': 'Weitere Artikel',
+  'post.older': 'Älterer Artikel',
+  'post.newer': 'Neuerer Artikel',
 };
 
 const UI: Record<Lang, Record<UiKey, string>> = { en, de };

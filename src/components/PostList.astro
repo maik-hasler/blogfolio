@@ -31,7 +31,7 @@ const dayMonth = (date: Date) => date.toLocaleDateString(LOCALE[lang], { day: 'n
           <span>{post.data.ttr} min</span>
         </p>
         <div class="post__body">
-          <Heading class="post__title"><a href={postUrl(post)} hreflang="en" lang="en">{post.data.title}</a></Heading>
+          <Heading class="post__title"><a href={postUrl(post, lang)} hreflang="en" lang="en">{post.data.title}</a></Heading>
           <p class="post__text" lang="en">{post.data.description}</p>
           <TagList tags={post.data.tags} class="post__tags" />
         </div>

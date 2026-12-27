@@ -2,21 +2,10 @@
 import { render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
 import ScrollTable from '../../components/ScrollTable.astro';
-import { getPublishedPosts, postUrl, type Post } from '../../lib/posts';
+import { postPaths } from '../../lib/posts';
 
-export async function getStaticPaths() {
-  const posts = await getPublishedPosts();
-  const asNeighbor = (post: Post) => ({ title: post.data.title, url: postUrl(post) });
-
-  return posts.map((post, index) => ({
-    params: { slug: post.id },
-    props: {
-      post,
-      // Sorting is descending, so the array's predecessor is the newer post.
-      newer: index > 0 ? asNeighbor(posts[index - 1]) : undefined,
-      older: index < posts.length - 1 ? asNeighbor(posts[index + 1]) : undefined,
-    },
-  }));
+export function getStaticPaths() {
+  return postPaths('en');
 }
 
 const { post, newer, older } = Astro.props;

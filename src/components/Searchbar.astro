@@ -9,12 +9,13 @@ interface Props {
   class?: string;
 }
 const { class: className = '' } = Astro.props;
-const t = useTranslations(langFromPath(Astro.url.pathname));
+const lang = langFromPath(Astro.url.pathname);
+const t = useTranslations(lang);
 /** Strings the client script needs; {n} is filled in there. */
 const strings = { count: t('search.count'), none: t('search.none'), noneLong: t('search.noneLong') };
 
 const posts = (await getPublishedPosts()).map((post) => ({
-  url: postUrl(post),
+  url: postUrl(post, lang),
   title: post.data.title,
   description: post.data.description,
   tags: post.data.tags,
