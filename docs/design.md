@@ -60,7 +60,9 @@ a scrolling page, a plain menu, real subpages.
 - **Khaart screens:** three real phone screenshots from Maik (storage,
   search, pick list), status and navigation bars cropped, in
   `src/assets/khaart-*.png`. `ProjectScreens.astro` fans them out like
-  cards and deals them when the project scrolls in. Khaart's repository is
+  cards and deals them when the project scrolls in; a tap opens all three
+  large in a dialog (side by side, or a swipeable row on phones). Khaart
+  leads the section; the smaller projects follow in one row of three. Khaart's repository is
   private, so the screenshots are the only look at it; never link it.
 - **Motion:** the typed role (`TypedRole.astro`), data dots flowing along the
   diagram's arrows, the zoom between levels, scroll reveals

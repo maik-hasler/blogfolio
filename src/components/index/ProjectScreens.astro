@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import Glyph from '../ui/Glyph.astro';
 import { langFromPath } from '../../i18n';
 import { useTranslations } from '../../i18n/ui';
 import type { Project } from '../../data/profile';
@@ -9,7 +10,9 @@ import picklist from '../../assets/khaart-picklist.png';
 
 /**
  * Phone screenshots beside a project, fanned out like cards on a table.
- * They come from the real app (status and navigation bars cropped).
+ * They come from the real app (status and navigation bars cropped). A tap on
+ * a phone opens all of them large in a dialog, side by side on wide screens
+ * and as a swipeable row on phones.
  */
 interface Props {
   set: NonNullable<Project['screens']>;
@@ -20,25 +23,68 @@ const sets = {
   khaart: {
     caption: t('khaart.screens'),
     screens: [
-      { image: lager, alt: t('khaart.lager.alt') },
-      { image: search, alt: t('khaart.search.alt') },
-      { image: picklist, alt: t('khaart.picklist.alt') },
+      { image: lager, label: t('khaart.lager'), alt: t('khaart.lager.alt') },
+      { image: search, label: t('khaart.search'), alt: t('khaart.search.alt') },
+      { image: picklist, label: t('khaart.picklist'), alt: t('khaart.picklist.alt') },
     ],
   },
 };
 const { caption, screens } = sets[set];
+const middle = (screens.length - 1) / 2;
 ---
 
-<figure class="screens">
+<figure class="screens" data-screens>
   <div class="screens__fan">
     {screens.map((screen, index) => (
-      <div class="screens__phone" style={`--n: ${index - (screens.length - 1) / 2}; --a: ${Math.abs(index - (screens.length - 1) / 2)}`}>
-        <Image src={screen.image} alt={screen.alt} widths={[270, 540]} sizes="7.5rem" class="screens__shot" />
-      </div>
+      <button
+        type="button"
+        class="screens__phone"
+        style={`--n: ${index - middle}; --a: ${Math.abs(index - middle)}`}
+        aria-label={`${t('khaart.open')}: ${screen.label}`}
+        data-screen-open={index}
+      >
+        <Image src={screen.image} alt={screen.alt} widths={[270, 540]} sizes="9.5rem" class="screens__shot" />
+      </button>
     ))}
   </div>
   <figcaption class="screens__caption">{caption}</figcaption>
+
+  <dialog class="viewer" aria-label={caption} data-screen-viewer>
+    <button type="button" class="viewer__close" aria-label={t('c4.close')} data-screen-close>
+      <Glyph name="close" />
+    </button>
+    <ul class="viewer__track" data-screen-track>
+      {screens.map((screen) => (
+        <li class="viewer__item">
+          <Image src={screen.image} alt={screen.alt} widths={[540]} sizes="22rem" loading="lazy" class="viewer__shot" />
+          <span class="viewer__label">{screen.label}</span>
+        </li>
+      ))}
+    </ul>
+  </dialog>
 </figure>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-screens]')) {
+    const viewer = root.querySelector<HTMLDialogElement>('[data-screen-viewer]');
+    const track = root.querySelector<HTMLElement>('[data-screen-track]');
+    if (!viewer || !track) continue;
+
+    root.querySelectorAll<HTMLButtonElement>('[data-screen-open]').forEach((button) => {
+      button.addEventListener('click', () => {
+        viewer.showModal();
+        const item = track.children[Number(button.dataset.screenOpen)] as HTMLElement | undefined;
+        item?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
+      });
+    });
+
+    root.querySelector('[data-screen-close]')?.addEventListener('click', () => viewer.close());
+    // A click on the dark area around the screens closes the dialog.
+    viewer.addEventListener('click', (event) => {
+      if (event.target === viewer || event.target === track) viewer.close();
+    });
+  }
+</script>
 
 <style>
   .screens {
@@ -52,21 +98,34 @@ const { caption, screens } = sets[set];
   /* --n runs from -1 to 1 (--a is its size): the outer phones tilt away and sit lower. */
   .screens__phone {
     flex: 0 0 auto;
-    width: min(7.5rem, 28vw);
-    margin-inline: -0.6rem;
+    width: min(9.5rem, 27vw);
+    margin-inline: -0.75rem;
+    padding: 0;
     overflow: hidden;
     border: 3px solid #1d2622;
-    border-radius: 1.1rem;
+    border-radius: 1.3rem;
     background: #0b1411;
     box-shadow: 0 1px 2px rgb(20 16 10 / 0.12), 0 14px 30px rgb(20 16 10 / 0.18);
-    transform: translateY(calc(var(--a) * 0.9rem)) rotate(calc(var(--n) * 5deg));
-    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    cursor: zoom-in;
+    transform: translateY(calc(var(--a) * 1.1rem)) rotate(calc(var(--n) * 5deg));
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
   }
   .screens__phone:nth-child(2) {
     z-index: 1;
   }
   .screens__fan:hover .screens__phone {
-    transform: translateY(calc(var(--a) * 0.3rem)) rotate(calc(var(--n) * 2deg)) translateX(calc(var(--n) * 1rem));
+    transform: translateY(calc(var(--a) * 0.4rem)) rotate(calc(var(--n) * 2deg)) translateX(calc(var(--n) * 1.4rem));
+  }
+  /* The phone under the pointer comes forward. */
+  .screens__fan .screens__phone:hover,
+  .screens__fan .screens__phone:focus-visible {
+    z-index: 2;
+    box-shadow: 0 2px 4px rgb(20 16 10 / 0.14), 0 22px 44px rgb(20 16 10 / 0.26);
+    transform: translateY(-0.6rem) rotate(calc(var(--n) * 1deg)) translateX(calc(var(--n) * 1.4rem));
+  }
+  .screens__phone:focus-visible {
+    outline: 2px solid var(--c-blog);
+    outline-offset: 3px;
   }
   /* Stacked until the project comes into view, then dealt out. */
   :global(.js) :global(.reveal:not(.is-in)) .screens__phone {
@@ -83,10 +142,116 @@ const { caption, screens } = sets[set];
     height: auto;
   }
   .screens__caption {
-    margin-top: 1.25rem;
+    max-width: 24rem;
+    margin: 1.5rem auto 0;
     font-size: 0.85rem;
     font-style: italic;
     text-align: center;
     color: var(--muted);
+  }
+
+  /* The dialog: the screens at a readable size on a dark backdrop. */
+  .viewer {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+  }
+  .viewer::backdrop {
+    background: rgb(12 14 13 / 0.82);
+    backdrop-filter: blur(3px);
+  }
+  .viewer[open] {
+    display: grid;
+    place-items: center;
+    animation: viewer-in 0.25s ease-out;
+  }
+  @keyframes viewer-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+  .viewer__track {
+    display: flex;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    max-width: 100%;
+    margin: 0;
+    padding: 3.5rem max(1.25rem, calc(50vw - 11rem)) 2rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    list-style: none;
+  }
+  /* Wide enough for all three: they stand side by side, centred. */
+  @media (min-width: 900px) {
+    .viewer__track {
+      padding-inline: 2rem;
+    }
+  }
+  .viewer__item {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    scroll-snap-align: center;
+  }
+  .viewer :global(.viewer__shot) {
+    display: block;
+    width: auto;
+    height: min(78dvh, 1090px, calc((100vw - 3.5rem) * 1090 / 540));
+    border: 4px solid #1d2622;
+    border-radius: 1.6rem;
+    background: #0b1411;
+    box-shadow: 0 30px 60px rgb(0 0 0 / 0.4);
+  }
+  @media (min-width: 900px) {
+    .viewer :global(.viewer__shot) {
+      height: min(78dvh, 1090px, calc((100vw - 9rem) / 3 * 1090 / 540));
+    }
+  }
+  .viewer__label {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: rgb(255 255 255 / 0.75);
+  }
+  .viewer__close {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+  .viewer__close:hover {
+    background: rgb(255 255 255 / 0.22);
+  }
+  .viewer__close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  .viewer__close :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .viewer[open] {
+      animation: none;
+    }
   }
 </style>

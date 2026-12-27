@@ -303,6 +303,13 @@ const latest = (await getPublishedPosts()).slice(0, 3);
       grid-template-columns: repeat(2, 1fr);
     }
   }
+  /* The project with screens leads; the smaller ones follow in one row. */
+  @media (min-width: 1000px) {
+    .projects {
+      grid-template-columns: repeat(3, 1fr);
+      row-gap: 4rem;
+    }
+  }
   .projects li {
     display: grid;
     gap: 1.5rem;
@@ -317,8 +324,14 @@ const latest = (await getPublishedPosts()).slice(0, 3);
       grid-column: 1 / -1;
       grid-template-columns: minmax(0, 30rem) auto;
       justify-content: start;
-      gap: 3.5rem;
+      gap: 4.5rem;
       align-items: center;
+    }
+    .projects li.has-screens h3 {
+      font-size: 1.5rem;
+    }
+    .projects li.has-screens .projects__text {
+      font-size: 1.02rem;
     }
   }
   .projects h3 {
