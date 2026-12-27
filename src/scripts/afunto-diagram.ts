@@ -9,6 +9,8 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
   const crumbs = root.querySelector<HTMLElement>('[data-c4-crumbs]');
   const info = root.querySelector<HTMLElement>('[data-c4-info]');
   if (!stage || !crumbs || !info) return;
+  // The note above the box shows its intro until a box is selected.
+  const intro = info.textContent ?? '';
 
   let current: C4Level = LEVELS[0];
   let selected: string | null = null;
@@ -46,7 +48,11 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
   const renderInfo = () => {
     const node = selected ? current.nodes.find((n) => n.id === selected) : undefined;
     info.replaceChildren();
-    if (!node) return;
+    info.classList.toggle('is-detail', Boolean(node));
+    if (!node) {
+      info.textContent = intro;
+      return;
+    }
     const title = document.createElement('b');
     title.textContent = `${node.title}. `;
     info.append(title, node.text);

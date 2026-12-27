@@ -18,7 +18,7 @@ const t = useTranslations(langFromPath(Astro.url.pathname));
     <p class="label" data-tone="blog">{t('c4.label')}</p>
     <p class="c4__title"><b>Afunto</b> {t('c4.title')}</p>
     <p class="c4__note">
-      <span>{t('c4.sub')}</span>
+      <span data-c4-info aria-live="polite">{t('c4.sub')}</span>
       <svg class="c4__curl" viewBox="0 0 64 60" aria-hidden="true" focusable="false">
         <defs>
           <marker id="c4-note-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -35,7 +35,6 @@ const t = useTranslations(langFromPath(Astro.url.pathname));
     <div class="c4__stage" data-c4-stage style={`aspect-ratio: ${VIEW_WIDTH} / ${first.h}`}>
       <div class="c4-layer" set:html={renderLevel(first)} />
     </div>
-    <p class="c4__info" data-c4-info aria-live="polite"></p>
   </div>
 
   <div class="c4__foot">
@@ -82,6 +81,7 @@ const t = useTranslations(langFromPath(Astro.url.pathname));
   .c4__note {
     position: relative;
     margin: 0.4rem 0 1rem;
+    min-height: 4.4em;
     padding-right: 4.5rem;
     font-size: 0.92rem;
     font-style: italic;
@@ -140,16 +140,10 @@ const t = useTranslations(langFromPath(Astro.url.pathname));
     border-radius: 0.9rem;
     transition: aspect-ratio 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .c4__info:empty {
-    display: none;
-  }
-  .c4__info {
-    margin: 0.6rem 0.25rem 0.75rem;
-    font-size: 0.9rem;
-    line-height: 1.5;
-  }
-  .c4__info :global(b) {
+  .c4__note :global(b) {
     font-weight: 650;
+    font-style: normal;
+    color: var(--text);
   }
   .c4__foot {
     position: relative;
