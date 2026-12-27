@@ -181,23 +181,23 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   }
   .sandbox__story p {
     max-width: 52ch;
-    color: var(--muted);
+    color: var(--text);
     font-size: 1.05rem;
   }
   .sandbox__story .sandbox__links {
     display: flex;
     gap: 1.25rem;
     margin-top: 1.1rem;
-    font-size: 0.9rem;
-    font-style: italic;
-    font-weight: 500;
+    font-size: 0.92rem;
+    font-weight: 550;
   }
+  /* Links are blue and underlined on hover; grey italics are for notes. */
   .sandbox__links a {
-    color: var(--muted);
-    transition: color 150ms ease;
+    color: var(--c-blog);
+    text-underline-offset: 0.2em;
   }
   .sandbox__links a:hover {
-    color: var(--text);
+    text-decoration: underline;
   }
   #afunto :global(.sandbox__preview) {
     margin-top: 0.75rem;
@@ -274,10 +274,12 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     display: flex;
     flex-direction: column;
   }
-  @media (min-width: 760px) {
+  .projects li.has-screens {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 1000px) {
     /* Text and phones sit close together instead of each filling half the row. */
     .projects li.has-screens {
-      grid-column: 1 / -1;
       grid-template-columns: minmax(0, 30rem) auto;
       justify-content: start;
       gap: 4.5rem;
@@ -299,22 +301,22 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     margin-block: 0.6rem 0.8rem;
     font-size: 0.95rem;
     line-height: 1.55;
-    color: var(--muted);
+    color: var(--text);
   }
   .projects__link {
     margin-top: auto;
     width: fit-content;
-    font-size: 0.9rem;
-    font-style: italic;
-    font-weight: 500;
-    color: var(--muted);
-    transition: color 150ms ease;
+    font-size: 0.92rem;
+    font-weight: 550;
+    color: var(--c-blog);
+    text-underline-offset: 0.2em;
   }
   a.projects__link:hover {
-    color: var(--text);
+    text-decoration: underline;
   }
   .projects__link.is-private {
-    opacity: 0.7;
+    font-weight: 400;
+    color: var(--muted);
   }
   .about {
     display: grid;
@@ -354,7 +356,7 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   }
   .about__text {
     font-size: 1.05rem;
-    color: var(--muted);
+    color: var(--text);
   }
   .about__contact {
     margin-top: 1.8rem;

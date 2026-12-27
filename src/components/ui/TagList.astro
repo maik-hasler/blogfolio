@@ -25,8 +25,9 @@ const { tags, class: className = '' } = Astro.props;
   li {
     padding: 0.12rem 0.5rem;
     border-radius: 0.4rem;
-    background: color-mix(in srgb, var(--c-blog) 10%, transparent);
-    color: var(--c-blog);
+    /* Neutral: tags are labels, not links, so they don't borrow the link blue. */
+    background: var(--surface-2);
+    color: var(--text);
     font: 400 0.72rem/1.5 var(--font-mono);
   }
 </style>

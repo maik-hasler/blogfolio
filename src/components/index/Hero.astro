@@ -1,20 +1,15 @@
 ---
-import TypedRole from './TypedRole.astro';
 import AfuntoDiagram from './AfuntoDiagram.astro';
-import { getProfile } from '../../data/profile';
 import { langFromPath, localizePath } from '../../i18n';
 import { useTranslations } from '../../i18n/ui';
 
 const lang = langFromPath(Astro.url.pathname);
 const t = useTranslations(lang);
-const { roles } = getProfile(lang);
 ---
 
 <section class="hero container-page">
   <div class="hero__text">
-    <p class="hero__hi">{t('hero.greeting')}</p>
     <h1 class="hero__title">Maik Hasler<span class="hero__dot">.</span></h1>
-    <TypedRole words={roles} class="hero__role" />
     <p class="lede hero__lede">
       {t('hero.lede')}
     </p>
@@ -51,38 +46,21 @@ const { roles } = getProfile(lang);
   .hero__text > :nth-child(2) { animation-delay: 0.06s; }
   .hero__text > :nth-child(3) { animation-delay: 0.12s; }
   .hero__text > :nth-child(4) { animation-delay: 0.18s; }
-  .hero__text > :nth-child(5) { animation-delay: 0.24s; }
   @keyframes rise {
     from {
       opacity: 0;
       transform: translateY(16px);
     }
   }
-  .hero__hi {
-    font: 500 0.95rem var(--font-mono);
-    color: var(--c-blog);
-  }
   .hero__title {
-    margin-top: 0.6rem;
     font-size: var(--text-display);
     line-height: 1.02;
     font-weight: 700;
     letter-spacing: -0.04em;
   }
-  .hero__text :global(.hero__role) {
-    margin-top: 0.9rem;
-    font-family: var(--font-mono);
-    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.2rem);
-  }
-  .hero__text :global(.hero__role .typed__caret) {
-    width: 0.55em;
-    height: 1.05em;
-    vertical-align: -0.17em;
-    border-radius: 0;
-    background: var(--c-blog);
-  }
   .hero__lede {
-    margin-top: 1rem;
+    margin-top: 1.25rem;
+    color: var(--text);
   }
   .hero__cta {
     display: flex;

@@ -31,8 +31,6 @@ export interface Project {
 export interface Profile {
   /** "About me", one paragraph each: who I am, then what fills my days and evenings. */
   intro: string[];
-  /** The typed line under the name. */
-  roles: string[];
   /** The line above the contact buttons. */
   contact: string;
   afunto: {
@@ -47,19 +45,19 @@ const en: Profile = {
     'I’m a software architect at VRG in Oldenburg, Germany. I work on technical strategy, cloud migration, and the long-term health of our systems, and I train the next generation of software developers.',
     'My focus is software architecture, .NET, TypeScript, the cloud, PostgreSQL, and documentation as code with arc42. I train software development apprentices at VRG and examine them at the IHK. Off duty, it’s Magic: The Gathering, board games, and Path of Exile 2.',
   ],
-  roles: ['Software Architect', 'Trainer for apprentices', 'IHK Examiner'],
   contact: 'Questions about architecture or training apprentices? Write to me.',
   afunto: {
     story: [
       'Afunto started as a side project: a platform that matches volunteers with local needs, one time slot at a time.',
-      'Product development is on hold for now. Today Afunto is my sandbox for trying out new ideas: new tools and approaches on a real codebase instead of a toy example. I keep working on it.',
       'I presented it in a tech talk to colleagues at VRG, with insights into how Einsatzbereit, as Afunto was called back then, was built. Afterwards I ran a live user test: everyone played one role, and I collected the difficulties, feedback, and suggestions for improvement.',
+      'It was the first such session I had ever run, a job that usually belongs to a product owner or a tester, not to a developer or architect. Two things stuck: people with a different background test aspects I would never have looked at, and preparing a session like this is a craft of its own. I know now what I would do differently next time.',
+      'Product development is on hold for now. Today Afunto is my sandbox for trying out new ideas: new tools and approaches on a real codebase instead of a toy example. I keep working on it.',
     ],
   },
   projects: [
     { title: 'Khaart', text: 'A scan app for Magic cards: point the phone camera at a card and Khaart recognises it, then keeps track of my collection and which box each card is in. Listing cards on Cardmarket is built in too. I wanted to scan cards instead of typing them in.', screens: 'khaart' },
-    { title: 'Skin sniper', text: 'Bots that watched Counter-Strike skin markets, bought skins below their usual price within seconds, and resold them. C# and Selenium. The code is gone; the Selenium helpers I wrote for it live on as my library SeleniumSharper.', url: 'https://github.com/maik-hasler/SeleniumSharper', linkLabel: 'SeleniumSharper' },
     { title: 'Blogfolio', text: 'This site. I wanted one place for my articles and a page that shows how I think about architecture, built and maintained in the open.', url: 'https://github.com/maik-hasler/blogfolio' },
+    { title: 'SeleniumSharper', text: 'My library of Selenium helpers for C#. It grew out of bots that watched Counter-Strike skin markets, bought skins below their usual price within seconds, and resold them. The bots are gone; the helpers stayed.', url: 'https://github.com/maik-hasler/SeleniumSharper' },
     { title: 'More on GitHub', text: 'Smaller tools, old school projects, and learning material for software development apprentices.', url: GITHUB, linkLabel: 'github.com/maik-hasler' },
   ],
 };
@@ -69,19 +67,19 @@ const de: Profile = {
     'Ich bin Softwarearchitekt bei der VRG in Oldenburg. Ich kümmere mich um technische Strategie, Cloud-Migration und darum, dass unsere Systeme langfristig gesund bleiben. Außerdem bilde ich angehende Softwareentwickler aus.',
     'Meine Schwerpunkte sind Softwarearchitektur, .NET, TypeScript, Cloud, PostgreSQL und Dokumentation als Code mit arc42. Bei der VRG bilde ich Fachinformatiker für Anwendungsentwicklung aus und prüfe sie bei der IHK. Nach Feierabend: Magic: The Gathering, Brettspiele und Path of Exile 2.',
   ],
-  roles: ['Softwarearchitekt', 'Ausbilder', 'IHK-Prüfer'],
   contact: 'Fragen zu Architektur oder Ausbildung? Schreib mir.',
   afunto: {
     story: [
       'Afunto begann als Nebenprojekt: eine Plattform, die Ehrenamtliche mit Bedarf vor Ort zusammenbringt, Zeitfenster für Zeitfenster.',
-      'Die Produktentwicklung ruht vorerst. Heute ist Afunto meine Sandbox für neue Ideen: neue Werkzeuge und Ansätze an einer echten Codebasis statt an einem Spielzeugbeispiel. Daran arbeite ich weiter.',
       'Vor Kolleg:innen bei der VRG habe ich es in einem TechTalk vorgestellt und Einblicke in die Entwicklung von Einsatzbereit gegeben, wie Afunto damals hieß. Danach gab es ein Live-User-Testing: Jede Person hat eine Rolle gespielt, und ich habe Schwierigkeiten, Feedback und Verbesserungsvorschläge aufgenommen.',
+      'Es war die erste Veranstaltung dieser Art, die ich geleitet habe, eine Aufgabe, die sonst bei Product Owner oder Testern liegt, nicht bei Entwicklern oder Architekten. Zwei Dinge sind geblieben: Menschen mit anderem Hintergrund testen Aspekte, auf die ich nie geschaut hätte, und so eine Sitzung vorzubereiten ist ein Handwerk für sich. Ich weiß jetzt, was ich beim nächsten Mal anders machen würde.',
+      'Die Produktentwicklung ruht vorerst. Heute ist Afunto meine Sandbox für neue Ideen: neue Werkzeuge und Ansätze an einer echten Codebasis statt an einem Spielzeugbeispiel. Daran arbeite ich weiter.',
     ],
   },
   projects: [
     { title: 'Khaart', text: 'Eine Scan-App für Magic-Karten: Handykamera auf die Karte halten, Khaart erkennt sie und verwaltet meine Sammlung samt der Kiste, in der jede Karte liegt. Karten auf Cardmarket einstellen kann sie auch. Ich wollte Karten scannen statt abtippen.', screens: 'khaart' },
-    { title: 'Skin-Sniper', text: 'Bots, die Märkte für Counter-Strike-Skins beobachtet, Skins unter ihrem üblichen Preis binnen Sekunden gekauft und weiterverkauft haben. C# und Selenium. Der Code ist weg; die Selenium-Helfer dafür leben als meine Bibliothek SeleniumSharper weiter.', url: 'https://github.com/maik-hasler/SeleniumSharper', linkLabel: 'SeleniumSharper' },
     { title: 'Blogfolio', text: 'Diese Seite. Ich wollte einen Ort für meine Artikel und eine Seite, die zeigt, wie ich über Architektur denke, offen entwickelt.', url: 'https://github.com/maik-hasler/blogfolio' },
+    { title: 'SeleniumSharper', text: 'Meine Bibliothek mit Selenium-Helfern für C#. Sie entstand aus Bots, die Märkte für Counter-Strike-Skins beobachtet, Skins unter ihrem üblichen Preis binnen Sekunden gekauft und weiterverkauft haben. Die Bots sind weg, die Helfer geblieben.', url: 'https://github.com/maik-hasler/SeleniumSharper' },
     { title: 'Mehr auf GitHub', text: 'Kleinere Werkzeuge, alte Schulprojekte und Lernmaterial für Fachinformatiker für Anwendungsentwicklung.', url: GITHUB, linkLabel: 'github.com/maik-hasler' },
   ],
 };

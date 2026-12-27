@@ -141,7 +141,7 @@ const posts = (await getPublishedPosts()).map((post) => ({
       .map(
         (post) => `
         <li>
-          <a href="${post.url}" hreflang="en" class="block rounded-xl px-3 py-3 hover:bg-surface focus-visible:bg-surface">
+          <a href="${post.url}" hreflang="en" lang="en" class="block rounded-xl px-3 py-3 hover:bg-surface focus-visible:bg-surface">
             <span class="block font-semibold text-text">${escapeHtml(post.title)}</span>
             <span class="block text-sm text-muted">${escapeHtml(post.description)}</span>
           </a>

@@ -41,13 +41,14 @@ a scrolling page, a plain menu, real subpages.
   `src/assets/afunto-home.png` (full home page) and
   `src/assets/afunto-opportunity.png` (an opportunity page, cut above the
   map, whose tiles can't load offline). `AfuntoPreview.astro` shows them as
-  tabs in a browser window below the section's text, scrolls slowly and
-  moves on to the next tab until the visitor scrolls or picks one. On
+  tabs in a browser window (tabs only, no fake window dots); only the
+  visitor scrolls it. On
   desktop the window stands beside the story, under a note whose short
   dotted arrow (the swoop's style) points into it; on phones it follows
   the story. There is no list of lessons: the story carries that.
   A toggle in its bar enlarges the window over the page and shrinks it
-  again (also Escape or a click on the backdrop).
+  again (also Escape or a click on the backdrop); while enlarged, the rest
+  of the page is inert.
 - **Divider:** `SectionDivider.astro`, a dotted wave ending in the name's
   blue dot, appears once on the home page, before "About me", where the
   page turns from the work to the person. Don't add it between every
@@ -64,10 +65,18 @@ a scrolling page, a plain menu, real subpages.
   large in a dialog (side by side, or a swipeable row on phones). Khaart
   leads the section; the smaller projects follow in one row of three. Khaart's repository is
   private, so the screenshots are the only look at it; never link it.
-- **Motion:** the typed role (`TypedRole.astro`), data dots flowing along the
-  diagram's arrows, the zoom between levels, scroll reveals
-  (`src/scripts/reveal.ts`), and small hover lifts. All of it stops under
+- **Motion:** nothing loops (WCAG 2.2.2). Data dots run three rounds along
+  the diagram's arrows and fade, the drill arrows nudge three times, then
+  the zoom between levels, scroll reveals (`src/scripts/reveal.ts`), and
+  small hover lifts. No typed text, no demo cursor: the hero is the name,
+  the blue dot, and one sentence. All of it stops under
   `prefers-reduced-motion`. Without JavaScript nothing is hidden.
+- **Links and labels:** links are blue (underlined on hover), never grey
+  italics; grey italics are notes. Tags are neutral grey labels, not
+  blue. Body paragraphs are ink, grey is for metadata and notes.
+- **Positioning:** technology-independent on purpose. The site names no
+  stack as Maik's specialism; architecture fundamentals carry across
+  stacks.
 
 ## Voice
 

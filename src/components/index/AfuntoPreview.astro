@@ -29,7 +29,6 @@ const views = [
   <div class="preview__backdrop" data-preview-backdrop hidden></div>
   <div class="preview__window" data-preview-window>
     <div class="preview__bar">
-      <span class="preview__dots" aria-hidden="true"><i></i><i></i><i></i></span>
       <div class="preview__tabs" role="tablist" aria-label={t('preview.aria')}>
         {views.map((view, index) => (
           <button
@@ -67,19 +66,15 @@ const views = [
 
 <script>
   /**
-   * Tabs switch the visible screen. While the window is on screen it scrolls
-   * itself and moves to the next tab at the bottom; the visitor's own scroll,
-   * click, or key press ends that for good.
+   * Tabs switch the visible screen; only the visitor scrolls it. The toggle
+   * enlarges the window over the page, with the rest of the page inert.
    */
-  const SPEED = 30; // px per second
-  const REST_MS = 1600; // pause at the bottom and after switching tabs
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   document.querySelectorAll<HTMLElement>('[data-afunto-preview]').forEach((preview) => {
     const tabs = [...preview.querySelectorAll<HTMLButtonElement>('[data-preview-tab]')];
     const panels = [...preview.querySelectorAll<HTMLElement>('[data-preview-panel]')];
     let current = 0;
-    let autoplay = !reduced;
 
     const select = (index: number) => {
       current = (index + tabs.length) % tabs.length;
@@ -93,30 +88,33 @@ const views = [
       });
     };
 
-    const stop = () => (autoplay = false);
     tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => {
-        stop();
-        select(i);
-      });
+      tab.addEventListener('click', () => select(i));
       tab.addEventListener('keydown', (event) => {
         const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
         if (!step) return;
-        stop();
         select(current + step);
         tabs[current].focus();
       });
     });
-    panels.forEach((panel) =>
-      ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((type) => panel.addEventListener(type, stop, { passive: true })),
-    );
 
     // Expand into a large window over the page and back, animated from the
     // window's old box to its new one (FLIP).
     const win = preview.querySelector<HTMLElement>('[data-preview-window]')!;
     const toggle = preview.querySelector<HTMLButtonElement>('[data-preview-toggle]')!;
     const backdrop = preview.querySelector<HTMLElement>('[data-preview-backdrop]')!;
+    /** Everything outside the preview, so keyboard focus can't wander behind the backdrop. */
+    const outside = (): HTMLElement[] => {
+      const result: HTMLElement[] = [];
+      for (let node: HTMLElement | null = preview; node && node !== document.body; node = node.parentElement) {
+        for (const sibling of node.parentElement?.children ?? []) {
+          if (sibling !== node && sibling instanceof HTMLElement) result.push(sibling);
+        }
+      }
+      return result;
+    };
     const setExpanded = (expanded: boolean) => {
+      outside().forEach((element) => (element.inert = expanded));
       const first = win.getBoundingClientRect();
       preview.style.minHeight = expanded ? `${preview.getBoundingClientRect().height}px` : '';
       preview.classList.toggle('is-expanded', expanded);
@@ -142,34 +140,6 @@ const views = [
         toggle.focus();
       }
     });
-
-    if (!autoplay) return;
-    let visible = false;
-    let pauseUntil = performance.now() + 1200;
-    let last = 0;
-    let position = 0;
-
-    const tick = (now: number) => {
-      if (!autoplay) return;
-      const dt = last ? (now - last) / 1000 : 0;
-      last = now;
-      if (visible && now >= pauseUntil) {
-        const panel = panels[current];
-        const end = panel.scrollHeight - panel.clientHeight;
-        position += SPEED * dt;
-        if (position >= end) {
-          position = 0;
-          pauseUntil = now + REST_MS * 2;
-          setTimeout(() => autoplay && select(current + 1), REST_MS);
-        } else {
-          panel.scrollTop = position;
-        }
-      }
-      requestAnimationFrame(tick);
-    };
-
-    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), { threshold: 0.4 }).observe(preview);
-    requestAnimationFrame(tick);
   });
 </script>
 
@@ -193,16 +163,6 @@ const views = [
     gap: 0.75rem;
     padding: 0.45rem 0.8rem;
     border-bottom: 1px solid var(--border);
-  }
-  .preview__dots {
-    display: flex;
-    gap: 0.3rem;
-  }
-  .preview__dots i {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 50%;
-    background: var(--border);
   }
   .preview__tabs {
     display: flex;
@@ -268,9 +228,6 @@ const views = [
     display: block;
   }
   /* Balances the toggle so the tabs stay centred. */
-  .preview__dots {
-    width: 1.6rem;
-  }
 
   /* Expanded: the window floats over the page; the grid cell keeps its
      height so nothing below jumps. */

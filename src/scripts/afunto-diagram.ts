@@ -86,6 +86,8 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
   };
 
   const show = (id: LevelId, origin?: string) => {
+    // Keyboard users keep their place: focus moves into the new level.
+    const hadFocus = root.contains(document.activeElement);
     const next = getLevel(id, levels);
     const dir = trail(next.id, levels).length >= trail(current.id, levels).length ? 'in' : 'out';
     current = next;
@@ -106,6 +108,7 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
     requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.remove(`is-enter-${dir}`)));
     renderCrumbs();
     renderInfo();
+    if (hadFocus) layer.querySelector<SVGGElement>('[data-node]')?.focus({ preventScroll: true });
   };
 
   const select = (id: string | null) => {
@@ -124,16 +127,12 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
     const node = current.nodes.find((n) => n.id === id);
     if (!node) return;
     if (node.drill) {
-      explored();
       const [cx, cy] = center(node);
       show(node.drill, `${(cx / VIEW_WIDTH) * 100}% ${(cy / current.h) * 100}%`);
       return;
     }
     select(id);
   };
-
-  // The demo cursor has done its job once the visitor opens a level themselves.
-  const explored = () => (root.dataset.explored = '');
 
   root.addEventListener('click', (event) => {
     const target = event.target as Element;
