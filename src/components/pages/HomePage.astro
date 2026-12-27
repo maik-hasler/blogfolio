@@ -20,7 +20,6 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const profile = getProfile(lang);
-const [firstStory, ...restStory] = profile.afunto.story;
 /** The Einsatzbereit tech talk, exported from its slides (`public/talks/`). */
 const TALK_SLIDES = '/talks/einsatzbereit-techtalk.pdf';
 const afuntoLinks = [
@@ -44,16 +43,7 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     <SectionHead title={t('home.afunto.title')} tone="blog" />
     <div class="sandbox">
       <div class="sandbox__story reveal">
-        <p>{firstStory}</p>
-        <!-- One real decision, set apart like a note in the margin of the docs. -->
-        <figure class="decision">
-          <figcaption class="decision__label">
-            {t('afunto.decision')} · <a href={profile.afunto.decision.url} target="_blank" rel="noopener noreferrer">ADR {profile.afunto.decision.adr} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
-          </figcaption>
-          <p class="decision__text">{profile.afunto.decision.text}</p>
-          <p class="decision__price"><b>{t('afunto.price')}</b> {profile.afunto.decision.price}</p>
-        </figure>
-        {restStory.map((paragraph) => <p>{paragraph}</p>)}
+        {profile.afunto.story.map((paragraph) => <p>{paragraph}</p>)}
         <p class="sandbox__links">
           <a href={TALK_SLIDES} download>{t('afunto.talk')} <span aria-hidden="true">↓</span></a>
           {afuntoLinks.map((link) => (
@@ -73,6 +63,16 @@ const latest = (await getPublishedPosts()).slice(0, 3);
         <AfuntoPreview class="sandbox__preview reveal" />
       </div>
     </div>
+    <!-- One real decision, set apart below the story like a pull quote from the docs. -->
+    <figure class="decision reveal">
+      <figcaption class="decision__label">
+        {t('afunto.decision')} · <a href={profile.afunto.decision.url} target="_blank" rel="noopener noreferrer">ADR {profile.afunto.decision.adr} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
+      </figcaption>
+      <div>
+        <p class="decision__text">{profile.afunto.decision.text}</p>
+        <p class="decision__price"><b>{t('afunto.price')}</b> {profile.afunto.decision.price}</p>
+      </div>
+    </figure>
   </section>
 
   <section class="container-page block">
@@ -211,14 +211,28 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   #afunto :global(.sandbox__preview) {
     margin-top: 0.75rem;
   }
-  /* The decision: a blue rule and a mono label, no box, so it reads as a note, not a card. */
-  .sandbox__story .decision {
-    max-width: 52ch;
-    margin: 1.4rem 0;
-    padding: 0.1rem 0 0.1rem 1.1rem;
+  /* The decision: below the story, label in the margin, the statement large. No box. */
+  .decision {
+    display: grid;
+    gap: 0.6rem;
+    margin: 3.5rem 0 0;
+    padding-left: 1.25rem;
     border-left: 2px solid var(--c-blog);
   }
+  @media (min-width: 900px) {
+    .decision {
+      grid-template-columns: 11rem minmax(0, 46rem);
+      gap: 2rem;
+      padding-left: 0;
+      border-left: 0;
+    }
+    .decision > div {
+      padding-left: 1.5rem;
+      border-left: 2px solid var(--c-blog);
+    }
+  }
   .decision__label {
+    padding-top: 0.35rem;
     font: 500 var(--text-meta) var(--font-mono);
     color: var(--muted);
   }
@@ -229,15 +243,16 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   .decision__label a:hover {
     text-decoration: underline;
   }
-  .sandbox__story .decision__text {
-    margin-top: 0.35rem;
-    font-size: var(--text-prose);
-    font-weight: 500;
-    line-height: 1.5;
+  .decision__text {
+    font-size: var(--text-heading);
+    font-weight: 550;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
   }
-  .sandbox__story .decision__price {
-    margin-top: 0.35rem;
-    font-size: var(--text-note);
+  .decision__price {
+    margin-top: 0.5rem;
+    font-size: var(--text-body);
     color: var(--muted);
   }
   .decision__price b {
