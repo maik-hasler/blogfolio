@@ -19,7 +19,7 @@ const [tx, ty] = target ? center(target) : [VIEW_WIDTH / 2, first.h / 2];
 const ghostAt = `--tx: ${(tx / VIEW_WIDTH) * 100}%; --ty: ${(ty / first.h) * 100}%`;
 ---
 
-<figure class="c4 reveal" data-afunto data-lang={lang} aria-label={t('c4.aria')}>
+<figure class="c4 reveal" data-afunto data-lang={lang} data-close-label={t('c4.close')} aria-label={t('c4.aria')}>
   <figcaption class="c4__head">
     <p class="c4__title">{headBefore}<b>Afunto</b>{headAfter}</p>
     <p class="c4__note">
@@ -49,7 +49,7 @@ const ghostAt = `--tx: ${(tx / VIEW_WIDTH) * 100}%; --ty: ${(ty / first.h) * 100
       </div>
       <div class="c4-layer" set:html={renderLevel(first, lang)} />
     </div>
-    <!-- What the selected box does: a small card that hangs over the box's lower left edge. -->
+    <!-- What the selected box does: a small card that hangs from the selected box (placed by the script). -->
     <p class="c4__detail" data-c4-info aria-live="polite"></p>
   </div>
 
@@ -154,11 +154,11 @@ const ghostAt = `--tx: ${(tx / VIEW_WIDTH) * 100}%; --ty: ${(ty / first.h) * 100
   .c4__detail {
     position: absolute;
     z-index: 3;
-    left: -1rem;
-    top: calc(100% - 1.6rem);
-    width: min(21rem, 88%);
+    left: 0;
+    top: 0;
+    width: min(19rem, 88%);
     margin: 0;
-    padding: 0.8rem 1rem 0.85rem;
+    padding: 0.8rem 2.2rem 0.85rem 1rem;
     border: 1px solid var(--border);
     border-left: 3px solid var(--c-blog);
     border-radius: 0.85rem;
@@ -171,10 +171,37 @@ const ghostAt = `--tx: ${(tx / VIEW_WIDTH) * 100}%; --ty: ${(ty / first.h) * 100
     opacity: 0;
     transform: translateY(0.4rem) rotate(-0.6deg);
   }
-  @media (min-width: 900px) {
-    .c4__detail {
-      left: -1.75rem;
-    }
+  .c4__detail :global(.c4__close) {
+    position: absolute;
+    top: 0.45rem;
+    right: 0.45rem;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .c4__detail :global(.c4__close:hover) {
+    background: color-mix(in srgb, var(--muted) 12%, transparent);
+    color: var(--text);
+  }
+  .c4__detail :global(.c4__close:focus-visible) {
+    outline: 2px solid var(--c-blog);
+    outline-offset: 1px;
+  }
+  .c4__detail :global(.c4__close svg) {
+    width: 0.8rem;
+    height: 0.8rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
   }
   .c4__detail.is-detail {
     visibility: visible;

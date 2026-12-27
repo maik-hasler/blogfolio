@@ -13,6 +13,7 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
   const lang = root.dataset.lang === 'de' ? 'de' : 'en';
   const levels = levelsFor(lang);
   let current: C4Level = levels[0];
+  const closeLabel = root.dataset.closeLabel ?? 'Close';
   let selected: string | null = null;
 
   const renderCrumbs = () => {
@@ -58,7 +59,30 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
     title.textContent = `${node.title}. `;
     const text = document.createElement('span');
     text.append(title, node.text);
-    info.append(text);
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'c4__close';
+    close.setAttribute('aria-label', closeLabel);
+    close.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5L5 15"/></svg>';
+    close.addEventListener('click', (event) => {
+      event.stopPropagation();
+      select(null);
+    });
+    info.append(text, close);
+    placeInfo(node.id);
+  };
+
+  /** Hangs the card just under the selected box, overlapping its lower edge, kept roughly inside the diagram. */
+  const placeInfo = (id: string) => {
+    const box = info.offsetParent as HTMLElement | null;
+    const target = stage.lastElementChild?.querySelector(`[data-node="${id}"]`);
+    if (!box || !target) return;
+    const boxRect = box.getBoundingClientRect();
+    const nodeRect = target.getBoundingClientRect();
+    const overhang = 16;
+    const left = Math.min(Math.max(nodeRect.left - boxRect.left + 8, -overhang), boxRect.width - info.offsetWidth + overhang);
+    info.style.left = `${left}px`;
+    info.style.top = `${nodeRect.bottom - boxRect.top - 8}px`;
   };
 
   const show = (id: LevelId, origin?: string) => {
@@ -120,6 +144,10 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
     if (target.closest('[data-c4-stage]') && selected) select(null);
   });
   root.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && selected) {
+      select(null);
+      return;
+    }
     const node = (event.target as Element).closest?.<SVGGElement>('[data-node]');
     if (node?.dataset.node && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();

@@ -42,6 +42,7 @@ const en = {
 
   'c4.aria': 'Interactive architecture diagram of Afunto',
   'c4.heading': 'Explore {name}.',
+  'c4.close': 'Close',
   'c4.sub': 'One of my side projects: an open-source platform for spontaneous volunteering that meets local needs.',
   'c4.docs': 'Architecture docs',
   'afunto.talk': 'Talk slides (PDF, German)',
@@ -118,6 +119,7 @@ const de: Record<UiKey, string> = {
 
   'c4.aria': 'Interaktives Architekturdiagramm von Afunto',
   'c4.heading': 'Entdecke {name}.',
+  'c4.close': 'Schließen',
   'c4.sub': 'Eines meiner Nebenprojekte: eine Open-Source-Plattform für spontanes Ehrenamt, das Bedarf vor Ort deckt.',
   'c4.docs': 'Architekturdoku',
   'afunto.talk': 'TechTalk-Folien (PDF)',
