@@ -82,7 +82,6 @@
     --accent-soft: #e2e9f8;
     --on-accent: #ffffff;
     --header: rgb(244 242 237 / 0.82);
-    --c-career: #b8700d;
     --c-blog: #2f63d0;
     --c-skills: #1f7d59;
     --c-about: #bd4060;
@@ -101,12 +100,10 @@
     --accent-soft: #1c2740;
     --on-accent: #0c1424;
     --header: rgb(17 18 20 / 0.82);
-    --c-career: #e7a33e;
     --c-blog: #7aa2ff;
     --c-skills: #4cc493;
     --c-about: #f07a96;
   }
-  [data-tone='career'] { --tone: var(--c-career); }
   [data-tone='blog'] { --tone: var(--c-blog); }
   [data-tone='skills'] { --tone: var(--c-skills); }
   [data-tone='about'] { --tone: var(--c-about); }

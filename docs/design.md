@@ -7,8 +7,8 @@ a scrolling page, a plain menu, real subpages.
 
 ## Direction
 
-- **Navigation:** a normal site. Header links to Blog and About (career,
-  expertise, interests),
+- **Navigation:** a normal site. Header links to Home, Blog, and About (expertise,
+  interests),
   plus search and the theme toggle. Every piece of content is reachable
   without touching the diagram.
 - **Themes:** light and dark, switchable in the header. The first visit follows
@@ -19,9 +19,8 @@ a scrolling page, a plain menu, real subpages.
   `--dot`, `--accent`, `--accent-soft`, `--on-accent`), exposed to Tailwind
   as `bg-bg`, `text-muted`, `border-border` and so on. Light: paper `#f4f2ed`,
   ink `#1c1b19`. Dark: `#111214`, `#ecebe7`.
-- **Section tones:** one colour per section, `--c-career` (amber),
-  `--c-blog` (blue), `--c-skills` (green), `--c-about` (rose). Set
-  `data-tone="career"` and friends on an element; it then exposes `--tone`.
+- **Section tones:** one colour per section, `--c-blog` (blue), `--c-skills` (green), `--c-about` (rose). Set
+  `data-tone="blog"` and friends on an element; it then exposes `--tone`.
 - **Type:** Inter for text, IBM Plex Mono for labels, dates, and code.
   Section kickers use C4 notation in brackets, e.g. `[Container · event log]`,
   via the `label` utility.

@@ -11,12 +11,6 @@ export const AFUNTO_LINKS = {
   docs: 'https://maik-hasler.github.io/afunto/Architecture.html',
 };
 
-export interface CareerEvent {
-  title: string;
-  when: string;
-  where: string;
-}
-
 export interface Skill {
   title: string;
   text: string;
@@ -33,8 +27,6 @@ export interface Profile {
   intro: string;
   /** The typed line under the name. */
   roles: string[];
-  /** Newest first. */
-  career: CareerEvent[];
   /** The first skill is the one the others feed into. */
   skills: [Skill, ...Skill[]];
   offDuty: OffDuty[];
@@ -49,14 +41,6 @@ export interface Profile {
 const en: Profile = {
   intro: 'I’m a software architect at VRG in Oldenburg, Germany. I work on technical strategy, cloud migration, and the long-term health of our systems, and I train the next generation of software developers.',
   roles: ['Software Architect', 'Trainer for apprentices', 'IHK Examiner'],
-  career: [
-    { title: 'Software Architect', when: 'since 2026', where: 'VRG GmbH · PROVIA' },
-    { title: 'iSAQB certified', when: 'CPSA-F · IMPROVE', where: 'Certification' },
-    { title: 'Trainer & IHK examiner', when: 'since 2025', where: 'VRG GmbH · IHK Oldenburg' },
-    { title: 'Software Developer', when: '2024 – 2025', where: 'VRG GmbH' },
-    { title: 'A short detour', when: '2024', where: 'DM EDV- und Bürosysteme' },
-    { title: 'Apprentice', when: '2021 – 2024', where: 'VRG GmbH' },
-  ],
   skills: [
     { title: 'Architecture', text: 'Technical strategy, cloud migration, and managing technical debt.' },
     { title: '.NET', text: 'My primary stack since the start of my career.' },
@@ -87,14 +71,6 @@ const en: Profile = {
 const de: Profile = {
   intro: 'Ich bin Softwarearchitekt bei der VRG in Oldenburg. Ich kümmere mich um technische Strategie, Cloud-Migration und darum, dass unsere Systeme langfristig gesund bleiben. Außerdem bilde ich angehende Softwareentwickler aus.',
   roles: ['Softwarearchitekt', 'Ausbilder', 'IHK-Prüfer'],
-  career: [
-    { title: 'Softwarearchitekt', when: 'seit 2026', where: 'VRG GmbH · PROVIA' },
-    { title: 'iSAQB-zertifiziert', when: 'CPSA-F · IMPROVE', where: 'Zertifizierung' },
-    { title: 'Ausbilder & IHK-Prüfer', when: 'seit 2025', where: 'VRG GmbH · IHK Oldenburg' },
-    { title: 'Softwareentwickler', when: '2024 – 2025', where: 'VRG GmbH' },
-    { title: 'Ein kurzer Abstecher', when: '2024', where: 'DM EDV- und Bürosysteme' },
-    { title: 'Auszubildender', when: '2021 – 2024', where: 'VRG GmbH' },
-  ],
   skills: [
     { title: 'Architektur', text: 'Technische Strategie, Cloud-Migration und der Umgang mit technischen Schulden.' },
     { title: '.NET', text: 'Mein Haupt-Stack seit Beginn meiner Laufbahn.' },

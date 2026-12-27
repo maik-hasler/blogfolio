@@ -2,7 +2,6 @@
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import SectionHead from '../ui/SectionHead.astro';
-import CareerLog from '../CareerLog.astro';
 import { getProfile } from '../../data/profile';
 import type { Lang } from '../../i18n';
 import { useTranslations } from '../../i18n/ui';
@@ -27,11 +26,6 @@ const [core, ...modules] = profile.skills;
         <p class="lede">{profile.intro}</p>
       </div>
     </div>
-  </section>
-
-  <section class="container-page block" id="experience">
-    <SectionHead label={t('about.career.label')} title={t('about.career.title')} tone="career" />
-    <CareerLog events={profile.career} />
   </section>
 
   <section class="container-page block">

@@ -35,7 +35,7 @@ needs Playwright).
   live in `src/i18n/ui.ts`, path helpers in `src/i18n/index.ts`; page bodies
   are `src/components/pages/*Page.astro`, rendered once per language.
 - Icons are the site's own (`src/components/ui/Glyph.astro`), no icon library.
-- Profile content (career, skills, interests) lives in `src/data/profile.ts`,
+- Profile content (intro, skills, interests) lives in `src/data/profile.ts`,
   once per language (`getProfile(lang)`).
   The Afunto diagram data lives in `src/lib/afunto-c4.ts`; take changes from
   Afunto's arc42 docs, never invent components.
