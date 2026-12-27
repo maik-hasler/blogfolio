@@ -51,17 +51,18 @@ const latest = (await getPublishedPosts()).slice(0, 3);
           ))}
         </p>
       </div>
-      <!-- Desktop: a note in the empty column whose dotted arrow runs down into the preview. -->
-      <div class="sandbox__aside reveal" aria-hidden="true">
-        <p class="sandbox__note">{t('preview.caption')}</p>
-        <svg class="sandbox__arrow" viewBox="0 0 40 100" preserveAspectRatio="none" focusable="false">
-          <path d="M6 0C6 30 34 40 30 70S20 92 20 100" />
-        </svg>
-        <svg class="sandbox__head" viewBox="0 0 10 10" focusable="false"><path d="M1 1.5L5 9L9 1.5z" /></svg>
+      <!-- The preview sits beside the story; a note with a short dotted arrow points into it. -->
+      <div class="sandbox__aside">
+        <div class="sandbox__cue reveal" aria-hidden="true">
+          <p class="sandbox__note">{t('preview.caption')}</p>
+          <svg class="sandbox__arrow" viewBox="0 0 60 40" focusable="false">
+            <path d="M4 4C20 4 40 8 46 34" />
+            <path class="sandbox__head" d="M40.5 29.5L46.5 36.5L51 28" />
+          </svg>
+        </div>
+        <AfuntoPreview class="sandbox__preview reveal" />
       </div>
     </div>
-    <p class="sandbox__note-mobile" aria-hidden="true">{t('preview.caption')}</p>
-    <AfuntoPreview class="sandbox__preview reveal" />
   </section>
 
   <section class="container-page block">
@@ -201,92 +202,47 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   #afunto :global(.sandbox__preview) {
     margin-top: 0.75rem;
   }
-  @media (min-width: 900px) {
-    #afunto :global(.sandbox__preview) {
-      margin-top: 4.5rem;
-    }
-  }
   .sandbox__story p + p {
     margin-top: 0.9rem;
   }
-  /* The note sits in the column beside the story; its arrow stretches to the
-     column's bottom and on into the gap above the preview. */
   .sandbox__aside {
-    display: none;
+    min-width: 0;
   }
-  @media (min-width: 900px) {
-    .sandbox__aside {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      padding-top: 0.25rem;
-      margin-bottom: -4rem;
-      color: var(--c-blog);
-    }
-    .sandbox__note {
-      max-width: 22rem;
-      font-size: 0.95rem;
-      font-style: italic;
-      font-weight: 500;
-      line-height: 1.45;
-      color: var(--muted);
-    }
-    .sandbox__arrow {
-      flex: 1;
-      width: 2.5rem;
-      min-height: 4rem;
-      margin: 0.6rem 0 0 1.25rem;
-      overflow: visible;
-    }
-    .sandbox__arrow path {
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-dasharray: 0.1 4.2;
-      vector-effect: non-scaling-stroke;
-    }
-    .sandbox__head {
-      width: 0.6rem;
-      height: 0.6rem;
-      margin: -0.2rem 0 0 calc(1.25rem + 2.5rem * 0.5 - 0.3rem);
-      fill: currentColor;
-    }
-    /* Drawn top to bottom once in view. */
-    :global(.js) .sandbox__aside.reveal {
-      opacity: 1;
-      transform: none;
-    }
-    :global(.js) .sandbox__aside.reveal .sandbox__arrow,
-    :global(.js) .sandbox__aside.reveal .sandbox__head {
-      clip-path: inset(0 -1rem 100% -1rem);
-      transition: clip-path 1s cubic-bezier(0.5, 0, 0.2, 1) 0.4s;
-    }
-    :global(.js) .sandbox__aside.reveal .sandbox__head {
-      transition-delay: 1.3s;
-      transition-duration: 0.2s;
-    }
-    :global(.js) .sandbox__aside.reveal.is-in .sandbox__arrow,
-    :global(.js) .sandbox__aside.reveal.is-in .sandbox__head {
-      clip-path: inset(-1rem -1rem -1rem -1rem);
-    }
-    @media (prefers-reduced-motion: reduce) {
-      :global(.js) .sandbox__aside.reveal .sandbox__arrow,
-      :global(.js) .sandbox__aside.reveal .sandbox__head {
-        transition: none;
-      }
-    }
+  .sandbox__cue {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
   }
-  /* On small screens the note stands above the preview instead. */
-  .sandbox__note-mobile {
-    margin-top: 2.5rem;
+  .sandbox__note {
+    max-width: 22rem;
     font-size: 0.9rem;
     font-style: italic;
+    line-height: 1.45;
     color: var(--muted);
   }
-  @media (min-width: 900px) {
-    .sandbox__note-mobile {
+  .sandbox__arrow {
+    flex: 0 0 auto;
+    width: 3.5rem;
+    height: 2.4rem;
+    margin-bottom: -0.9rem;
+    overflow: visible;
+    color: var(--c-blog);
+  }
+  .sandbox__arrow path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .sandbox__arrow path:first-child {
+    stroke-dasharray: 0.1 4.2;
+  }
+  @media (max-width: 899px) {
+    .sandbox__arrow {
       display: none;
     }
   }
