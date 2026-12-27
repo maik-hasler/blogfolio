@@ -11,7 +11,7 @@ import { useTranslations } from '../../i18n/ui';
  */
 const [first] = LEVELS;
 const t = useTranslations(langFromPath(Astro.url.pathname));
-/** The heading with the project name set apart, e.g. "Explore | Afunto | here". */
+/** The heading with the project name set apart, e.g. "Explore | Afunto". */
 const [headBefore, headAfter] = t('c4.heading').split('{name}');
 ---
 
