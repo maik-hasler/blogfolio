@@ -54,9 +54,10 @@ a scrolling page, a plain menu, real subpages.
   date, a shortened Context / Decision / Consequences, and the full ADR
   as a PDF in `public/adr/` (rendered from Afunto's `docs/ADRs`). The
   sheet stays English, like the ADR; the note beside it is localized.
-  A toggle in its bar enlarges the window over the page and shrinks it
-  again (also Escape or a click on the backdrop); while enlarged, the rest
-  of the page is inert.
+  From 900 px up, a toggle in its bar enlarges the window into a modal
+  dialog over the page and shrinks it again (also Escape or a click on the
+  backdrop); while enlarged, the rest of the page is inert. Below 900 px
+  the window already fills the column, so there is no toggle.
 - **Divider:** `SectionDivider.astro`, a dotted wave ending in the name's
   blue dot, appears once on the home page, before "About me", where the
   page turns from the work to the person. Don't add it between every
@@ -76,9 +77,16 @@ a scrolling page, a plain menu, real subpages.
 - **Motion:** nothing loops (WCAG 2.2.2). Data dots run three rounds along
   the diagram's arrows and fade, the drill arrows nudge three times, then
   the zoom between levels, scroll reveals (`src/scripts/reveal.ts`), and
-  small hover lifts. No typed text, no demo cursor: the hero is the name,
+  small hover lifts. Each dot carries its own start offset inline; that
+  inline `animation-delay` must list both animations (`-Xs, 7.8s`), or
+  the fade starts at once. No typed text, no demo cursor: the hero is the name,
   the blue dot, and one sentence. All of it stops under
   `prefers-reduced-motion`. Without JavaScript nothing is hidden.
+- **Diagram on phones:** below 520 px the tech lines give way; below
+  430 px the arrow labels do too and reappear on the arrows of a selected
+  box. Focus shows as a ring in the text colour, also on the blue box.
+- **Print:** `@media print` in `global.css` shows every reveal at once,
+  uses light colours, and drops the header controls.
 - **Links and labels:** links are blue (underlined on hover), never grey
   italics; grey italics are notes. Tags are neutral grey labels, not
   blue. Body paragraphs are ink, grey is for metadata and notes.

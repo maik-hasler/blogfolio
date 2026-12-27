@@ -66,7 +66,7 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
     close.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5L5 15"/></svg>';
     close.addEventListener('click', (event) => {
       event.stopPropagation();
-      select(null);
+      deselect();
     });
     info.append(text, close);
     placeInfo(node.id);
@@ -123,6 +123,14 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
     renderInfo();
   };
 
+  /** Closes the card and, if focus was inside it, hands focus back to the box that opened it. */
+  const deselect = () => {
+    const id = selected;
+    const focusInCard = info?.contains(document.activeElement) ?? false;
+    select(null);
+    if (focusInCard && id) stage.lastElementChild?.querySelector<SVGGElement>(`[data-node="${id}"]`)?.focus({ preventScroll: true });
+  };
+
   const activate = (id: string) => {
     const node = current.nodes.find((n) => n.id === id);
     if (!node) return;
@@ -144,7 +152,7 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
   });
   root.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && selected) {
-      select(null);
+      deselect();
       return;
     }
     const node = (event.target as Element).closest?.<SVGGElement>('[data-node]');

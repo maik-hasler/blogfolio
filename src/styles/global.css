@@ -121,7 +121,13 @@
     scroll-behavior: smooth;
     /* Anchor targets land below the sticky header, not behind it. */
     scroll-padding-top: 4.5rem;
+    /* Reserves the scrollbar's space, so locking the scroll doesn't shift the page sideways. */
+    scrollbar-gutter: stable;
     -webkit-text-size-adjust: 100%;
+  }
+  /* The page behind an open dialog stays where it is. */
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
   body {
     font-family: var(--font-sans);
@@ -158,6 +164,38 @@
   .js .reveal.is-in {
     opacity: 1;
     transform: none;
+  }
+  /* Print and save as PDF: show everything at once, on paper colours. */
+  @media print {
+    :root[data-theme] {
+      color-scheme: light;
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-2: #ebe8e1;
+      --text: #1c1b19;
+      --muted: #5f5a53;
+      --border: #dcd7cd;
+      --header: #ffffff;
+      --c-blog: #2f63d0;
+      --c-skills: #1f7d59;
+    }
+    .js .reveal {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+    .js .reveal svg,
+    .js .reveal {
+      clip-path: none !important;
+    }
+    .site-header {
+      position: static !important;
+    }
+    .site-header nav,
+    .site-header button,
+    .site-header .lang {
+      display: none !important;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .js .reveal {

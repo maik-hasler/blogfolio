@@ -7,10 +7,10 @@ import home from '../../assets/afunto-home.png';
 import opportunity from '../../assets/afunto-opportunity.png';
 
 /**
- * Two screens of Afunto in a small browser window, one tab each. The window
- * scrolls itself slowly and moves on to the next tab at the bottom, until the
- * visitor scrolls or picks a tab. The page puts a note with an arrow beside
- * it. The screenshots are taken with sample data (see docs/design.md).
+ * Two screens of Afunto in a small browser window, one tab each; only the
+ * visitor scrolls them. From 900px up a toggle enlarges the window into a
+ * modal over the page. The page puts a note with an arrow beside it. The
+ * screenshots are taken with sample data (see docs/design.md).
  */
 interface Props {
   class?: string;
@@ -27,7 +27,7 @@ const views = [
   <!-- The visible note pointing here lives in the page; this caption is for screen readers. -->
   <figcaption class="sr-only">{t('preview.caption')}</figcaption>
   <div class="preview__backdrop" data-preview-backdrop hidden></div>
-  <div class="preview__window" data-preview-window>
+  <div class="preview__window" data-preview-window data-label={t('preview.aria')}>
     <div class="preview__bar">
       <div class="preview__tabs" role="tablist" aria-label={t('preview.aria')}>
         {views.map((view, index) => (
@@ -43,7 +43,7 @@ const views = [
           >{view.label}</button>
         ))}
       </div>
-      <button type="button" class="preview__toggle" aria-expanded="false" aria-label={t('preview.expand')} data-label-expand={t('preview.expand')} data-label-shrink={t('preview.shrink')} data-preview-toggle>
+      <button type="button" class="preview__toggle" aria-label={t('preview.expand')} data-label-expand={t('preview.expand')} data-label-shrink={t('preview.shrink')} data-preview-toggle>
         <Glyph name="expand" class="preview__icon is-expand" />
         <Glyph name="shrink" class="preview__icon is-shrink" />
       </button>
@@ -58,7 +58,7 @@ const views = [
         hidden={index !== 0}
         data-preview-panel
       >
-        <Image src={view.image} alt={view.alt} widths={[700, 1200]} sizes="(min-width: 900px) 76rem, 100vw" class="preview__shot" />
+        <Image src={view.image} alt={view.alt} widths={[700, 1200]} sizes="(min-width: 900px) 36rem, 100vw" class="preview__shot" />
       </div>
     ))}
   </div>
@@ -113,14 +113,24 @@ const views = [
       }
       return result;
     };
+    const shots = [...preview.querySelectorAll<HTMLImageElement>('.preview__shot')];
     const setExpanded = (expanded: boolean) => {
       outside().forEach((element) => (element.inert = expanded));
+      // Announce the enlarged window as a modal dialog while it is open.
+      if (expanded) {
+        win.setAttribute('role', 'dialog');
+        win.setAttribute('aria-modal', 'true');
+        win.setAttribute('aria-label', win.dataset.label ?? '');
+      } else {
+        ['role', 'aria-modal', 'aria-label'].forEach((name) => win.removeAttribute(name));
+      }
+      // Load the larger file once the window is large.
+      if (expanded) shots.forEach((shot) => (shot.sizes = '76rem'));
       const first = win.getBoundingClientRect();
       preview.style.minHeight = expanded ? `${preview.getBoundingClientRect().height}px` : '';
       preview.classList.toggle('is-expanded', expanded);
       backdrop.hidden = !expanded;
       document.documentElement.style.overflow = expanded ? 'hidden' : '';
-      toggle.setAttribute('aria-expanded', String(expanded));
       toggle.setAttribute('aria-label', (expanded ? toggle.dataset.labelShrink : toggle.dataset.labelExpand) ?? '');
       if (reduced) return;
       const last = win.getBoundingClientRect();
@@ -133,9 +143,14 @@ const views = [
       );
     };
     toggle.addEventListener('click', () => setExpanded(!preview.classList.contains('is-expanded')));
-    backdrop.addEventListener('click', () => setExpanded(false));
+    backdrop.addEventListener('click', () => {
+      setExpanded(false);
+      toggle.focus();
+    });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && preview.classList.contains('is-expanded')) {
+      // The search dialog sits on top and handles its own Escape first.
+      const searchOpen = document.querySelector('dialog[open]') !== null;
+      if (event.key === 'Escape' && !searchOpen && preview.classList.contains('is-expanded')) {
         setExpanded(false);
         toggle.focus();
       }
@@ -173,7 +188,7 @@ const views = [
     background: color-mix(in srgb, var(--muted) 10%, transparent);
   }
   .preview__tab {
-    padding: 0.1rem 0.7rem;
+    padding: 0.35rem 0.7rem;
     border: 0;
     border-radius: 0.35rem;
     background: none;
@@ -227,7 +242,13 @@ const views = [
   .preview.is-expanded :global(.preview__icon.is-shrink) {
     display: block;
   }
-  /* Balances the toggle so the tabs stay centred. */
+  /* Below 900px the window already fills the column; enlarging would not
+     add anything, so the toggle only appears on wider screens. */
+  @media (max-width: 899.98px) {
+    .preview__toggle {
+      display: none;
+    }
+  }
 
   /* Expanded: the window floats over the page; the grid cell keeps its
      height so nothing below jumps. */

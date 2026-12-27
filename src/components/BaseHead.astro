@@ -14,10 +14,14 @@ interface Props {
 const { title, description, type = 'website', publishedTime, canonicalPath } = Astro.props;
 const canonicalURL = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og-default.png', Astro.site);
-const lang = langFromPath(Astro.url.pathname);
-/** hreflang links, only for pages that exist in more than one language. */
-// A page that defers to another canonical URL announces no language alternates.
-const alternates = !canonicalPath && LANGS.every((l) => hasTranslation(Astro.url.pathname, l))
+/** Posts are English in either frame. */
+const ogLocale = (type === 'article' ? LOCALE.en : LOCALE[langFromPath(Astro.url.pathname)]).replace('-', '_');
+/**
+ * hreflang links, only for pages that exist in more than one language. Posts
+ * announce none: their German frame defers to the English page as canonical,
+ * and hreflang must point both ways to count.
+ */
+const alternates = type !== 'article' && !canonicalPath && LANGS.every((l) => hasTranslation(Astro.url.pathname, l))
   ? LANGS.map((l) => ({ lang: l, href: new URL(localizePath(Astro.url.pathname, l), Astro.site) }))
   : [];
 ---
@@ -79,7 +83,7 @@ const alternates = !canonicalPath && LANGS.every((l) => hasTranslation(Astro.url
 <link rel="canonical" href={canonicalURL} />
 {alternates.map((alt) => <link rel="alternate" hreflang={alt.lang} href={alt.href} />)}
 {alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={alternates[0].href} />}
-<meta property="og:locale" content={LOCALE[lang].replace('-', '_')} />
+<meta property="og:locale" content={ogLocale} />
 
 <title>{title}</title>
 <meta name="description" content={description} />
@@ -88,7 +92,6 @@ const alternates = !canonicalPath && LANGS.every((l) => hasTranslation(Astro.url
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:locale" content="en_US" />
 <meta property="og:site_name" content="Maik Hasler" />
 <meta property="og:image" content={ogImage} />
 <meta property="og:image:width" content="1200" />

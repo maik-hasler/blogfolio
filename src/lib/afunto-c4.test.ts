@@ -118,6 +118,26 @@ describe('renderLevel', () => {
     expect(svg).toContain('A &amp; B');
     expect(svg).not.toContain('<b>');
   });
+
+  it('gives every data dot a delay for both animations, so the fade waits for three rounds', () => {
+    for (const level of LEVELS) {
+      const delays = [...renderLevel(level).matchAll(/class="c4-flow"[^>]*style="animation-delay:([^"]*)"/g)].map((m) => m[1]);
+      expect(delays).toHaveLength(level.edges.length);
+      for (const delay of delays) expect(delay).toMatch(/^-\d+(\.\d+)?s, 7\.8s$/);
+    }
+  });
+
+  it('names a view by its breadcrumb only, without internal ids', () => {
+    const svg = renderLevel(getLevel('modules'));
+    expect(svg).toMatch(/aria-label="[^"]+: C4 view"/);
+    expect(svg).not.toContain('modules view');
+  });
+
+  it('keeps the drill icon of a small box inside its top-right corner', () => {
+    const node: C4Node = { id: 'm', kind: 'own', x: 0, y: 0, w: 104, h: 56, title: 'T', tech: 't', text: '', drill: 'context' };
+    const svg = renderLevel({ id: 'context', crumb: 'C', h: 100, nodes: [node], edges: [] });
+    expect(svg).toContain('d="M90 7h7v7');
+  });
 });
 
 describe('German diagram', () => {

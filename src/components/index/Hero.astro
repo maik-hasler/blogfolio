@@ -58,6 +58,12 @@ const t = useTranslations(lang);
     font-weight: 700;
     letter-spacing: -0.04em;
   }
+  /* Just above the breakpoint the text column is narrow; keep the name on one line. */
+  @media (min-width: 900px) and (max-width: 999.98px) {
+    .hero__title {
+      font-size: min(var(--text-display), 7vw);
+    }
+  }
   .hero__lede {
     margin-top: 1.25rem;
     color: var(--text);

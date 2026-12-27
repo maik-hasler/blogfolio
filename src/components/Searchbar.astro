@@ -27,7 +27,7 @@ const posts = (await getPublishedPosts()).map((post) => ({
   type="button"
   class:list={['search-open', className]}
   aria-label={t('search.open')}
-  aria-keyshortcuts="Control+K Meta+K /"
+  aria-keyshortcuts="Control+K Meta+K"
   aria-haspopup="dialog"
   aria-controls="search-dialog"
 >
@@ -49,7 +49,7 @@ const posts = (await getPublishedPosts()).map((post) => ({
       placeholder={t('search.placeholder')}
       aria-label={t('search.query')}
       aria-describedby="search-status"
-      class="min-w-0 grow bg-transparent placeholder:text-muted focus:outline-none"
+      class="min-w-0 grow bg-transparent text-ellipsis placeholder:text-muted focus:outline-none"
     />
     <button type="submit" class="-mr-2 shrink-0 whitespace-nowrap px-3 py-2 text-sm text-muted hover:text-text">
       {t('search.close')}
@@ -164,9 +164,6 @@ const posts = (await getPublishedPosts()).map((post) => ({
     document.querySelectorAll('[data-shortcut]').forEach((kbd) => (kbd.textContent = '⌘ K'));
   }
 
-  const isEditable = (element) =>
-    element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element?.isContentEditable;
-
   openButton.addEventListener('click', open);
   input.addEventListener('input', () => render(input.value));
   input.addEventListener('keydown', (event) => {
@@ -179,10 +176,10 @@ const posts = (await getPublishedPosts()).map((post) => ({
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
   });
+  // Only a modifier shortcut: a single-key one would fire on speech input (WCAG 2.1.4).
   document.addEventListener('keydown', (event) => {
     const ctrlK = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
-    const slash = event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !isEditable(document.activeElement);
-    if (ctrlK || slash) {
+    if (ctrlK) {
       event.preventDefault();
       open();
     }

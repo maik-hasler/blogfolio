@@ -71,6 +71,7 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
   /* A handwritten-style margin note that points down into the diagram. */
   .c4__note {
     position: relative;
+    max-width: 62ch;
     margin: 0.4rem 0 1rem;
     font-size: var(--text-note);
     font-style: italic;
@@ -216,13 +217,15 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
   .c4-title { font: 650 13px var(--font-sans); fill: var(--text); letter-spacing: -0.01em; }
   .c4-tech { font: 400 9px var(--font-mono); fill: var(--muted); }
   .c4-node--system .c4-title { font-size: 20px; fill: #fff; }
-  .c4-node--system .c4-tech { fill: rgb(255 255 255 / 0.8); }
-  [data-theme='dark'] .c4-node--system .c4-shape { fill: color-mix(in srgb, var(--c-blog) 75%, #000); }
-  .c4-node:hover .c4-shape,
-  .c4-node:focus-visible .c4-shape { stroke-width: 2.4; }
+  .c4-node--system .c4-tech { fill: #fff; }
+  [data-theme='dark'] .c4-node--system .c4-shape { fill: color-mix(in srgb, var(--c-blog) 62%, #000); }
+  .c4-node:hover .c4-shape { stroke-width: 2.4; }
+  /* A ring in the text colour, so focus also shows on the filled blue box. */
+  .c4-node:focus-visible .c4-shape { stroke: var(--text); stroke-width: 3; }
   .c4-node.is-selected .c4-shape { stroke-width: 2.6; }
   .c4-node--own.is-selected .c4-shape { fill: color-mix(in srgb, var(--c-blog) 18%, var(--surface)); }
-  .has-selection .c4-node:not(.is-selected) { opacity: 0.45; }
+  /* Other boxes stay readable (and clickable) while one is selected. */
+  .has-selection .c4-node:not(.is-selected) { opacity: 0.75; }
   .has-selection .c4-edge:not(.is-hot) { opacity: 0.25; }
 
   .c4-drill {
@@ -275,6 +278,12 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
     .c4-title { transform: translateY(6px); }
     .c4-label { font-size: 10px; }
     .c4-boundary text { font-size: 11px; }
+  }
+  /* Narrow phones: arrow labels would shrink below 9px. They give way and
+     reappear on the arrows of a selected box. */
+  @media (max-width: 429.98px) {
+    .c4-label { display: none; }
+    .c4-edge.is-hot .c4-label { display: inline; }
   }
   @media (prefers-reduced-motion: reduce) {
     .c4-flow { display: none; }

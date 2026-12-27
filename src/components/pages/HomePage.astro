@@ -115,7 +115,6 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   }
   #afunto {
     position: relative;
-    scroll-margin-top: 4rem;
   }
   .swoop {
     display: none;
@@ -187,7 +186,8 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   }
   .sandbox__story .sandbox__links {
     display: flex;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
     margin-top: 1.1rem;
     font-size: var(--text-note);
     font-weight: 550;
@@ -195,6 +195,8 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   /* Links are blue and underlined on hover; grey italics are for notes. */
   .sandbox__links a {
     color: var(--c-blog);
+    /* Keeps the arrow with its word. */
+    white-space: nowrap;
     text-underline-offset: 0.2em;
   }
   .sandbox__links a:hover {
@@ -301,6 +303,8 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     letter-spacing: -0.01em;
   }
   .projects__text {
+    max-width: 62ch;
+    text-wrap: pretty;
     margin-block: 0.6rem 0.8rem;
     font-size: var(--text-body);
     line-height: 1.55;
@@ -339,9 +343,6 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     border-radius: 1.5rem;
     object-fit: cover;
     box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--tone);
-  }
-  #about {
-    scroll-margin-top: 4rem;
   }
   .about__title {
     font-size: var(--text-title);

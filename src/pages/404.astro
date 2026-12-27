@@ -12,12 +12,12 @@ const de = {
 };
 ---
 
-<Base title="Page not found | Maik Hasler" description="The page you're looking for doesn't exist.">
+<Base title="Page not found | Maik Hasler" description="The page you’re looking for doesn’t exist.">
   <section class="container-page flex min-h-[calc(100svh-14rem)] flex-col items-start justify-center gap-5 py-20" data-not-found data-de={JSON.stringify(de)}>
     <p class="label">404</p>
     <h1 class="text-display font-bold tracking-tight"><span data-nf="title">Page not found</span><span class="title-dot" aria-hidden="true">.</span></h1>
-    <p class="max-w-lg text-lg text-muted" data-nf="text">This page doesn't exist or has moved.</p>
-    <a href="/" class="btn btn-solid mt-2" data-nf="back">Back to the homepage</a>
+    <p class="max-w-lg text-lg text-muted" data-nf="text">This page doesn’t exist or has moved.</p>
+    <a href="/" class="btn btn-solid mt-2" data-nf="back">Back to the home page</a>
   </section>
 </Base>
 
@@ -30,7 +30,8 @@ const de = {
       if (text) el.textContent = text;
     });
     root.querySelector('a')?.setAttribute('href', '/de/');
-    document.documentElement.lang = 'de';
+    // Only the message is German; the header and footer around it stay English.
+    root.lang = 'de';
     document.title = `${de.title} | Maik Hasler`;
   }
 </script>

@@ -124,7 +124,7 @@ export const LEVELS: C4Level[] = [
       { id: 'admin', kind: 'person', x: 246, y: 10, w: 108, h: 44, title: 'Admin', tech: 'Person', text: 'Works through the moderation queue and administers users.' },
       module('engagements', 10, ROW1, 'Engagements', 'sign-ups', 'Sign-up and withdrawal, confirmation and cancellation by the organizer, check-in, feedback, and calendar. Reads slot capacity from Opportunities.'),
       module('opportunities', 128, ROW1, 'Opportunities', 'post & publish', 'The lifecycle of a volunteer opportunity, from draft to published, with its time slots, categories, and check-in PINs.'),
-      module('reports', 246, ROW1, 'Reports', 'moderation', 'Abuse reports against opportunities, organizations, and users, and the moderation queue that resolves them.'),
+      module('reports', 246, ROW1, 'Reports', 'moderation', 'Abuse reports against opportunities, organizations, and users, and the moderation queue where admins resolve them.'),
       module('notifications', 10, ROW2, 'Notifications', 'in-app inbox', 'The in-app inbox. Notifications come from other modules’ domain events, so those modules never reference this one.'),
       module('organizations', 128, ROW2, 'Organizations', 'teams & invites', 'Organization profiles, memberships and roles, and invitations.'),
       module('users', 246, ROW2, 'Users', 'profiles & admin', 'Profiles, streaks, achievements, account deletion, and user administration for admins.'),
@@ -284,7 +284,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const n1 = (v: number) => v.toFixed(1);
 
 const A11Y = {
-  en: { opens: ', opens the next level', view: (crumb: string, id: string) => `${crumb}: C4 ${id} view` },
+  en: { opens: ', opens the next level', view: (crumb: string) => `${crumb}: C4 view` },
   de: { opens: ', öffnet die nächste Ebene', view: (crumb: string) => `${crumb}: C4-Ansicht` },
 } satisfies Record<DiagramLang, unknown>;
 
@@ -294,8 +294,10 @@ function nodeSvg(n: C4Node, lang: DiagramLang): string {
   const shape = n.kind === 'db'
     ? `<path class="c4-shape" d="M${n.x} ${n.y + 9} a${n.w / 2} 9 0 0 1 ${n.w} 0 v${n.h - 18} a${n.w / 2} 9 0 0 1 ${-n.w} 0 z"/><path class="c4-lid" d="M${n.x} ${n.y + 9} a${n.w / 2} 9 0 0 0 ${n.w} 0"/>`
     : `<rect class="c4-shape" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${n.kind === 'system' ? 14 : 10}"/>`;
+  // Small boxes get a smaller icon tucked into the corner, so it stays clear of the title.
+  const [inset, size] = n.h <= 60 ? [7, 7] : [10, 9];
   const drill = n.drill
-    ? `<path class="c4-drill" aria-hidden="true" d="M${n.x + n.w - 19} ${n.y + 10}h9v9M${n.x + n.w - 10} ${n.y + 10}l-7 7"/>`
+    ? `<path class="c4-drill" aria-hidden="true" d="M${n.x + n.w - inset - size} ${n.y + inset}h${size}v${size}M${n.x + n.w - inset} ${n.y + inset}l${-size * 0.78} ${size * 0.78}"/>`
     : '';
   const action = n.drill ? A11Y[lang].opens : '';
   return `<g class="c4-node c4-node--${n.kind}" data-node="${n.id}" tabindex="0" role="button" aria-label="${esc(`${n.title}, ${n.tech}${action}`)}">${shape}<text class="c4-title" x="${cx}" y="${titleY}" text-anchor="middle">${esc(n.title)}</text><text class="c4-tech" x="${cx}" y="${titleY + 15}" text-anchor="middle">${esc(n.tech)}</text>${drill}</g>`;
@@ -310,7 +312,7 @@ function edgeSvg(level: C4Level, [from, to, label]: C4Edge, index: number): stri
   const lx = g.vertical ? g.mid[0] + 5 : g.mid[0];
   const ly = g.vertical ? g.mid[1] + 3.5 : g.mid[1] - 4;
   const delay = ((index * 0.37) % 2.6).toFixed(2);
-  return `<g class="c4-edge" data-from="${from}" data-to="${to}"><path class="c4-line" d="${d}" marker-end="url(#c4-arrow)"/><path class="c4-flow" d="${d}" pathLength="100" style="animation-delay:-${delay}s"/><text class="c4-label" x="${n1(lx)}" y="${n1(ly)}" text-anchor="${g.vertical ? 'start' : 'middle'}">${esc(label)}</text></g>`;
+  return `<g class="c4-edge" data-from="${from}" data-to="${to}"><path class="c4-line" d="${d}" marker-end="url(#c4-arrow)"/><path class="c4-flow" d="${d}" pathLength="100" style="animation-delay:-${delay}s, 7.8s"/><text class="c4-label" x="${n1(lx)}" y="${n1(ly)}" text-anchor="${g.vertical ? 'start' : 'middle'}">${esc(label)}</text></g>`;
 }
 
 /** The whole level as an SVG string, 360 units wide. */
@@ -320,5 +322,5 @@ export function renderLevel(level: C4Level, lang: DiagramLang = 'en'): string {
     ? `<g class="c4-boundary"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="16"/><text x="${b.x + b.w - 12}" y="${b.y + b.h - 10}" text-anchor="end">${esc(b.title)}</text></g>`
     : '';
   const edges = level.edges.map((e, i) => edgeSvg(level, e, i)).join('');
-  return `<svg class="c4-svg" viewBox="0 0 ${VIEW_WIDTH} ${level.h}" role="group" aria-label="${esc(A11Y[lang].view(level.crumb, level.id))}"><defs><marker id="c4-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z"/></marker></defs>${boundary}${edges}${level.nodes.map((n) => nodeSvg(n, lang)).join('')}</svg>`;
+  return `<svg class="c4-svg" viewBox="0 0 ${VIEW_WIDTH} ${level.h}" role="group" aria-label="${esc(A11Y[lang].view(level.crumb))}"><defs><marker id="c4-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z"/></marker></defs>${boundary}${edges}${level.nodes.map((n) => nodeSvg(n, lang)).join('')}</svg>`;
 }
