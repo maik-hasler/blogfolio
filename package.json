@@ -9,7 +9,8 @@
     "check": "astro check",
     "astro": "astro",
     "og": "node scripts/og-image.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "diagrams": "node scripts/diagrams.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.6",
@@ -17,12 +18,10 @@
     "@astrojs/sitemap": "^3.7.2",
     "@tailwindcss/vite": "^4.2.1",
     "astro": "^6.1.1",
-    "plantuml-encoder": "^1.4.0",
     "tailwindcss": "^4.2.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "@types/plantuml-encoder": "^1.4.2",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

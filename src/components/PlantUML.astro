@@ -1,36 +1,32 @@
 ---
-import plantumlEncoder from 'plantuml-encoder';
-
 /**
- * Renders a PlantUML diagram via the public PlantUML server. The source
- * lives in src/assets/diagrams; a missing filename fails the build instead
- * of shipping a broken image. `width`/`height` prevent layout shifts.
+ * Shows a PlantUML diagram from src/assets/diagrams as its committed SVG
+ * (rendered by `npm run diagrams`). A missing filename fails the build
+ * instead of shipping a broken image; the SVG's own size prevents layout
+ * shifts.
  */
 interface Props {
+  /** The source file, e.g. `c4-example.puml`. */
   file: string;
   alt: string;
-  width?: number;
-  height?: number;
 }
 
-const diagrams = import.meta.glob('../assets/diagrams/*.puml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const diagrams = import.meta.glob<ImageMetadata>('../assets/diagrams/*.svg', { import: 'default', eager: true });
 
-const { file, alt, width, height } = Astro.props;
-const source = diagrams[`../assets/diagrams/${file}`];
-if (!source) {
-  throw new Error(`PlantUML: "${file}" is missing from src/assets/diagrams. Available: ${Object.keys(diagrams).map((key) => key.split('/').pop()).join(', ')}`);
+const { file, alt } = Astro.props;
+const svgName = file.replace(/\.puml$/, '.svg');
+const diagram = diagrams[`../assets/diagrams/${svgName}`];
+if (!diagram) {
+  throw new Error(`PlantUML: no SVG for "${file}" in src/assets/diagrams. Run "npm run diagrams". Available: ${Object.keys(diagrams).map((key) => key.split('/').pop()).join(', ')}`);
 }
-
-const imageUrl = `https://www.plantuml.com/plantuml/svg/${plantumlEncoder.encode(source)}`;
 ---
 
 <img
-  src={imageUrl}
+  src={diagram.src}
   alt={alt}
-  width={width}
-  height={height}
+  width={diagram.width}
+  height={diagram.height}
   loading="lazy"
   decoding="async"
-  class="mx-auto my-4 h-auto"
-  style={width && height ? `aspect-ratio: ${width} / ${height}` : undefined}
+  class="mx-auto my-4 h-auto max-w-full"
 />

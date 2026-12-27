@@ -39,6 +39,9 @@ needs Playwright).
   once per language (`getProfile(lang)`).
   The Afunto diagram data lives in `src/lib/afunto-c4.ts`; take changes from
   Afunto's arc42 docs, never invent components.
+- PlantUML diagrams: edit the `.puml` in `src/assets/diagrams`, run
+  `npm run diagrams`, and commit both files. `<PlantUML file="x.puml">`
+  shows the committed SVG; a test fails if an SVG is stale.
 - `npm run check` and `npm test` must stay green; CI
   (`.github/workflows/ci.yaml`) runs check, tests, and build.
 
@@ -51,6 +54,7 @@ npm run build    # production build
 npm run check    # astro check - typecheck + diagnostics
 npm test         # vitest - unit tests for src/lib
 npm run og       # regenerate public/og-default.png (needs Playwright)
+npm run diagrams # render src/assets/diagrams/*.puml to SVG (needs Java)
 ```
 
 ## Claude Code Configuration
