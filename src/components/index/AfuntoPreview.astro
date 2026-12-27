@@ -252,6 +252,12 @@ const views = [
 
   /* Expanded: the window floats over the page; the grid cell keeps its
      height so nothing below jumps. */
+  /* A scroll reveal still running would make the figure the containing
+     block of the fixed window and backdrop; end it at once. */
+  .preview.is-expanded {
+    transform: none;
+    transition: none;
+  }
   .preview__backdrop {
     position: fixed;
     inset: 0;
