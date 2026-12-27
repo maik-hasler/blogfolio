@@ -6,6 +6,7 @@ import SectionHead from '../ui/SectionHead.astro';
 import SectionDivider from '../ui/SectionDivider.astro';
 import PostList from '../PostList.astro';
 import AfuntoPreview from '../index/AfuntoPreview.astro';
+import AdrSheet from '../index/AdrSheet.astro';
 import ProjectScreens from '../index/ProjectScreens.astro';
 import { getPublishedPosts } from '../../lib/posts';
 import { AFUNTO_LINKS, CONTACT_LINKS, getProfile } from '../../data/profile';
@@ -63,11 +64,7 @@ const latest = (await getPublishedPosts()).slice(0, 3);
         <AfuntoPreview class="sandbox__preview reveal" />
       </div>
     </div>
-    <!-- One real decision, in plain prose below the story. -->
-    <p class="decision reveal">
-      {profile.afunto.decision.text}
-      <a href={profile.afunto.decision.url} target="_blank" rel="noopener noreferrer">ADR {profile.afunto.decision.adr} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
-    </p>
+    <AdrSheet />
   </section>
 
   <section class="container-page block">
@@ -205,19 +202,6 @@ const latest = (await getPublishedPosts()).slice(0, 3);
   }
   #afunto :global(.sandbox__preview) {
     margin-top: 0.75rem;
-  }
-  .decision {
-    max-width: 52ch;
-    margin-top: 2.5rem;
-    font-size: var(--text-prose);
-  }
-  .decision a {
-    color: var(--c-blog);
-    font-weight: 550;
-    text-underline-offset: 0.2em;
-  }
-  .decision a:hover {
-    text-decoration: underline;
   }
   .sandbox__story p + p {
     margin-top: 0.9rem;

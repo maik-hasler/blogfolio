@@ -1,0 +1,145 @@
+---
+import { AFUNTO_ADR as adr } from '../../data/afunto-adr';
+import { langFromPath } from '../../i18n';
+import { useTranslations } from '../../i18n/ui';
+
+/**
+ * One Afunto ADR as a sheet of paper: number, status, and date on top, then
+ * a shortened Context / Decision / Consequences, and the full ADR as a PDF.
+ * The sheet is English like the ADR itself; the note beside it follows the page.
+ */
+const t = useTranslations(langFromPath(Astro.url.pathname));
+---
+
+<figure class="adr reveal">
+  <figcaption class="adr__note">{t('adr.intro')}</figcaption>
+  <article class="adr__sheet" lang="en">
+    <header class="adr__meta">
+      <span>ADR {adr.number}</span>
+      <span>{adr.status} · <time datetime={adr.date}>{adr.date}</time></span>
+    </header>
+    <h3 class="adr__title">{adr.title}</h3>
+    <dl class="adr__sections">
+      {adr.sections.map((section) => (
+        <div>
+          <dt>{section.label}</dt>
+          <dd>{section.text}</dd>
+        </div>
+      ))}
+    </dl>
+    <footer class="adr__foot">
+      <p class="adr__alt"><span lang={langFromPath(Astro.url.pathname)}>{t('adr.alternatives')}:</span> {adr.alternatives.join(' · ')}</p>
+      <p class="adr__links" lang={langFromPath(Astro.url.pathname)}>
+        <a href={adr.pdf} download>{t('adr.full')} <span aria-hidden="true">↓</span></a>
+        <a href={adr.source} target="_blank" rel="noopener noreferrer">{t('adr.source')} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
+      </p>
+    </footer>
+  </article>
+</figure>
+
+<style>
+  .adr {
+    isolation: isolate;
+    display: grid;
+    gap: 1rem;
+    margin: 3.5rem 0 0;
+  }
+  @media (min-width: 900px) {
+    .adr {
+      grid-template-columns: 13rem minmax(0, 40rem);
+      gap: 2.5rem;
+      align-items: start;
+    }
+  }
+  .adr__note {
+    padding-top: 1.4rem;
+    font-size: var(--text-note);
+    font-style: italic;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  /* A printed page with a second one peeking out behind it. */
+  .adr__sheet {
+    position: relative;
+    padding: 1.5rem 1.75rem 1.4rem;
+    border: 1px solid var(--border);
+    border-radius: 0.3rem;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgb(40 30 10 / 0.05), 0 10px 30px rgb(40 30 10 / 0.06);
+  }
+  .adr__sheet::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid var(--border);
+    border-radius: 0.3rem;
+    background: var(--surface);
+    transform: rotate(1.4deg) translate(0.35rem, 0.3rem);
+  }
+  .adr__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font: 500 var(--text-meta) var(--font-mono);
+    color: var(--muted);
+  }
+  .adr__meta span:first-child {
+    color: var(--c-blog);
+  }
+  .adr__title {
+    margin-top: 0.6rem;
+    font-size: var(--text-heading);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+  .adr__sections {
+    display: grid;
+    gap: 0.85rem;
+    margin: 1.1rem 0 0;
+  }
+  @media (min-width: 560px) {
+    .adr__sections > div {
+      display: grid;
+      grid-template-columns: 7.5rem 1fr;
+      gap: 1rem;
+    }
+  }
+  .adr__sections dt {
+    padding-top: 0.15rem;
+    font: 500 var(--text-meta) var(--font-mono);
+    color: var(--muted);
+  }
+  .adr__sections dd {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: 1.55;
+  }
+  .adr__foot {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 1.2rem;
+    padding-top: 0.9rem;
+    border-top: 1px dashed var(--border);
+  }
+  .adr__alt {
+    font-size: var(--text-note);
+    color: var(--muted);
+  }
+  .adr__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    font-size: var(--text-note);
+    font-weight: 550;
+  }
+  .adr__links a {
+    color: var(--c-blog);
+    text-underline-offset: 0.2em;
+  }
+  .adr__links a:hover {
+    text-decoration: underline;
+  }
+</style>

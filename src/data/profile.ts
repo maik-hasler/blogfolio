@@ -34,8 +34,6 @@ export interface Profile {
   afunto: {
     /** Why Afunto exists. Product work is paused; the repository stays a sandbox. */
     story: string[];
-    /** One architecture decision Maik would make again, from Afunto's ADRs. Shown after the first story paragraph. */
-    decision: { adr: number; url: string; text: string };
   };
   projects: Project[];
 }
@@ -51,11 +49,6 @@ const en: Profile = {
       'I presented it in a tech talk at VRG and then ran my first live user test, with everyone playing a role. People with other backgrounds test things I would never look at, and preparing such a session is a craft of its own.',
       'Product development is on hold. Today Afunto is my sandbox for new tools and approaches on a real codebase.',
     ],
-    decision: {
-      adr: 5,
-      url: 'https://github.com/maik-hasler/afunto/blob/main/docs/ADRs/5_map_and_geocoding_request_proxying.adoc',
-      text: 'One decision I would make again: map tiles and city search go through Afunto\'s own backend, so OpenStreetMap never sees a visitor\'s IP address. The price is that the map now depends on the backend.',
-    },
   },
   projects: [
     { title: 'Khaart', text: 'A scan app for Magic cards: point the phone camera at a card and Khaart recognises it, then keeps track of my collection and which box each card is in. Listing cards on Cardmarket is built in too. I wanted to scan cards instead of typing them in.', screens: 'khaart' },
@@ -76,11 +69,6 @@ const de: Profile = {
       'Vorgestellt habe ich es in einem TechTalk bei der VRG und danach mein erstes Live-User-Testing geleitet, in dem jede Person eine Rolle spielte. Menschen mit anderem Hintergrund testen Dinge, auf die ich nie geschaut hätte, und so eine Sitzung vorzubereiten ist ein Handwerk für sich.',
       'Die Produktentwicklung ruht. Heute ist Afunto meine Sandbox für neue Werkzeuge und Ansätze an einer echten Codebasis.',
     ],
-    decision: {
-      adr: 5,
-      url: 'https://github.com/maik-hasler/afunto/blob/main/docs/ADRs/5_map_and_geocoding_request_proxying.adoc',
-      text: 'Eine Entscheidung, die ich wieder so treffen würde: Kartenkacheln und Ortssuche laufen über Afuntos eigenes Backend, so sieht OpenStreetMap nie die IP-Adresse der Besucher. Der Preis: Die Karte hängt jetzt am Backend.',
-    },
   },
   projects: [
     { title: 'Khaart', text: 'Eine Scan-App für Magic-Karten: Handykamera auf die Karte halten, Khaart erkennt sie und verwaltet meine Sammlung samt der Kiste, in der jede Karte liegt. Karten auf Cardmarket einstellen kann sie auch. Ich wollte Karten scannen statt abtippen.', screens: 'khaart' },
