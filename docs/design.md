@@ -42,6 +42,11 @@ a scrolling page, a plain menu, real subpages.
   note with a dotted arrow, in the same style as the swoop, points at it.
   A toggle in its bar enlarges the window over the page and shrinks it
   again (also Escape or a click on the backdrop).
+- **Talk slides:** `public/talks/einsatzbereit-techtalk.pdf` is Maik's
+  Einsatzbereit tech talk (German), exported from the PowerPoint file with
+  LibreOffice and the deck's own fonts (Source Sans 3, Source Serif 4, IBM
+  Plex Mono), speaker notes left out. Linked for download from the Afunto
+  story.
 - **Khaart screens:** three real phone screenshots from Maik (storage,
   search, pick list), status and navigation bars cropped, in
   `src/assets/khaart-*.png`. `ProjectScreens.astro` fans them out like
