@@ -3,7 +3,7 @@ import { useTranslations } from './ui';
 
 describe('download links', () => {
   it('name the language of a PDF that differs from the page', () => {
-    expect(useTranslations('de')('adr.full')).toContain('Englisch');
+    expect(useTranslations('de')('adr.sample')).toContain('Englisch');
     expect(useTranslations('en')('afunto.talk')).toContain('German');
   });
 });

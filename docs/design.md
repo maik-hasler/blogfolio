@@ -48,11 +48,7 @@ a scrolling page, a plain menu, real subpages.
   visitor scrolls it. On
   desktop the window stands beside the story, under a note whose short
   dotted arrow (the swoop's style) points into it; on phones it follows
-  the story. There is no list of lessons: the story carries that. Its
-  last paragraph names one architecture decision in a sentence; the
-  link row below it leads with the ADR as a PDF (`public/adr/`, rendered from Afunto's `docs/ADRs`).
-  Don't spell the ADR out on the page. It exists in English only, and the
-  German link says so.
+  the story. There is no list of lessons: the story carries that.
   From 900 px up, a toggle in its bar enlarges the window into a modal
   dialog over the page and shrinks it again (also Escape or a click on the
   backdrop); while enlarged, the rest of the page is inert. Below 900 px
@@ -66,6 +62,10 @@ a scrolling page, a plain menu, real subpages.
   LibreOffice and the deck's own fonts (Source Sans 3, Source Serif 4, IBM
   Plex Mono), speaker notes left out. Linked for download from the Afunto
   story.
+- **ADR work sample:** writing ADRs is a skill, so the link row under the
+  Afunto story leads with one as a PDF (`public/adr/`, rendered from
+  Afunto's `docs/ADRs`). Don't retell the ADR on the page. It exists in
+  English only, and the German link says so.
 - **Khaart screens:** three real phone screenshots from Maik (storage,
   search, pick list), status and navigation bars cropped, in
   `src/assets/khaart-*.png`. `ProjectScreens.astro` fans them out like

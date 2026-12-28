@@ -46,9 +46,8 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     <div class="sandbox">
       <div class="sandbox__story reveal">
         {profile.afunto.story.map((paragraph) => <p>{paragraph}</p>)}
-        <p>{t('adr.text')}</p>
         <p class="sandbox__links">
-          <a href={ADR_PDF} hreflang="en" download>{t('adr.full')} <span aria-hidden="true">↓</span></a>
+          <a href={ADR_PDF} hreflang="en" download>{t('adr.sample')} <span aria-hidden="true">↓</span></a>
           <a href={TALK_SLIDES} download>{t('afunto.talk')} <span aria-hidden="true">↓</span></a>
           {afuntoLinks.map((link) => (
             <a href={link.url} target="_blank" rel="noopener noreferrer">{link.label} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
