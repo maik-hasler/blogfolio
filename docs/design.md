@@ -61,7 +61,7 @@ a scrolling page, a plain menu, real subpages.
   Einsatzbereit tech talk (German), exported from the PowerPoint file with
   LibreOffice and the deck's own fonts (Source Sans 3, Source Serif 4, IBM
   Plex Mono), speaker notes left out. Linked for download from the Afunto
-  story.
+  story; the link names the language on both the English and German page.
 - **ADR and TDR samples:** writing decision and debt records is a skill,
   so the link row under the Afunto story leads with one of each as a PDF:
   ADR 5 (`public/adr/`) and TDR 1, a technical debt record

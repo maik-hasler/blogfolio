@@ -132,7 +132,7 @@ const de: Record<UiKey, string> = {
   'c4.docs': 'Architekturdoku',
   'sample.adr': 'Beispiel-ADR (PDF, Englisch)',
   'sample.tdr': 'Beispiel-TDR (PDF, Englisch)',
-  'afunto.talk': 'Tech-Talk-Folien (PDF)',
+  'afunto.talk': 'Tech-Talk-Folien (PDF, Deutsch)',
   'preview.aria': 'Ansichten von Afunto',
   'preview.home': 'Startseite',
   'preview.home.alt': 'Startseite von Afunto: Suche nach Einsätzen, drei Einsatzkarten, ein Bereich für Organisationen, eine Notiz des Gründers, FAQ und Footer.',
