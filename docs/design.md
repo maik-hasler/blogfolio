@@ -62,10 +62,12 @@ a scrolling page, a plain menu, real subpages.
   LibreOffice and the deck's own fonts (Source Sans 3, Source Serif 4, IBM
   Plex Mono), speaker notes left out. Linked for download from the Afunto
   story.
-- **ADR work sample:** writing ADRs is a skill, so the link row under the
-  Afunto story leads with one as a PDF (`public/adr/`, rendered from
-  Afunto's `docs/ADRs`). Don't retell the ADR on the page. It exists in
-  English only, and the German link says so.
+- **ADR and TDR samples:** writing decision and debt records is a skill,
+  so the link row under the Afunto story leads with one of each as a PDF:
+  ADR 5 (`public/adr/`) and TDR 1, a technical debt record
+  (`public/tdr/`), rendered from Afunto's `docs/ADRs` and `docs/TDRs`.
+  Don't retell them on the page. They exist in English only, and the
+  German links say so.
 - **Khaart screens:** three real phone screenshots from Maik (storage,
   search, pick list), status and navigation bars cropped, in
   `src/assets/khaart-*.png`. `ProjectScreens.astro` fans them out like

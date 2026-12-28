@@ -22,8 +22,11 @@ const t = useTranslations(lang);
 const profile = getProfile(lang);
 /** The Einsatzbereit tech talk, exported from its slides (`public/talks/`). */
 const TALK_SLIDES = '/talks/einsatzbereit-techtalk.pdf';
-/** Afunto's ADR 5, rendered from its `docs/ADRs` (`public/adr/`). Exists in English only. */
-const ADR_PDF = '/adr/afunto-adr-5.pdf';
+/** Work samples from Afunto's `docs/ADRs` and `docs/TDRs`, rendered as PDFs. They exist in English only. */
+const workSamples = [
+  { url: '/adr/afunto-adr-5.pdf', label: t('sample.adr') },
+  { url: '/tdr/afunto-tdr-1.pdf', label: t('sample.tdr') },
+];
 const afuntoLinks = [
   { url: AFUNTO_LINKS.docs, label: t('c4.docs') },
   { url: AFUNTO_LINKS.repo, label: 'GitHub' },
@@ -47,7 +50,9 @@ const latest = (await getPublishedPosts()).slice(0, 3);
       <div class="sandbox__story reveal">
         {profile.afunto.story.map((paragraph) => <p>{paragraph}</p>)}
         <p class="sandbox__links">
-          <a href={ADR_PDF} hreflang="en" download>{t('adr.sample')} <span aria-hidden="true">↓</span></a>
+          {workSamples.map((sample) => (
+            <a href={sample.url} hreflang="en" download>{sample.label} <span aria-hidden="true">↓</span></a>
+          ))}
           <a href={TALK_SLIDES} download>{t('afunto.talk')} <span aria-hidden="true">↓</span></a>
           {afuntoLinks.map((link) => (
             <a href={link.url} target="_blank" rel="noopener noreferrer">{link.label} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
