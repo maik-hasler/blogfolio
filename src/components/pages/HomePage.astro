@@ -6,7 +6,7 @@ import SectionHead from '../ui/SectionHead.astro';
 import SectionDivider from '../ui/SectionDivider.astro';
 import PostList from '../PostList.astro';
 import AfuntoPreview from '../index/AfuntoPreview.astro';
-import AdrSheet from '../index/AdrSheet.astro';
+import AdrSummary from '../index/AdrSummary.astro';
 import ProjectScreens from '../index/ProjectScreens.astro';
 import { getPublishedPosts } from '../../lib/posts';
 import { AFUNTO_LINKS, CONTACT_LINKS, getProfile } from '../../data/profile';
@@ -64,7 +64,7 @@ const latest = (await getPublishedPosts()).slice(0, 3);
         <AfuntoPreview class="sandbox__preview reveal" />
       </div>
     </div>
-    <AdrSheet />
+    <AdrSummary />
   </section>
 
   <section class="container-page block">
