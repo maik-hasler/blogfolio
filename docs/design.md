@@ -67,7 +67,7 @@ a scrolling page, a plain menu, real subpages.
   ADR 5 (`public/adr/`) and TDR 1, a technical debt record
   (`public/tdr/`), rendered from Afunto's `docs/ADRs` and `docs/TDRs`.
   Don't retell them on the page. They exist in English only, and the
-  German links say so.
+  links say so on both pages.
 - **Khaart screens:** three real phone screenshots from Maik (storage,
   search, pick list), status and navigation bars cropped, in
   `src/assets/khaart-*.png`. `ProjectScreens.astro` fans them out like
