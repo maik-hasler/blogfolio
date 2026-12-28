@@ -6,7 +6,6 @@ import SectionHead from '../ui/SectionHead.astro';
 import SectionDivider from '../ui/SectionDivider.astro';
 import PostList from '../PostList.astro';
 import AfuntoPreview from '../index/AfuntoPreview.astro';
-import AdrSummary from '../index/AdrSummary.astro';
 import ProjectScreens from '../index/ProjectScreens.astro';
 import { getPublishedPosts } from '../../lib/posts';
 import { AFUNTO_LINKS, CONTACT_LINKS, getProfile } from '../../data/profile';
@@ -23,6 +22,8 @@ const t = useTranslations(lang);
 const profile = getProfile(lang);
 /** The Einsatzbereit tech talk, exported from its slides (`public/talks/`). */
 const TALK_SLIDES = '/talks/einsatzbereit-techtalk.pdf';
+/** Afunto's ADR 5, rendered from its `docs/ADRs` (`public/adr/`). Exists in English only. */
+const ADR_PDF = '/adr/afunto-adr-5.pdf';
 const afuntoLinks = [
   { url: AFUNTO_LINKS.docs, label: t('c4.docs') },
   { url: AFUNTO_LINKS.repo, label: 'GitHub' },
@@ -45,7 +46,9 @@ const latest = (await getPublishedPosts()).slice(0, 3);
     <div class="sandbox">
       <div class="sandbox__story reveal">
         {profile.afunto.story.map((paragraph) => <p>{paragraph}</p>)}
+        <p>{t('adr.text')}</p>
         <p class="sandbox__links">
+          <a href={ADR_PDF} hreflang="en" download>{t('adr.full')} <span aria-hidden="true">↓</span></a>
           <a href={TALK_SLIDES} download>{t('afunto.talk')} <span aria-hidden="true">↓</span></a>
           {afuntoLinks.map((link) => (
             <a href={link.url} target="_blank" rel="noopener noreferrer">{link.label} <span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>
@@ -64,7 +67,6 @@ const latest = (await getPublishedPosts()).slice(0, 3);
         <AfuntoPreview class="sandbox__preview reveal" />
       </div>
     </div>
-    <AdrSummary />
   </section>
 
   <section class="container-page block">

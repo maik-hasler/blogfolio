@@ -48,15 +48,11 @@ a scrolling page, a plain menu, real subpages.
   visitor scrolls it. On
   desktop the window stands beside the story, under a note whose short
   dotted arrow (the swoop's style) points into it; on phones it follows
-  the story. There is no list of lessons: the story carries that, and one
-  architecture decision follows (`AdrSummary.astro`, data in
-  `src/data/afunto-adr.ts`). It sits straight on the page in the story's
-  columns, no card or paper sheet: title, number, status, and date, then
-  the request's way before and after the decision as dotted arrows (green
-  marks the way in use), and beside it a shortened Context / Decision /
-  Consequences / Rejected. The summary is localized; the full ADR exists in
-  English only (PDF in `public/adr/`, rendered from Afunto's `docs/ADRs`),
-  and the German link says so.
+  the story. There is no list of lessons: the story carries that. Its
+  last paragraph names one architecture decision in a sentence; the
+  link row below it leads with the ADR as a PDF (`public/adr/`, rendered from Afunto's `docs/ADRs`).
+  Don't spell the ADR out on the page. It exists in English only, and the
+  German link says so.
   From 900 px up, a toggle in its bar enlarges the window into a modal
   dialog over the page and shrinks it again (also Escape or a click on the
   backdrop); while enlarged, the rest of the page is inert. Below 900 px
