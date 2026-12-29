@@ -12,12 +12,12 @@
  * the client script swaps views with the same code.
  */
 
-/** person: a user role · own: a functional building block · ext: outside the module · db: a data store · system: Afunto as a whole */
 import { DE, type C4Translation } from './afunto-c4.de';
 
 export type DiagramLang = 'en' | 'de';
 
-export type NodeKind = 'person' | 'own' | 'ext' | 'db' | 'system';
+/** person: a user role · own: a functional building block · system: Afunto as a whole */
+export type NodeKind = 'person' | 'own' | 'system';
 export type LevelId = string;
 
 export interface C4Node {
@@ -34,6 +34,7 @@ export interface C4Node {
   drill?: LevelId;
 }
 
+/** An empty label draws the arrow alone, where two boxes stand too close for text. */
 export type C4Edge = [from: string, to: string, label: string];
 
 export interface C4Level {
@@ -101,10 +102,10 @@ export const LEVELS: C4Level[] = [
     crumb: 'Afunto',
     h: 268,
     nodes: [
-      { id: 'volunteer', kind: 'person', x: 6, y: 12, w: 108, h: 58, title: 'Volunteer', tech: 'Person', text: 'Searches for regional opportunities and signs up for exactly the time slot that fits. Not every week, just now and then.' },
+      { id: 'volunteer', kind: 'person', x: 6, y: 12, w: 108, h: 58, title: 'Volunteer', tech: 'Person', text: 'Looks for opportunities nearby and signs up for a single time slot.' },
       { id: 'organizer', kind: 'person', x: 126, y: 12, w: 108, h: 58, title: 'Organizer', tech: 'Person', text: 'Creates volunteer opportunities for their organization and manages the sign-ups.' },
       { id: 'admin', kind: 'person', x: 246, y: 12, w: 108, h: 58, title: 'Admin', tech: 'Person', text: 'Reviews abuse reports, disables or restores content, and administers users and organizations.' },
-      { id: 'afunto', kind: 'system', x: 60, y: 160, w: 240, h: 92, title: 'Afunto', tech: 'Software system', text: 'Manages regional volunteer opportunities and registrations, and notifies volunteers and organizers in the app.', drill: 'modules' },
+      { id: 'afunto', kind: 'system', x: 60, y: 160, w: 240, h: 92, title: 'Afunto', tech: 'Software system', text: 'Manages regional volunteer opportunities and sign-ups, and notifies volunteers and organizers in the app.', drill: 'modules' },
     ],
     edges: [
       ['volunteer', 'afunto', 'signs up'],
@@ -122,24 +123,25 @@ export const LEVELS: C4Level[] = [
       { id: 'volunteer', kind: 'person', x: 6, y: 10, w: 108, h: 44, title: 'Volunteer', tech: 'Person', text: 'Finds an opportunity, signs up for a time slot, and gets notified when something changes.' },
       { id: 'organizer', kind: 'person', x: 126, y: 10, w: 108, h: 44, title: 'Organizer', tech: 'Person', text: 'Publishes opportunities and runs their organization: members, invitations, sign-ups.' },
       { id: 'admin', kind: 'person', x: 246, y: 10, w: 108, h: 44, title: 'Admin', tech: 'Person', text: 'Works through the moderation queue and administers users.' },
-      module('engagements', 10, ROW1, 'Engagements', 'sign-ups', 'Sign-up and withdrawal, confirmation and cancellation by the organizer, check-in, feedback, and calendar. Reads slot capacity from Opportunities.'),
+      module('engagements', 8, ROW1, 'Engagements', 'sign-ups', 'Sign-up and withdrawal, confirmation and cancellation by the organizer, check-in, feedback, and calendar. Reads slot capacity from Opportunities.'),
       module('opportunities', 128, ROW1, 'Opportunities', 'post & publish', 'The lifecycle of a volunteer opportunity, from draft to published, with its time slots, categories, and check-in PINs.'),
-      module('reports', 246, ROW1, 'Reports', 'moderation', 'Abuse reports against opportunities, organizations, and users, and the moderation queue where admins resolve them.'),
-      module('notifications', 10, ROW2, 'Notifications', 'in-app inbox', 'The in-app inbox. Notifications come from other modules’ domain events, so those modules never reference this one.'),
+      module('reports', 248, ROW1, 'Reports', 'moderation', 'Users report abuse of opportunities, organizations, or accounts; admins work through the reports in a queue.'),
+      module('notifications', 8, ROW2, 'Notifications', 'in-app inbox', 'The in-app inbox. Notifications come from other modules’ domain events, so those modules never reference this one.'),
       module('organizations', 128, ROW2, 'Organizations', 'teams & invites', 'Organization profiles, memberships and roles, and invitations.'),
-      module('users', 246, ROW2, 'Users', 'profiles & admin', 'Profiles, streaks, achievements, account deletion, and user administration for admins.'),
+      module('users', 248, ROW2, 'Users', 'profiles & admin', 'Profiles, streaks, achievements, account deletion, and user administration for admins.'),
     ],
     edges: [
       ['volunteer', 'engagements', 'signs up'],
       ['organizer', 'opportunities', 'publishes'],
       ['admin', 'reports', 'moderates'],
       ['notifications', 'engagements', 'reacts to events'],
+      ['engagements', 'opportunities', ''],
     ],
   },
   moduleLevel('module-opportunities', 'Opportunities', [
     ['Lifecycle', 'draft to published', 'An opportunity starts as a draft, gets published, and can be unpublished or cancelled.'],
     ['Time slots', 'incl. series', 'The concrete slots volunteers sign up for, including recurring series.'],
-    ['Categories & tags', 'discovery', 'Categories and tags that make opportunities easy to find.'],
+    ['Categories & tags', 'discovery', 'Categories and tags for the search.'],
     ['Banner images', 'media', 'A banner image for each opportunity.'],
     ['Check-in PINs', 'on site', 'The PIN volunteers use to check in on the day.'],
     ['Geocoding', 'addresses', 'Addresses are geocoded so an opportunity can be placed on the map.'],
@@ -154,7 +156,7 @@ export const LEVELS: C4Level[] = [
   moduleLevel('module-reports', 'Reports', [
     ['Abuse reports', 'anyone', 'Reports against opportunities, organizations, and users.'],
     ['Moderation queue', 'admin', 'Where admins resolve reports by disabling or restoring content.'],
-    ['Audit log', 'admin', 'An append-only record of administrative actions. Its own module, read by admins.'],
+    ['Audit log', 'admin', 'Records what admins do; entries can be added but not changed. Its own module.'],
   ]),
   moduleLevel('module-notifications', 'Notifications', [
     ['From events', 'domain events', 'Notifications are created from domain events after a change is committed.'],
@@ -225,6 +227,18 @@ export function trail(id: LevelId, levels: C4Level[] = LEVELS): C4Level[] {
   return chain;
 }
 
+/** The box in `level` that leads to `id`, directly or through a level in between. */
+export function entryTo(id: LevelId, level: C4Level, levels: C4Level[] = LEVELS): C4Node | undefined {
+  const path = trail(id, levels).map((l) => l.id);
+  return level.nodes.find((node) => node.drill && path.includes(node.drill));
+}
+
+/** What a level is about: the sentence of the box that opens it. The first level has none. */
+export function levelIntro(id: LevelId, levels: C4Level[] = LEVELS): string | undefined {
+  const { parent } = getLevel(id, levels);
+  return parent ? entryTo(id, getLevel(parent, levels), levels)?.text : undefined;
+}
+
 // --- Geometry ----------------------------------------------------------------
 
 type Point = [number, number];
@@ -284,16 +298,14 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const n1 = (v: number) => v.toFixed(1);
 
 const A11Y = {
-  en: { opens: ', opens the next level', view: (crumb: string) => `${crumb}: C4 view` },
-  de: { opens: ', öffnet die nächste Ebene', view: (crumb: string) => `${crumb}: C4-Ansicht` },
+  en: { opens: ', opens the next level', view: (crumb: string) => `${crumb}: architecture view` },
+  de: { opens: ', öffnet die nächste Ebene', view: (crumb: string) => `${crumb}: Architektursicht` },
 } satisfies Record<DiagramLang, unknown>;
 
 function nodeSvg(n: C4Node, lang: DiagramLang): string {
   const [cx] = center(n);
-  const titleY = n.y + n.h / 2 - 1 + (n.kind === 'db' ? 5 : 0);
-  const shape = n.kind === 'db'
-    ? `<path class="c4-shape" d="M${n.x} ${n.y + 9} a${n.w / 2} 9 0 0 1 ${n.w} 0 v${n.h - 18} a${n.w / 2} 9 0 0 1 ${-n.w} 0 z"/><path class="c4-lid" d="M${n.x} ${n.y + 9} a${n.w / 2} 9 0 0 0 ${n.w} 0"/>`
-    : `<rect class="c4-shape" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${n.kind === 'system' ? 14 : 10}"/>`;
+  const titleY = n.y + n.h / 2 - 1;
+  const shape = `<rect class="c4-shape" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${n.kind === 'system' ? 14 : 10}"/>`;
   // Small boxes get a smaller icon tucked into the corner, so it stays clear of the title.
   const [inset, size] = n.h <= 60 ? [7, 7] : [10, 9];
   const drill = n.drill
@@ -312,7 +324,8 @@ function edgeSvg(level: C4Level, [from, to, label]: C4Edge, index: number): stri
   const lx = g.vertical ? g.mid[0] + 5 : g.mid[0];
   const ly = g.vertical ? g.mid[1] + 3.5 : g.mid[1] - 4;
   const delay = ((index * 0.37) % 2.6).toFixed(2);
-  return `<g class="c4-edge" data-from="${from}" data-to="${to}"><path class="c4-line" d="${d}" marker-end="url(#c4-arrow)"/><path class="c4-flow" d="${d}" pathLength="100" style="animation-delay:-${delay}s, 7.8s"/><text class="c4-label" x="${n1(lx)}" y="${n1(ly)}" text-anchor="${g.vertical ? 'start' : 'middle'}">${esc(label)}</text></g>`;
+  const text = label && `<text class="c4-label" x="${n1(lx)}" y="${n1(ly)}" text-anchor="${g.vertical ? 'start' : 'middle'}">${esc(label)}</text>`;
+  return `<g class="c4-edge" data-from="${from}" data-to="${to}"><path class="c4-line" d="${d}" marker-end="url(#c4-arrow)"/><path class="c4-flow" d="${d}" pathLength="100" style="animation-delay:-${delay}s, 7.8s"/>${text}</g>`;
 }
 
 /** The whole level as an SVG string, 360 units wide. */

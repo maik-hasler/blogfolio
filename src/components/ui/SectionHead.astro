@@ -1,17 +1,17 @@
 ---
 /** Section heading, ending in the site's blue dot, with an optional "more" link. */
-interface Props {
+export interface Props {
   title: string;
-  tone?: 'blog' | 'skills' | 'about';
+  tone?: 'blog';
   more?: { url: string; label: string };
   as?: 'h1' | 'h2';
 }
 const { title, tone, more, as: Heading = 'h2' } = Astro.props;
 ---
 
-<header class="section-head reveal" data-tone={tone}>
+<header class="section-head" data-tone={tone}>
   <Heading class:list={['section-head__title', Heading === 'h1' && 'is-page']}>{title}<span class="title-dot" aria-hidden="true">.</span></Heading>
-  {more && <a class="section-head__more" href={more.url}>{more.label} <span class="arr" aria-hidden="true">→</span></a>}
+  {more && <a class="section-head__more" href={more.url}>{more.label}</a>}
 </header>
 
 <style>
@@ -36,11 +36,11 @@ const { title, tone, more, as: Heading = 'h2' } = Astro.props;
   .section-head__more {
     font-size: var(--text-note);
     font-weight: 550;
-    color: var(--muted);
+    color: var(--c-blog);
     white-space: nowrap;
-    transition: color 150ms ease;
+    text-underline-offset: 0.2em;
   }
   .section-head__more:hover {
-    color: var(--text);
+    text-decoration: underline;
   }
 </style>

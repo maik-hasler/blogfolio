@@ -19,7 +19,7 @@ const note = t('blog.englishOnly');
 <Base title={t('meta.blog.title')} description={t('meta.blog.description')}>
   <section class="container-page page">
     <SectionHead as="h1" title={t('blog.title')} tone="blog" />
-    <p class="lede reveal">{t('blog.lede', { n: posts.length })}{note && ` ${note}`}</p>
+    <p class="lede">{t('blog.lede', { n: posts.length })}{note && ` ${note}`}</p>
     <div class="page__list"><PostList posts={posts} headingLevel="h2" /></div>
   </section>
 </Base>

@@ -1,4 +1,8 @@
-/** Fades `.reveal` elements in once they scroll into view. CSS lives in global.css. */
+/**
+ * Marks `.reveal` elements with `is-in` once they scroll into view. Only the
+ * few drawn elements use it (swoop, divider, phone fan); each one's
+ * animation lives in its own component. Text never waits for a scroll.
+ */
 export function initReveal(): void {
   const elements = document.querySelectorAll<HTMLElement>('.reveal');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
@@ -15,8 +19,5 @@ export function initReveal(): void {
     },
     { rootMargin: '0px 0px -8% 0px' },
   );
-  elements.forEach((el, index) => {
-    el.style.setProperty('--i', String(index % 6));
-    observer.observe(el);
-  });
+  elements.forEach((el) => observer.observe(el));
 }

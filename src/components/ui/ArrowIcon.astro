@@ -1,11 +1,11 @@
 ---
 /** Small Arrow icon, e.g. for "← Blog". */
 interface Props {
-  direction?: 'left' | 'right' | 'down';
+  direction?: 'left' | 'right';
   class?: string;
 }
 const { direction = 'right', class: className = '' } = Astro.props;
-const angle = { right: 0, down: 90, left: 180 }[direction];
+const angle = { right: 0, left: 180 }[direction];
 ---
 
 <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" class:list={['inline-block shrink-0', className]}>

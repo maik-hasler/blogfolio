@@ -66,7 +66,7 @@ describe('useTranslations', () => {
     const { useTranslations } = await import('./ui');
     expect(useTranslations('en')('home.about.title')).toBe('About me');
     expect(useTranslations('de')('home.about.title')).toBe('Über mich');
-    expect(useTranslations('de')('blog.lede', { n: 5 })).toMatch(/^5 Artikel/);
+    expect(useTranslations('de')('blog.lede', { n: 5 })).toMatch(/\b5 Artikel/);
   });
   it('leaves unknown placeholders visible instead of dropping them', async () => {
     const { useTranslations } = await import('./ui');

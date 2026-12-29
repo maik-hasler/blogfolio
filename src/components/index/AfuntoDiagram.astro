@@ -15,9 +15,9 @@ const t = useTranslations(lang);
 const [headBefore, headAfter] = t('c4.heading').split('{name}');
 ---
 
-<figure class="c4 reveal" data-afunto data-lang={lang} data-close-label={t('c4.close')} aria-label={t('c4.aria')}>
+<figure class="c4" data-afunto data-lang={lang} data-close-label={t('c4.close')} data-back-label={t('c4.back')} aria-label={t('c4.aria')}>
   <figcaption class="c4__head">
-    <p class="c4__title">{headBefore}<b>Afunto</b>{headAfter}</p>
+    <h2 class="c4__title">{headBefore}<b>Afunto</b>{headAfter}</h2>
     <p class="c4__note">
       <span>{t('c4.sub')}</span>
     </p>
@@ -25,6 +25,8 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
 
   <div class="c4__box">
     <nav class="c4__crumbs" data-c4-crumbs aria-label={t('c4.levels')} hidden><span aria-current="step">{first.crumb}</span></nav>
+    <!-- What the opened level is about: the sentence of the box that led here. -->
+    <p class="c4__intro" data-c4-intro aria-live="polite" hidden></p>
     <div class="c4__stage" data-c4-stage style={`aspect-ratio: ${VIEW_WIDTH} / ${first.h}`}>
       <div class="c4-layer" set:html={renderLevel(first, lang)} />
     </div>
@@ -65,16 +67,14 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
     letter-spacing: -0.02em;
   }
   .c4__title b {
-    font-weight: 750;
+    font-weight: 700;
     color: var(--c-blog);
   }
-  /* A handwritten-style margin note that points down into the diagram. */
   .c4__note {
     position: relative;
     max-width: 62ch;
     margin: 0.4rem 0 1rem;
     font-size: var(--text-note);
-    font-style: italic;
     line-height: 1.45;
     color: var(--muted);
   }
@@ -87,7 +87,7 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
     gap: 0.4rem;
     min-height: 1.75rem;
     margin: 0.9rem 0.25rem 0;
-    font: 500 var(--text-meta) var(--font-mono);
+    font: 400 var(--text-meta) var(--font-mono);
     color: var(--text);
   }
   .c4__crumbs :global(button) {
@@ -101,6 +101,15 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
   .c4__crumbs :global(i) {
     font-style: normal;
     color: var(--muted);
+  }
+  .c4__intro {
+    margin: 0.35rem 0.25rem 0.75rem;
+    font-size: var(--text-note);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .c4__intro[hidden] {
+    display: none;
   }
   .c4__stage {
     position: relative;
@@ -119,7 +128,6 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
     margin: 0;
     padding: 0.8rem 2.2rem 0.85rem 1rem;
     border: 1px solid var(--border);
-    border-left: 3px solid var(--c-blog);
     border-radius: 0.85rem;
     background: var(--surface);
     box-shadow: 0 1px 2px rgb(20 16 10 / 0.06), 0 14px 34px rgb(20 16 10 / 0.14);
@@ -128,7 +136,7 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
     color: var(--text);
     visibility: hidden;
     opacity: 0;
-    transform: translateY(0.4rem) rotate(-0.6deg);
+    transform: translateY(0.4rem);
   }
   .c4__detail :global(.c4__close) {
     position: absolute;
@@ -165,14 +173,14 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
   .c4__detail.is-detail {
     visibility: visible;
     opacity: 1;
-    transform: rotate(-0.6deg);
+    transform: none;
     animation: c4-detail-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .c4__detail :global(b) {
     font-weight: 650;
   }
   @keyframes c4-detail-in {
-    from { opacity: 0; transform: translateY(0.4rem) rotate(-0.6deg); }
+    from { opacity: 0; transform: translateY(0.4rem); }
   }
   @media (prefers-reduced-motion: reduce) {
     .c4__detail.is-detail {
@@ -210,9 +218,6 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
   }
   .c4-node--own .c4-shape { fill: color-mix(in srgb, var(--c-blog) 9%, var(--surface)); stroke: var(--c-blog); }
   .c4-node--system .c4-shape { fill: var(--c-blog); stroke: var(--c-blog); }
-  .c4-node--ext .c4-shape,
-  .c4-node--db .c4-shape { fill: var(--surface); stroke: var(--muted); stroke-dasharray: 4 3; }
-  .c4-lid { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 4 3; }
   .c4-node--person .c4-shape { fill: var(--surface); stroke: var(--text); stroke-width: 1.4; }
   .c4-title { font: 650 13px var(--font-sans); fill: var(--text); letter-spacing: -0.01em; }
   .c4-tech { font: 400 9px var(--font-mono); fill: var(--muted); }
@@ -255,7 +260,7 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
   @keyframes c4-flow-out { to { opacity: 0; } }
   .c4-edge.is-hot .c4-line { stroke: var(--text); opacity: 1; stroke-width: 1.6; }
   .c4-label {
-    font: 500 9px var(--font-mono);
+    font: 400 9px var(--font-mono);
     fill: var(--muted);
     paint-order: stroke;
     stroke: var(--surface);
@@ -265,7 +270,7 @@ const [headBefore, headAfter] = t('c4.heading').split('{name}');
   .c4-edge.is-hot .c4-label { fill: var(--text); }
   #c4-arrow path { fill: var(--muted); }
   .c4-boundary rect { fill: none; stroke: var(--c-blog); stroke-width: 1.3; stroke-dasharray: 6 4; opacity: 0.7; }
-  .c4-boundary text { font: 500 9.5px var(--font-mono); fill: var(--c-blog); }
+  .c4-boundary text { font: 400 9.5px var(--font-mono); fill: var(--c-blog); }
 
   /* Phones: the 360-unit drawing shrinks below 1:1. Box titles stay ~12px;
      arrow labels grow as far as the German ones fit between the arrows

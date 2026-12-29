@@ -14,7 +14,7 @@ const t = useTranslations(lang);
       {t('hero.lede')}
     </p>
     <div class="hero__cta">
-      <a class="btn btn-solid" href={localizePath('/blog/', lang)}>{t('hero.blog')} <span class="arr" aria-hidden="true">→</span></a>
+      <a class="btn btn-solid" href={localizePath('/blog/', lang)}>{t('hero.blog')}</a>
       <a class="btn btn-ghost" href={`${localizePath('/', lang)}#about`}>{t('hero.about')}</a>
     </div>
   </div>
@@ -29,7 +29,7 @@ const t = useTranslations(lang);
   }
   @media (min-width: 900px) {
     .hero {
-      grid-template-columns: 1fr 27.5rem;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 27.5rem);
       align-items: start;
       gap: 4rem;
       padding-block: 4.5rem 3.5rem;
@@ -57,11 +57,13 @@ const t = useTranslations(lang);
     line-height: 1.02;
     font-weight: 700;
     letter-spacing: -0.04em;
+    /* The blue dot is an inline block and would otherwise wrap alone. */
+    white-space: nowrap;
   }
-  /* Just above the breakpoint the text column is narrow; keep the name on one line. */
-  @media (min-width: 900px) and (max-width: 999.98px) {
+  /* Just above the breakpoint the text column is narrow; the name must fit it. */
+  @media (min-width: 900px) and (max-width: 1099.98px) {
     .hero__title {
-      font-size: min(var(--text-display), 7vw);
+      font-size: min(var(--text-display), 6.4vw);
     }
   }
   .hero__lede {
@@ -79,7 +81,6 @@ const t = useTranslations(lang);
     color: var(--c-blog);
     animation: hero-dot 0.7s 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
   }
-  /* The full stop lands last, with a small bounce. */
   @keyframes hero-dot {
     from { opacity: 0; transform: translateY(-0.4em) scale(0.3); }
     to { opacity: 1; transform: none; }

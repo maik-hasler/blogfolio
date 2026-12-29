@@ -26,7 +26,8 @@ needs Playwright).
 - Code identifiers, comments, docs, and blog posts are English. UI strings
   exist in English and German (see below).
 - Blog posts come from `src/lib/posts.ts` (`getPublishedPosts()`,
-  `postUrl()`); never call `getCollection('blog')` elsewhere.
+  `postUrl()`); never call `getCollection('blog')` elsewhere. Reading time is
+  computed; `keywords` in the frontmatter feed the search only.
 - Astro scoped styles beat Tailwind utilities (unlayered vs. `@layer`), so a
   component's scoped rule wins over a `class` passed in from outside. Put
   tone variants on `data-tone` and select on that.

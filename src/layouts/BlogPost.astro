@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import type { MarkdownHeading } from 'astro';
 import Base from './Base.astro';
 import ArrowIcon from '../components/ui/ArrowIcon.astro';
+import AuthorNote from '../components/ui/AuthorNote.astro';
 import PostMeta from '../components/ui/PostMeta.astro';
 import TagList from '../components/ui/TagList.astro';
 import { DEFAULT_LANG, langFromPath, localizePath, stripLang } from '../i18n';
@@ -17,12 +18,14 @@ interface Neighbor {
   url: string;
 }
 type Props = Omit<CollectionEntry<'blog'>['data'], 'published'> & {
+  /** Reading time. */
+  minutes: number;
   newer?: Neighbor;
   older?: Neighbor;
   headings?: MarkdownHeading[];
 };
 
-const { title, description, pubDate, tags, ttr, newer, older, headings = [] } = Astro.props;
+const { title, description, pubDate, tags, minutes, newer, older, headings = [] } = Astro.props;
 const sections = headings.filter((heading) => heading.depth <= 2);
 const showToc = sections.length >= 3;
 const lang = langFromPath(Astro.url.pathname);
@@ -35,6 +38,7 @@ const jsonLd = {
   '@type': 'BlogPosting',
   headline: title,
   description,
+  image: new URL('/og-default.png', Astro.site).href,
   datePublished: pubDate.toISOString(),
   inLanguage: 'en',
   keywords: tags.join(', '),
@@ -52,7 +56,7 @@ const jsonLd = {
         <ArrowIcon direction="left" class="w-5" /> {t('nav.blog')}
       </a>
       <h1 class="article-title mt-6 text-balance">{title}</h1>
-      <PostMeta pubDate={pubDate} readingMinutes={ttr} size="sm" class="mt-5" />
+      <PostMeta pubDate={pubDate} readingMinutes={minutes} class="mt-5" />
       <p class="mt-5 text-xl text-muted">{description}</p>
       <TagList tags={tags} class="mt-5" />
     </header>
@@ -77,6 +81,7 @@ const jsonLd = {
     </div>
 
     <p class="mt-12 italic text-muted">~ Maik</p>
+    <AuthorNote />
 
     <nav class="mt-10 grid gap-4 border-t border-border pt-6 sm:grid-cols-2" aria-label={t('post.more')} lang={lang}>
       {older && (
@@ -95,17 +100,23 @@ const jsonLd = {
   </article>
 </Base>
 
+<script>
+  import { initScrollHints } from '../scripts/scroll-hint';
+  initScrollHints();
+</script>
+
 <style is:global>
   .article-title {
     font-size: var(--text-title);
     font-weight: 700;
     letter-spacing: -0.03em;
     line-height: 1.1;
+    overflow-wrap: anywhere;
   }
   .post-content {
-    /* About 17.5px on a phone, the full 20.8px on wide screens. */
-    font-size: clamp(1.0625rem, 0.95rem + 0.6vw, var(--text-heading));
-    line-height: 1.75;
+    /* 17px on a phone, 19px on wide screens; h3 22px and h2 28px stand clear of it. */
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+    line-height: 1.7;
     color: var(--color-text);
     overflow-wrap: break-word;
   }
@@ -114,7 +125,7 @@ const jsonLd = {
   }
   .post-content h2 {
     font-weight: 700;
-    font-size: var(--text-feature);
+    font-size: clamp(1.5rem, 1.35rem + 0.6vw, 1.75rem);
     letter-spacing: -0.02em;
     line-height: 1.2;
     margin-top: 2.2em;
@@ -122,7 +133,7 @@ const jsonLd = {
   .post-content h3,
   .post-content h4 {
     font-weight: 700;
-    font-size: var(--text-heading);
+    font-size: clamp(1.25rem, 1.15rem + 0.35vw, 1.375rem);
     line-height: 1.3;
     margin-top: 1.8em;
   }
@@ -156,9 +167,6 @@ const jsonLd = {
   .post-content li + li {
     margin-top: 0.4em;
   }
-  .post-content li::marker {
-    color: var(--color-accent);
-  }
   .post-content blockquote {
     border-left: 3px solid var(--color-accent);
     padding-left: 1.25em;
@@ -174,35 +182,8 @@ const jsonLd = {
     border-radius: 0.35em;
     padding: 0.1em 0.35em;
   }
-  .post-content pre {
-    position: relative;
-    /* Shiki sets #282828 inline; a fixed near-black keeps its colours readable in both themes. */
-    background-color: #1c1c1f !important;
-    border: 1px solid var(--color-border);
-    border-radius: 0.875rem;
-    padding: 1.25rem;
-    font-size: var(--text-note);
-    line-height: 1.6;
-    overflow-x: auto;
+  .post-content .code {
     margin-block: 1.75em;
-  }
-  /* Language banner in the block's corner; inside, since overflow-x: auto clips anything outside. */
-  .post-content pre[data-language]:not([data-language='plaintext']) {
-    padding-top: 2.25rem;
-  }
-  .post-content pre[data-language]:not([data-language='plaintext'])::before {
-    content: attr(data-language);
-    position: absolute;
-    top: 0;
-    left: 0;
-    font-family: var(--font-mono);
-    font-size: var(--text-meta);
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    line-height: 1;
-    color: #9d9da5;
-    padding: 0.75rem 1.25rem 0;
   }
   .post-content pre code {
     font-size: inherit;
@@ -229,6 +210,10 @@ const jsonLd = {
     overflow-x: auto;
     margin-block: 1.75em;
   }
+  /* More to the right: the edge fades out until the end is reached. */
+  .post-content [data-scroll-x][data-more] {
+    mask-image: linear-gradient(to left, transparent, #000 3.5rem);
+  }
   .post-content table {
     width: 100%;
     min-width: 40rem;
@@ -242,7 +227,7 @@ const jsonLd = {
     text-align: left;
     vertical-align: top;
     overflow-wrap: normal;
-    min-width: 6rem;
+    min-width: 4rem;
   }
   .post-content th {
     font-size: var(--text-note);
@@ -251,6 +236,17 @@ const jsonLd = {
   /* The first column usually holds the question or label; give it room so the numbers stay in view. */
   .post-content th:first-child,
   .post-content td:first-child {
-    min-width: 14rem;
+    min-width: 11rem;
+  }
+  @media print {
+    .post-content .table-scroll {
+      overflow: visible;
+    }
+    .post-content table {
+      min-width: 0;
+    }
+    .post-content [data-scroll-x][data-more] {
+      mask-image: none;
+    }
   }
 </style>

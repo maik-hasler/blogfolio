@@ -5,13 +5,12 @@ import { formatDate } from '../../lib/format';
 interface Props {
   pubDate: Date;
   readingMinutes: number;
-  size?: 'xs' | 'sm';
   class?: string;
 }
-const { pubDate, readingMinutes, size = 'xs', class: className = '' } = Astro.props;
+const { pubDate, readingMinutes, class: className = '' } = Astro.props;
 ---
 
-<p class:list={['text-muted tabular-nums', size === 'xs' ? 'text-[0.8125rem]' : 'text-sm', className]}>
+<p class:list={['text-sm text-muted tabular-nums', className]}>
   <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
   <span aria-hidden="true"> · </span>
   <span class="whitespace-nowrap">{readingMinutes} min read</span>

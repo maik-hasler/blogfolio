@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LEVELS, VIEW_WIDTH, edgeGeometry, getLevel, levelsFor, renderLevel, trail, translateLevels, type C4Node } from './afunto-c4';
+import { LEVELS, VIEW_WIDTH, edgeGeometry, entryTo, getLevel, levelIntro, levelsFor, renderLevel, trail, translateLevels, type C4Node } from './afunto-c4';
 import { DE } from './afunto-c4.de';
 
 const overlaps = (a: C4Node, b: C4Node) =>
@@ -77,6 +77,18 @@ describe('navigation', () => {
     for (const m of modules) expect(m.drill).toBe(`module-${m.id}`);
   });
 
+  it('introduces every deeper level with the sentence of the box that opens it', () => {
+    expect(levelIntro('context')).toBeUndefined();
+    expect(levelIntro('module-notifications')).toBe(getLevel('modules').nodes.find((n) => n.id === 'notifications')!.text);
+    for (const level of LEVELS.slice(1)) expect(levelIntro(level.id), level.id).toBeTruthy();
+  });
+
+  it('finds the box to return to, also across two levels', () => {
+    expect(entryTo('module-reports', getLevel('modules'))?.id).toBe('reports');
+    expect(entryTo('module-reports', getLevel('context'))?.id).toBe('afunto');
+    expect(entryTo('context', getLevel('modules'))).toBeUndefined();
+  });
+
   it('throws for an unknown level', () => {
     expect(() => getLevel('deployment')).toThrow(/Unknown C4 level/);
   });
@@ -127,9 +139,15 @@ describe('renderLevel', () => {
     }
   });
 
+  it('leaves out the text of an arrow without a label', () => {
+    const svg = renderLevel(getLevel('modules'));
+    expect(svg).toContain('data-from="engagements" data-to="opportunities"');
+    expect(svg).not.toMatch(/<text class="c4-label"[^>]*><\/text>/);
+  });
+
   it('names a view by its breadcrumb only, without internal ids', () => {
     const svg = renderLevel(getLevel('modules'));
-    expect(svg).toMatch(/aria-label="[^"]+: C4 view"/);
+    expect(svg).toMatch(/aria-label="[^"]+: architecture view"/);
     expect(svg).not.toContain('modules view');
   });
 

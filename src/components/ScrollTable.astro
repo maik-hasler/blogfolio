@@ -6,6 +6,6 @@
 const props = Astro.props;
 ---
 
-<div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls horizontally">
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table, scrolls horizontally" data-scroll-x>
   <table {...props}><slot /></table>
 </div>

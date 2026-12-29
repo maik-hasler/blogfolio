@@ -1,6 +1,6 @@
 ---
 import Glyph from './ui/Glyph.astro';
-import { getPublishedPosts } from '../lib/posts';
+import { CONTACT_LINKS, GITHUB } from '../data/profile';
 import { langFromPath, localizePath } from '../i18n';
 import { useTranslations } from '../i18n/ui';
 
@@ -10,30 +10,20 @@ const t = useTranslations(lang);
 const navigation = [
   { url: localizePath('/', lang), label: t('nav.home') },
   { url: localizePath('/blog/', lang), label: t('nav.blog') },
-];
-
-const resources = [
   { url: '/rss.xml', label: t('footer.rss') },
-  { url: '/sitemap-index.xml', label: t('footer.sitemap') },
-  { url: 'https://github.com/maik-hasler/blogfolio', label: t('footer.source') },
 ];
 
-const contact = [
-  { url: 'https://github.com/maik-hasler', label: 'GitHub' },
-  { url: 'https://www.linkedin.com/in/maik-hasler/', label: 'LinkedIn' },
-];
+const external = [...CONTACT_LINKS, { url: `${GITHUB}/blogfolio`, label: t('footer.source') }];
 
-/* The end year tracks the newest post, not build time. */
-const [latest] = await getPublishedPosts();
-const copyrightYear = Math.max(new Date().getFullYear(), latest?.data.pubDate.getFullYear() ?? 0);
+/** The year of the last build. */
+const copyrightYear = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
   <div class="container-page site-footer__inner">
     <nav aria-label={t('footer.nav')}>
       {navigation.map((item) => <a href={item.url}>{item.label}</a>)}
-      {resources.map((item) => <a href={item.url}>{item.label}</a>)}
-      {contact.map((item) => (
+      {external.map((item) => (
         <a href={item.url} target="_blank" rel="noopener noreferrer">
           {item.label}<Glyph name="external" class="size-3.5" /><span class="sr-only">{t('common.newTab')}</span>
         </a>
