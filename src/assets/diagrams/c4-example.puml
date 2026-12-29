@@ -8,7 +8,7 @@ System_Boundary(c1, "Banking System") {
     ContainerDb(db, "Database", "PostgreSQL", "Stores user transactions.")
 }
 
-Rel(customer, web_app, "Uses", "HTTPS")
+Rel_R(customer, web_app, "Uses", "HTTPS")
 Rel(web_app, api, "Makes API calls to", "JSON/HTTPS")
 Rel(api, db, "Reads/Writes to")
 @enduml

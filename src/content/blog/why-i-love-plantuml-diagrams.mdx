@@ -1,13 +1,16 @@
 ---
 title: 'Why I love PlantUML diagrams'
-description: 'Diagrams as plain text: versioned with the code, reviewed in pull requests, and rendered on demand.'
+description: 'My diagrams are text files next to the code. Here is why, and what it costs.'
 pubDate: 'Jan 04 2026'
 tags:
   - Diagrams
-  - UML
-  - Tools
   - Documentation
-ttr: '3 min read'
+keywords:
+  - C4
+  - UML
+  - architecture
+  - AsciiDoc
+  - docs as code
 published: true
 ---
 
@@ -15,15 +18,16 @@ import PlantUML from '../../components/PlantUML.astro';
 
 I like diagrams, especially for architecture docs. What I don't like is maintaining them. The software changes every week, and the PNG in the wiki doesn't. After a while nobody trusts it, and then nobody draws new ones.
 
-PlantUML is how I deal with that. You describe the diagram as text, and the tool draws it. That has a few practical consequences:
+PlantUML is how I deal with that. You describe the diagram as text, and the tool draws it. What I like about it:
 
 - The diagram lives in Git next to the code. You get history, diffs, and blame for free, and a reviewer sees an architecture change in the same pull request as the code change.
-- LLMs can read it. A text file is something a model can parse and update. An image mostly isn't.
-- It renders to PNG, SVG, and more, and embeds directly in AsciiDoc.
+- An LLM can read and change the text file. With an image that rarely works.
+- It renders to PNG, SVG, and more, and with the Asciidoctor Diagram extension it sits right inside an AsciiDoc file.
 - Every diagram looks the same. No one spends time on colours or nudging boxes.
-- It covers more than one diagram type: sequence, class, use case, activity, and others.
 
-Here is a C4 container diagram. With the C4-PlantUML library it takes about a dozen lines:
+The price is control. PlantUML decides where the boxes go, and sometimes an arrow runs right through a label. Then you give the arrow a direction, like the `Rel_R` below, and render again.
+
+Here is a [C4](https://c4model.com/) container diagram. With the C4-PlantUML library it takes about a dozen lines:
 
 ```
 @startuml
@@ -36,7 +40,7 @@ System_Boundary(c1, "Banking System") {
     ContainerDb(db, "Database", "PostgreSQL", "Stores user transactions.")
 }
 
-Rel(customer, web_app, "Uses", "HTTPS")
+Rel_R(customer, web_app, "Uses", "HTTPS")
 Rel(web_app, api, "Makes API calls to", "JSON/HTTPS")
 Rel(api, db, "Reads/Writes to")
 @enduml
@@ -46,4 +50,4 @@ And this is what it renders to:
 
 <PlantUML file="c4-example.puml" alt="Rendered C4 container diagram: a customer uses the web application, which calls the API application, which reads from and writes to the PostgreSQL database" />
 
-A diagram stored somewhere else starts to go stale the day it is drawn. Stored in the repository, it becomes part of the pull request, and keeping it current is part of the change rather than a chore for later.
+This site works the same way. The source file and the rendered SVG are both in [its repository](https://github.com/maik-hasler/blogfolio), and a test fails if someone changes one without the other.
