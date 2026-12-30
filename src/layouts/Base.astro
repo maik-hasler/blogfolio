@@ -16,9 +16,11 @@ interface Props {
   type?: 'website' | 'article';
   publishedTime?: Date;
   canonicalPath?: string;
+  /** Share image; defaults to the site's own. */
+  image?: { path: string; alt: string };
 }
 
-const { title, description, type = 'website', publishedTime, canonicalPath } = Astro.props;
+const { title, description, type = 'website', publishedTime, canonicalPath, image } = Astro.props;
 const lang = langFromPath(Astro.url.pathname);
 const t = useTranslations(lang);
 ---
@@ -26,7 +28,7 @@ const t = useTranslations(lang);
 <!doctype html>
 <html lang={LOCALE[lang].slice(0, 2)}>
   <head>
-    <BaseHead title={title} description={description} type={type} publishedTime={publishedTime} canonicalPath={canonicalPath} />
+    <BaseHead title={title} description={description} type={type} publishedTime={publishedTime} canonicalPath={canonicalPath} image={image} />
     <slot name="head" />
   </head>
   <body class="flex min-h-screen flex-col">

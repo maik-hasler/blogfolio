@@ -40,7 +40,7 @@ export interface Profile {
 
 const en: Profile = {
   intro: [
-    'I’m a software architect at VRG in Oldenburg, Germany. I work on technical strategy and make sure our systems stay maintainable. Right now I’m thinking about how to move large parts of our software to the cloud, and where AI-assisted interfaces make sense.',
+    'I’m a software architect at VRG in Oldenburg, Germany. I work on technical strategy and make sure our systems stay maintainable. Right now I’m thinking about how to move large parts of our software to the cloud and prepare it for AI assistance.',
     'I also train our software development apprentices and examine others for the IHK, the chamber of commerce and industry. With AI around, the technology matters less to me than the fundamentals. I write documentation as code with arc42. After work it’s Magic: The Gathering and board games, or Path of Exile 2.',
   ],
   afunto: {
@@ -60,7 +60,7 @@ const en: Profile = {
 
 const de: Profile = {
   intro: [
-    'Ich bin Softwarearchitekt bei der VRG in Oldenburg. Ich kümmere mich um technische Strategie und achte darauf, dass unsere Systeme wartbar bleiben. Zurzeit überlege ich, wie wir große Teile unserer Software in die Cloud bringen und wo KI-gestützte Oberflächen sinnvoll sind.',
+    'Ich bin Softwarearchitekt bei der VRG in Oldenburg. Ich kümmere mich um technische Strategie und achte darauf, dass unsere Systeme wartbar bleiben. Zurzeit überlege ich, wie wir große Teile unserer Software in die Cloud bringen und auf KI-Unterstützung vorbereiten.',
     'Außerdem bilde ich bei der VRG Fachinformatiker für Anwendungsentwicklung aus und nehme für die IHK Prüfungen ab. Im Zeitalter von KI sind mir die Grundlagen wichtiger als die Technologie. Dokumentation schreibe ich als Code mit arc42. Nach Feierabend: Magic: The Gathering und Brettspiele oder Path of Exile 2.',
   ],
   afunto: {

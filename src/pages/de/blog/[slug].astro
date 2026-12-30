@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import BlogPost from '../../../layouts/BlogPost.astro';
 import CodeBlock from '../../../components/CodeBlock.astro';
 import ScrollTable from '../../../components/ScrollTable.astro';
-import { postPaths } from '../../../lib/posts';
+import { postImage, postPaths } from '../../../lib/posts';
 import { readingMinutes } from '../../../lib/reading-time';
 
 export function getStaticPaths() {
@@ -14,6 +14,6 @@ const { post, newer, older } = Astro.props;
 const { Content, headings } = await render(post);
 ---
 
-<BlogPost {...post.data} minutes={readingMinutes(post.body)} newer={newer} older={older} headings={headings}>
+<BlogPost {...post.data} image={postImage(post)} minutes={readingMinutes(post.body)} newer={newer} older={older} headings={headings}>
   <Content components={{ pre: CodeBlock, table: ScrollTable }} />
 </BlogPost>
