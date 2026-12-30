@@ -8,7 +8,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "astro": "astro",
-    "og": "node scripts/og-image.mjs && node scripts/post-images.mjs",
+    "og": "node scripts/og-image.mjs",
     "test": "vitest run",
     "diagrams": "node scripts/diagrams.mjs"
   },

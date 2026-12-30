@@ -18,8 +18,6 @@ interface Neighbor {
   url: string;
 }
 type Props = Omit<CollectionEntry<'blog'>['data'], 'published'> & {
-  /** Path of the share image. */
-  image: string;
   /** Reading time. */
   minutes: number;
   newer?: Neighbor;
@@ -27,7 +25,7 @@ type Props = Omit<CollectionEntry<'blog'>['data'], 'published'> & {
   headings?: MarkdownHeading[];
 };
 
-const { title, description, pubDate, tags, image, minutes, newer, older, headings = [] } = Astro.props;
+const { title, description, pubDate, tags, minutes, newer, older, headings = [] } = Astro.props;
 const sections = headings.filter((heading) => heading.depth <= 2);
 const showToc = sections.length >= 3;
 const lang = langFromPath(Astro.url.pathname);
@@ -40,7 +38,7 @@ const jsonLd = {
   '@type': 'BlogPosting',
   headline: title,
   description,
-  image: new URL(image, Astro.site).href,
+  image: new URL('/og-default.png', Astro.site).href,
   datePublished: pubDate.toISOString(),
   inLanguage: 'en',
   keywords: tags.join(', '),
@@ -49,7 +47,7 @@ const jsonLd = {
 };
 ---
 
-<Base title={`${title} | Maik Hasler`} description={description} type="article" image={{ path: image, alt: title }} publishedTime={pubDate} canonicalPath={lang === DEFAULT_LANG ? undefined : englishPath}>
+<Base title={`${title} | Maik Hasler`} description={description} type="article" publishedTime={pubDate} canonicalPath={lang === DEFAULT_LANG ? undefined : englishPath}>
   <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
 
   <article class="container-prose py-12 lg:py-16" lang="en">

@@ -9,18 +9,11 @@ interface Props {
   publishedTime?: Date;
   /** Where search engines should look instead, e.g. a German-framed post points at the English one. */
   canonicalPath?: string;
-  /** Share image; defaults to the site's own. */
-  image?: { path: string; alt: string };
 }
 
-const DEFAULT_IMAGE = {
-  path: '/og-default.png',
-  alt: 'Maik Hasler, software architect from Oldenburg, next to a system diagram',
-};
-
-const { title, description, type = 'website', publishedTime, canonicalPath, image = DEFAULT_IMAGE } = Astro.props;
+const { title, description, type = 'website', publishedTime, canonicalPath } = Astro.props;
 const canonicalURL = new URL(canonicalPath ?? Astro.url.pathname, Astro.site);
-const ogImage = new URL(image.path, Astro.site);
+const ogImage = new URL('/og-default.png', Astro.site);
 /** Posts are English in either frame. */
 const ogLocale = (type === 'article' ? LOCALE.en : LOCALE[langFromPath(Astro.url.pathname)]).replace('-', '_');
 /**
@@ -103,7 +96,7 @@ const alternates = type !== 'article' && !canonicalPath && LANGS.every((l) => ha
 <meta property="og:image" content={ogImage} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content={image.alt} />
+<meta property="og:image:alt" content="Maik Hasler, software architect from Oldenburg, next to a system diagram" />
 {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
