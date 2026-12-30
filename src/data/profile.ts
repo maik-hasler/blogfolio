@@ -32,7 +32,7 @@ export interface Profile {
   /** "About me", one paragraph each: who I am, then what fills my days and evenings. */
   intro: string[];
   afunto: {
-    /** Why Afunto exists. Product work is paused; the repository stays a sandbox. */
+    /** Why Afunto exists: to learn. Going live was never the goal, only an option. */
     story: string[];
   };
   projects: Project[];
@@ -40,14 +40,14 @@ export interface Profile {
 
 const en: Profile = {
   intro: [
-    'I’m a software architect at VRG in Oldenburg, Germany. I work on technical strategy and cloud migration, and I make sure our systems stay maintainable.',
-    'I also train our software development apprentices and examine others for the IHK, the chamber of commerce and industry. My main tools are .NET and TypeScript with PostgreSQL, and I write documentation as code with arc42. After work it’s Magic: The Gathering and board games, or Path of Exile 2.',
+    'I’m a software architect at VRG in Oldenburg, Germany. I work on technical strategy and make sure our systems stay maintainable. Right now I’m thinking about how to move large parts of our software to the cloud, and where AI-assisted interfaces make sense.',
+    'I also train our software development apprentices and examine others for the IHK, the chamber of commerce and industry. With AI around, the technology matters less to me than the fundamentals. I write documentation as code with arc42. After work it’s Magic: The Gathering and board games, or Path of Exile 2.',
   ],
   afunto: {
     story: [
-      'I wanted to build something that should exist: a place where organizations post what they need and volunteers sign up for a single time slot. And I wanted to learn on a real system.',
+      'Above all, I wanted to learn something. I also liked the idea: organizations post what they need, and volunteers sign up for a single time slot. Going live was never the goal, but I always kept that option open.',
       'I presented it in a tech talk at VRG, back when it was still called Einsatzbereit. The question was when you would trust an AI to ship code that no human has read. After that I ran my first live user test, and every person got a role to play. They tried things I would never have looked at, and preparing such a session is real work.',
-      'Product development is on hold. I now use Afunto to try out new tools on a real codebase.',
+      'I’m not building Afunto any further at the moment, but I plan to use it to try things out.',
     ],
   },
   projects: [
@@ -60,14 +60,14 @@ const en: Profile = {
 
 const de: Profile = {
   intro: [
-    'Ich bin Softwarearchitekt bei der VRG in Oldenburg. Ich kümmere mich um technische Strategie und Cloud-Migration und achte darauf, dass unsere Systeme wartbar bleiben.',
-    'Außerdem bilde ich bei der VRG Fachinformatiker für Anwendungsentwicklung aus und nehme für die IHK Prüfungen ab. Meine wichtigsten Werkzeuge sind .NET und TypeScript mit PostgreSQL. Dokumentation schreibe ich als Code mit arc42. Nach Feierabend: Magic: The Gathering und Brettspiele oder Path of Exile 2.',
+    'Ich bin Softwarearchitekt bei der VRG in Oldenburg. Ich kümmere mich um technische Strategie und achte darauf, dass unsere Systeme wartbar bleiben. Zurzeit überlege ich, wie wir große Teile unserer Software in die Cloud bringen und wo KI-gestützte Oberflächen sinnvoll sind.',
+    'Außerdem bilde ich bei der VRG Fachinformatiker für Anwendungsentwicklung aus und nehme für die IHK Prüfungen ab. Im Zeitalter von KI sind mir die Grundlagen wichtiger als die Technologie. Dokumentation schreibe ich als Code mit arc42. Nach Feierabend: Magic: The Gathering und Brettspiele oder Path of Exile 2.',
   ],
   afunto: {
     story: [
-      'Ich wollte etwas bauen, das es geben sollte: Organisationen schreiben Einsätze aus, und wer helfen will, meldet sich für ein einzelnes Zeitfenster an. Und ich wollte an einem echten System lernen.',
+      'Ich wollte vor allem etwas lernen. Die Idee fand ich außerdem charmant: Organisationen schreiben Einsätze aus, und wer helfen will, meldet sich für ein einzelnes Zeitfenster an. Live zu gehen war nie das Ziel, aber die Option habe ich mir immer offengehalten.',
       'Vorgestellt habe ich es in einem Tech-Talk bei der VRG, damals noch unter dem Namen Einsatzbereit. Die Frage war, wann man einer KI zutraut, Code auszuliefern, den kein Mensch gelesen hat. Danach habe ich zum ersten Mal einen Live-Test mit Nutzern geleitet, und jede Person bekam eine Rolle. Sie haben Dinge ausprobiert, auf die ich nie gekommen wäre, und so einen Test vorzubereiten macht richtig Arbeit.',
-      'Die Produktentwicklung ruht. Heute probiere ich an Afunto neue Werkzeuge aus, an echtem Code.',
+      'Derzeit entwickle ich Afunto nicht weiter, möchte daran aber noch Dinge ausprobieren.',
     ],
   },
   projects: [

@@ -1,25 +1,29 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import { langFromPath } from '../../i18n';
 import { useTranslations } from '../../i18n/ui';
 import Glyph from '../ui/Glyph.astro';
 import home from '../../assets/afunto-home.png';
+import homePhone from '../../assets/afunto-home-phone.png';
 import opportunity from '../../assets/afunto-opportunity.png';
+import opportunityPhone from '../../assets/afunto-opportunity-phone.png';
 
 /**
  * Two screens of Afunto in a small browser window, one tab each; only the
  * visitor scrolls them. From 900px up a toggle enlarges the window into a
- * modal over the page. The page puts a note with an arrow beside it. The
- * screenshots are taken with sample data (see docs/design.md).
+ * modal over the page. Phones get Afunto's phone layout, since the desktop
+ * screenshots are unreadable at that size. The page puts a note with an arrow
+ * beside it. The screenshots are taken with sample data (see docs/design.md).
  */
 interface Props {
   class?: string;
 }
 const { class: className = '' } = Astro.props;
 const t = useTranslations(langFromPath(Astro.url.pathname));
+const phoneShot = async (src: ImageMetadata) => (await getImage({ src, width: 780 })).src;
 const views = [
-  { id: 'home', image: home, label: t('preview.home'), alt: t('preview.home.alt') },
-  { id: 'opportunity', image: opportunity, label: t('preview.opportunity'), alt: t('preview.opportunity.alt') },
+  { id: 'home', image: home, phone: await phoneShot(homePhone), label: t('preview.home'), alt: t('preview.home.alt') },
+  { id: 'opportunity', image: opportunity, phone: await phoneShot(opportunityPhone), label: t('preview.opportunity'), alt: t('preview.opportunity.alt') },
 ];
 ---
 
@@ -58,7 +62,10 @@ const views = [
         hidden={index !== 0}
         data-preview-panel
       >
-        <Image src={view.image} alt={view.alt} widths={[700, 1200]} sizes="(min-width: 900px) 36rem, 100vw" class="preview__shot" />
+        <picture>
+          <source media="(max-width: 599.98px)" srcset={view.phone} />
+          <Image src={view.image} alt={view.alt} widths={[700, 1200]} sizes="(min-width: 900px) 36rem, 100vw" class="preview__shot" />
+        </picture>
       </div>
     ))}
   </div>

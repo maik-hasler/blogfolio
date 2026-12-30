@@ -46,7 +46,9 @@ a scrolling page, a plain menu, real subpages.
   its repo) with the API mocked by sample data, 1200 px wide:
   `src/assets/afunto-home.png` (full home page) and
   `src/assets/afunto-opportunity.png` (an opportunity page, cut above the
-  map, whose tiles can't load offline). `AfuntoPreview.astro` shows them as
+  map, whose tiles can't load offline). Below 600 px, `-phone.png` versions
+  (390 px viewport at 2x, home page cut after the opportunity cards) replace
+  them, because the desktop layout is unreadable there. `AfuntoPreview.astro` shows them as
   tabs in a browser window (tabs only, no fake window dots); only the
   visitor scrolls it, and at its end the page scrolls on. On
   desktop the window stands beside the story, under a note whose short
