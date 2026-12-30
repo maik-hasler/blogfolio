@@ -44,7 +44,8 @@ a scrolling page, a plain menu, real subpages.
   boxes.
 - **Afunto preview:** two screenshots of Afunto's frontend (`pnpm dev` in
   its repo) with the API mocked by sample data, 1200 px wide:
-  `src/assets/afunto-home.png` (full home page) and
+  `src/assets/afunto-home.png` (home page, cut above the founder's note,
+  which tells an older story than the text beside it) and
   `src/assets/afunto-opportunity.png` (an opportunity page, cut above the
   map, whose tiles can't load offline). Below 600 px, `-phone.png` versions
   (390 px viewport at 2x, home page cut after the opportunity cards) replace
