@@ -14,19 +14,18 @@ const STRIPS = [
   title="What the text detector gets to see"
   caption="One footer strip, drawn to scale. The detector enlarges it until the short side reaches a minimum. The strip is long and thin, so the long side grows along with it. No detail is added."
 >
-  <ul>
+  <div class="strips">
     {STRIPS.map((strip) => (
-      <li>
+      <div>
         <p><strong>{strip.label}</strong><br />{strip.width} × {strip.height} px, {strip.pixels}</p>
         <span class="strip" aria-hidden="true" style={`width: ${(strip.width / FULL_WIDTH) * 100}%; aspect-ratio: ${strip.width} / ${strip.height}`} />
-      </li>
+      </div>
     ))}
-  </ul>
+  </div>
 </Figure>
 
 <style>
-  ul { list-style: none; padding: 0; display: grid; gap: 1.1rem; font-size: var(--text-note); }
-  li { margin: 0; }
+  .strips { display: grid; gap: 1.1rem; font-size: var(--text-note); }
   .strip {
     display: block;
     margin-top: 0.4rem;
