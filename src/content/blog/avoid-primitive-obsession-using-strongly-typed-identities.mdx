@@ -5,16 +5,19 @@ pubDate: 'Jun 13 2025'
 tags:
   - 'Domain-Driven Design'
   - 'C#'
-  - 'Primitive obsession'
-ttr: '4 min read'
+keywords:
+  - DDD
+  - strongly typed IDs
+  - record struct
+  - value object
 published: true
 ---
 
-Most of us use `Guid`, `int`, or `string` as entity identifiers. It is simple and it looks harmless. It has a name, though: primitive obsession. And it lets a certain kind of bug through that the compiler could have caught for free.
+Most of us use `Guid`, `int`, or `string` as entity identifiers. That is called primitive obsession, and it lets you swap two IDs without the compiler noticing.
 
 ## The bug
 
-Take a small auction app. A user places a bid on an auction. The first version of the model looks like this:
+Take a small auction app, where a bid is assigned to an auction. The first version of the model looks like this:
 
 ```csharp
 public class Auction
@@ -48,11 +51,11 @@ public static void Main()
     var bid = new Bid { Id = Guid.NewGuid() };
     var auctionService = new AuctionService();
 
-    // Oops! The arguments are swapped.
+    // Swapped by accident
     auctionService.PlaceBid(bid.Id, auction.Id);
 }
 ```
-The arguments are swapped. Both are `Guid`, so the compiler has no reason to complain. The code builds, runs, and does the wrong thing. You find out in production, or in a support ticket.
+Both arguments are a `Guid`, so the compiler has no reason to complain. The code builds and runs, and the bid ID ends up where the auction ID belongs.
 
 ## One type per identifier
 
@@ -97,14 +100,16 @@ public static void Main()
     auctionService.PlaceBid(auction.Id, bid.Id);
 }
 ```
-The swapped call no longer compiles. That whole class of bug is gone.
+The swapped call no longer compiles.
+
+Two gaps remain. At the edges of your application the IDs still arrive as a raw `Guid`, from a URL or a database, and `new AuctionId(bidGuid)` compiles. And because these types are structs, `default(AuctionId)` is an empty ID that nobody created on purpose. Inside your domain, though, you can no longer mix the two up.
 
 ## What else you get
 
-- Signatures explain themselves. `PlaceBid(AuctionId, BidId)` needs no comment.
-- The identifier carries domain meaning instead of being an opaque value.
-- Refactoring gets safer. Change how an ID works and the compiler shows you every place that cares.
+`PlaceBid(AuctionId, BidId)` needs no comment. And if you change how an ID works, the compiler lists the places you have to touch.
 
 ## The cost
 
-One line per identifier, plus some glue for serialization and your ORM. EF Core needs a value converter, for example. In a small CRUD app that may not be worth it. In a domain with many entities that reference each other, it pays off quickly.
+One line per identifier, plus some glue for serialization and your ORM. EF Core needs a value converter, for example. I wouldn't bother in a small CRUD app. It is worth it once many entities reference each other.
+
+The auction comes back in [Make your unhappy code paths more expressive](/blog/make-your-unhappy-code-paths-more-expressive/), where a bid gets rejected.

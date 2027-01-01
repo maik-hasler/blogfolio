@@ -9,7 +9,7 @@ import search from '../../assets/khaart-search.png';
 import picklist from '../../assets/khaart-picklist.png';
 
 /**
- * Phone screenshots beside a project, fanned out like cards on a table.
+ * Phone screenshots beside a project, fanned out.
  * They come from the real app (status and navigation bars cropped). A tap on
  * a phone opens all of them large in a dialog, side by side on wide screens
  * and as a swipeable row on phones.
@@ -49,7 +49,7 @@ const middle = (screens.length - 1) / 2;
   </div>
   <figcaption class="screens__caption">{caption}</figcaption>
 
-  <dialog class="viewer" aria-label={caption} data-screen-viewer>
+  <dialog class="viewer" aria-label={t('khaart.dialog')} data-screen-viewer>
     <button type="button" class="viewer__close" aria-label={t('c4.close')} data-screen-close>
       <Glyph name="close" />
     </button>
@@ -105,23 +105,26 @@ const middle = (screens.length - 1) / 2;
     border: 3px solid #1d2622;
     border-radius: 1.3rem;
     background: #0b1411;
+    /* For the alt text, should an image fail to load. */
+    color: #ecebe7;
     box-shadow: 0 1px 2px rgb(20 16 10 / 0.12), 0 14px 30px rgb(20 16 10 / 0.18);
     cursor: zoom-in;
     transform: translateY(calc(var(--a) * 1.1rem)) rotate(calc(var(--n) * 5deg));
-    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .screens__phone:nth-child(2) {
     z-index: 1;
   }
-  .screens__fan:hover .screens__phone {
-    transform: translateY(calc(var(--a) * 0.4rem)) rotate(calc(var(--n) * 2deg)) translateX(calc(var(--n) * 1.4rem));
-  }
-  /* The phone under the pointer comes forward. */
-  .screens__fan .screens__phone:hover,
+  /* The phone under the pointer comes forward; the others stay put. */
   .screens__fan .screens__phone:focus-visible {
     z-index: 2;
-    box-shadow: 0 2px 4px rgb(20 16 10 / 0.14), 0 22px 44px rgb(20 16 10 / 0.26);
-    transform: translateY(-0.6rem) rotate(calc(var(--n) * 1deg)) translateX(calc(var(--n) * 1.4rem));
+    transform: translateY(-0.6rem) rotate(calc(var(--n) * 1deg));
+  }
+  @media (hover: hover) {
+    .screens__fan .screens__phone:hover {
+      z-index: 2;
+      transform: translateY(-0.6rem) rotate(calc(var(--n) * 1deg));
+    }
   }
   .screens__phone:focus-visible {
     outline: 2px solid var(--c-blog);
@@ -145,7 +148,6 @@ const middle = (screens.length - 1) / 2;
     max-width: 24rem;
     margin: 1.6rem auto 0;
     font-size: var(--text-note);
-    font-style: italic;
     text-align: center;
     color: var(--muted);
   }
@@ -217,7 +219,6 @@ const middle = (screens.length - 1) / 2;
     }
   }
   .viewer__label {
-    font-family: var(--font-mono);
     font-size: var(--text-meta);
     color: rgb(255 255 255 / 0.75);
   }

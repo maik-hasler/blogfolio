@@ -1,12 +1,13 @@
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
+import { useTranslations } from '../i18n/ui';
 import { getPublishedPosts, postUrl } from '../lib/posts';
 
 export async function GET(context: APIContext) {
   const posts = await getPublishedPosts();
   return rss({
     title: 'Maik Hasler: Blog',
-    description: 'Posts about .NET, software architecture, domain-driven design, and documentation.',
+    description: useTranslations('en')('meta.blog.description'),
     site: context.site!,
     customData: '<language>en</language>',
     items: posts.map((post) => ({

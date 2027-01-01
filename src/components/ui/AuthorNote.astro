@@ -1,0 +1,16 @@
+---
+import { LINKEDIN } from '../../data/profile';
+import { langFromPath, localizePath } from '../../i18n';
+import { useTranslations } from '../../i18n/ui';
+
+/** Who wrote the post, for readers who came straight from a search engine. */
+const lang = langFromPath(Astro.url.pathname);
+const t = useTranslations(lang);
+---
+
+<p class="mt-12" lang={lang}>
+  {t('post.author')}{' '}
+  <a class="text-accent underline underline-offset-4" href={`${localizePath('/', lang)}#about`}>{t('post.aboutMe')}</a>{' '}
+  {t('post.reply')}{' '}
+  <a class="text-accent underline underline-offset-4" href={LINKEDIN} target="_blank" rel="noopener noreferrer">LinkedIn&nbsp;<span aria-hidden="true">↗</span><span class="sr-only">{t('common.newTab')}</span></a>.
+</p>

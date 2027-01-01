@@ -1,25 +1,29 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import { langFromPath } from '../../i18n';
 import { useTranslations } from '../../i18n/ui';
 import Glyph from '../ui/Glyph.astro';
 import home from '../../assets/afunto-home.png';
+import homePhone from '../../assets/afunto-home-phone.png';
 import opportunity from '../../assets/afunto-opportunity.png';
+import opportunityPhone from '../../assets/afunto-opportunity-phone.png';
 
 /**
  * Two screens of Afunto in a small browser window, one tab each; only the
  * visitor scrolls them. From 900px up a toggle enlarges the window into a
- * modal over the page. The page puts a note with an arrow beside it. The
- * screenshots are taken with sample data (see docs/design.md).
+ * modal over the page. Phones get Afunto's phone layout, since the desktop
+ * screenshots are unreadable at that size. The page puts a note with an arrow
+ * beside it. The screenshots are taken with sample data (see docs/design.md).
  */
 interface Props {
   class?: string;
 }
 const { class: className = '' } = Astro.props;
 const t = useTranslations(langFromPath(Astro.url.pathname));
+const phoneShot = async (src: ImageMetadata) => (await getImage({ src, width: 780 })).src;
 const views = [
-  { id: 'home', image: home, label: t('preview.home'), alt: t('preview.home.alt') },
-  { id: 'opportunity', image: opportunity, label: t('preview.opportunity'), alt: t('preview.opportunity.alt') },
+  { id: 'home', image: home, phone: await phoneShot(homePhone), label: t('preview.home'), alt: t('preview.home.alt') },
+  { id: 'opportunity', image: opportunity, phone: await phoneShot(opportunityPhone), label: t('preview.opportunity'), alt: t('preview.opportunity.alt') },
 ];
 ---
 
@@ -28,7 +32,7 @@ const views = [
   <figcaption class="sr-only">{t('preview.caption')}</figcaption>
   <div class="preview__backdrop" data-preview-backdrop hidden></div>
   <div class="preview__window" data-preview-window data-label={t('preview.aria')}>
-    <div class="preview__bar">
+    <div class="preview__bar" data-needs-js>
       <div class="preview__tabs" role="tablist" aria-label={t('preview.aria')}>
         {views.map((view, index) => (
           <button
@@ -58,7 +62,10 @@ const views = [
         hidden={index !== 0}
         data-preview-panel
       >
-        <Image src={view.image} alt={view.alt} widths={[700, 1200]} sizes="(min-width: 900px) 36rem, 100vw" class="preview__shot" />
+        <picture>
+          <source media="(max-width: 599.98px)" srcset={view.phone} />
+          <Image src={view.image} alt={view.alt} widths={[700, 1200]} sizes="(min-width: 900px) 36rem, 100vw" class="preview__shot" />
+        </picture>
       </div>
     ))}
   </div>
@@ -192,7 +199,8 @@ const views = [
     border: 0;
     border-radius: 0.35rem;
     background: none;
-    font: 400 var(--text-meta)/1.6 var(--font-mono);
+    font-size: var(--text-meta);
+    line-height: 1.6;
     color: var(--muted);
     cursor: pointer;
     transition: background-color 150ms ease, color 150ms ease;
@@ -243,21 +251,16 @@ const views = [
     display: block;
   }
   /* Below 900px the window already fills the column; enlarging would not
-     add anything, so the toggle only appears on wider screens. */
+     add anything, so the toggle only appears on wider screens. An enlarged
+     window keeps it when it gets narrower: it is the way out. */
   @media (max-width: 899.98px) {
-    .preview__toggle {
+    .preview:not(.is-expanded) .preview__toggle {
       display: none;
     }
   }
 
   /* Expanded: the window floats over the page; the grid cell keeps its
      height so nothing below jumps. */
-  /* A scroll reveal still running would make the figure the containing
-     block of the fixed window and backdrop; end it at once. */
-  .preview.is-expanded {
-    transform: none;
-    transition: none;
-  }
   .preview__backdrop {
     position: fixed;
     inset: 0;
@@ -278,11 +281,12 @@ const views = [
   .preview.is-expanded .preview__viewport {
     flex: 1;
     height: auto;
+    overscroll-behavior: contain;
   }
   .preview__viewport {
     height: 22rem;
+    /* No overscroll-behavior here: at the end of the screenshot the page scrolls on. */
     overflow-y: auto;
-    overscroll-behavior: contain;
     scrollbar-width: thin;
   }
   .preview__viewport[hidden] {

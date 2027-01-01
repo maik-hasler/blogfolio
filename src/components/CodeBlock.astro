@@ -1,0 +1,107 @@
+---
+import { codeLabel } from '../lib/code-label';
+import { langFromPath } from '../i18n';
+import { useTranslations } from '../i18n/ui';
+
+/**
+ * A code block in a post: the language and a copy button in a bar that stays
+ * put, above the code, which scrolls sideways when a line is too long.
+ */
+const { 'data-language': language, ...props } = Astro.props;
+const lang = langFromPath(Astro.url.pathname);
+const t = useTranslations(lang);
+const label = codeLabel(language);
+---
+
+<div class="code">
+  <div class="code__bar">
+    <span>{label}</span>
+    <button type="button" lang={lang} data-needs-js data-copy data-copied={t('code.copied')}>{t('code.copy')}</button>
+  </div>
+  <pre {...props} data-scroll-x><slot /></pre>
+</div>
+
+<script>
+  const SHOW_COPIED_MS = 2000;
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    const label = button.textContent;
+    const code = button.closest('.code')?.querySelector('pre');
+    button.addEventListener('click', async () => {
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? '');
+      } catch {
+        // No clipboard access: select the code, so the visitor can copy it by hand.
+        getSelection()?.selectAllChildren(code);
+        return;
+      }
+      button.textContent = button.dataset.copied ?? label;
+      setTimeout(() => (button.textContent = label), SHOW_COPIED_MS);
+    });
+  });
+</script>
+
+<style>
+  .code {
+    --code-border: color-mix(in srgb, #1c1c1f, #ffffff 14%);
+    /* Shiki sets #282828 inline; a fixed near-black keeps its colours readable in both themes. */
+    background: #1c1c1f;
+    border: 1px solid var(--code-border);
+    border-radius: 0.875rem;
+    /* As wide as the text; a longer line may use the free space to the right. */
+    width: fit-content;
+    min-width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  @media (min-width: 900px) {
+    .code {
+      max-width: min(50rem, 100% + (100vw - 40rem) / 2 - 2rem);
+    }
+  }
+  .code__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.25rem;
+    padding-inline: 1.25rem 0.6rem;
+    font-size: var(--text-meta);
+    color: #a9a9b1;
+  }
+  .code__bar button {
+    padding: 0.3rem 0.65rem;
+    border-radius: 0.4rem;
+    cursor: pointer;
+  }
+  .code__bar button:hover {
+    color: #ffffff;
+    background: rgb(255 255 255 / 0.1);
+  }
+  .code__bar button:focus-visible {
+    outline-color: #ffffff;
+    outline-offset: 0;
+  }
+  pre {
+    margin: 0;
+    padding: 0.35rem 1.25rem 1.25rem;
+    background: none !important;
+    font-size: var(--text-note);
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+  @media print {
+    .code {
+      max-width: 100%;
+    }
+    .code__bar button {
+      display: none;
+    }
+    /* Paper doesn't scroll. */
+    pre,
+    pre :global(code) {
+      white-space: pre-wrap !important;
+      overflow-wrap: anywhere;
+    }
+  }
+</style>

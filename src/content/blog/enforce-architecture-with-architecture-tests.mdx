@@ -1,15 +1,19 @@
 ---
 title: 'Enforce your architecture with architecture tests'
-description: 'Layer rules that live only in a wiki get broken. Write them as tests and the build breaks instead.'
+description: 'How I check layer rules in .NET with NetArchTest, so that a wrong dependency fails the build.'
 pubDate: 'Jun 20 2025'
 tags:
   - .NET
   - Architecture
-ttr: '3 min read'
+keywords:
+  - NetArchTest
+  - xUnit
+  - layers
+  - clean architecture
 published: true
 ---
 
-Every codebase starts with a structure someone had in mind. A year later, a few `using` directives point the wrong way, and the layers are layers in name only. Nobody decided that. It happened one pull request at a time.
+Give a codebase a year, and a few `using` directives point the wrong way. Usually nobody meant to do it.
 
 You can stop that with a few unit tests.
 
@@ -17,50 +21,62 @@ You can stop that with a few unit tests.
 
 Say you have three projects: `Domain`, `Application`, and `Infrastructure`. The rule: `Domain` depends on nothing, `Application` depends only on `Domain`.
 
-Then someone needs a service in a hurry:
+The compiler already guards part of this. `Infrastructure` references `Domain`, so a reference back would be circular, and .NET refuses it. It has no opinion on packages, though. Someone needs a query in a hurry, adds Entity Framework to `Domain`, and everything still compiles:
 
 ```csharp
-// In Domain project
-using Infrastructure.Services; // Oops! Domain should not reference Infrastructure
+// In the Domain project
+using Microsoft.EntityFrameworkCore;
 
-public class OrderService
+public class OrderNumberGenerator(DbContext db)
 {
-    // ...existing code...
+    // ...
 }
 ```
 
-One line, plus a project reference if there isn't one yet. Easy to write, easy to miss in a review, especially when the diff is long.
+Now the domain model depends on a database library. In a long diff that is easy to miss.
 
 ## Write the rule down as a test
 
-Instead of a wiki page, write the rule as a test. In .NET, [NetArchTest](https://github.com/BenMorris/NetArchTest) does the heavy lifting:
+In .NET I use [NetArchTest](https://github.com/BenMorris/NetArchTest) for this. `Order` and `PlaceOrder` stand for any type in the two projects; the test only needs them to find the assembly:
 
 ```csharp
+using System.Reflection;
 using NetArchTest.Rules;
 using Xunit;
 
 public class ArchitectureTests
 {
+    private static readonly Assembly Domain = typeof(Order).Assembly;
+    private static readonly Assembly Application = typeof(PlaceOrder).Assembly;
+
     [Fact]
-    public void Domain_Should_Not_Have_Dependencies_On_Infrastructure()
+    public void Domain_Depends_On_No_Other_Layer_Or_Database() =>
+        AssertNoDependency(Domain,
+            "Application", "Infrastructure", "Microsoft.EntityFrameworkCore");
+
+    [Fact]
+    public void Application_Does_Not_Depend_On_Infrastructure() =>
+        AssertNoDependency(Application,
+            "Infrastructure", "Microsoft.EntityFrameworkCore");
+
+    private static void AssertNoDependency(
+        Assembly assembly, params string[] forbidden)
     {
-        var result = Types
-            .InAssembly(typeof(Domain.SomeType).Assembly)
+        var result = Types.InAssembly(assembly)
             .ShouldNot()
-            .HaveDependencyOn("Infrastructure")
+            .HaveDependencyOnAny(forbidden)
             .GetResult();
 
-        Assert.True(result.IsSuccessful, "Domain should not depend on Infrastructure");
+        var offenders = string.Join(", ", result.FailingTypeNames ?? []);
+        Assert.True(result.IsSuccessful, $"Forbidden dependency in: {offenders}");
     }
 }
 ```
 
-Now the forbidden reference fails the build, and the error message says which rule was broken.
+The strings are namespaces, so use the ones your projects have. If your pipeline runs the tests, a forbidden dependency now fails the build, and the message names the type that caused it.
 
 ## Why I like this
 
-- The rule is checked on every build, not only when a reviewer happens to notice.
-- The test is the documentation. New team members read the rules where they will hit them.
-- It makes refactoring less scary. If you move things around and break a boundary, you know right away.
+Every build checks the rule, however long the diff was. And the rules are written down where they apply, in the test project.
 
 It costs a test project and a handful of assertions. I add one to every new .NET solution now.

@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { getPublishedPosts, postUrl } from '../lib/posts';
 import { useTranslations, type UiKey } from '../i18n/ui';
 
 /**
@@ -11,16 +12,18 @@ const de = {
   title: 'Seite nicht gefunden',
   text: 'Diese Seite gibt es nicht oder sie ist umgezogen.',
   back: 'Zur Startseite',
+  posts: 'Vielleicht suchst du einen dieser Artikel:',
   // Same English text as the search button's label, so it is set on its own.
   placeholder: useTranslations('de')('search.placeholder'),
 };
 
 /** The shell's strings (header, search, footer) as [English, German], longest first so longer phrases win. */
 const shellKeys: UiKey[] = [
-  'nav.main', 'nav.home', 'nav.homeLink', 'nav.skip', 'lang.switch', 'lang.switchShort',
+  'nav.main', 'nav.home', 'nav.about', 'nav.homeLink', 'nav.skip', 'lang.switch', 'lang.switchShort',
   'search.open', 'search.label', 'search.query', 'search.close', 'search.results',
   'theme.toDark', 'theme.toLight', 'footer.nav', 'footer.rss', 'footer.source', 'footer.place', 'common.newTab',
 ];
+const posts = await getPublishedPosts();
 const en = useTranslations('en');
 const deT = useTranslations('de');
 const shell = shellKeys
@@ -31,10 +34,15 @@ const shell = shellKeys
 
 <Base title="Page not found | Maik Hasler" description="The page you’re looking for doesn’t exist.">
   <section class="container-page flex min-h-[calc(100svh-14rem)] flex-col items-start justify-center gap-5 py-20" data-not-found data-de={JSON.stringify(de)} data-shell={JSON.stringify(shell)}>
-    <p class="label">404</p>
-    <h1 class="text-display font-bold tracking-tight"><span data-nf="title">Page not found</span><span class="title-dot" aria-hidden="true">.</span></h1>
+    <h1 class="text-title sm:text-display font-bold tracking-tight"><span data-nf="title">Page not found</span><span class="title-dot" aria-hidden="true">.</span></h1>
     <p class="max-w-lg text-lg text-muted" data-nf="text">This page doesn’t exist or has moved.</p>
     <a href="/" class="btn btn-solid mt-2" data-nf="back">Back to the home page</a>
+    <div class="mt-6">
+      <p class="text-muted" data-nf="posts">Maybe you are looking for one of these posts:</p>
+      <ul class="mt-3 flex flex-col gap-2" lang="en" data-nf-posts>
+        {posts.map((post) => <li><a class="text-accent underline-offset-4 hover:underline" href={postUrl(post)}>{post.data.title}</a></li>)}
+      </ul>
+    </div>
   </section>
 </Base>
 
@@ -54,7 +62,7 @@ const shell = shellKeys
       });
     }
     const lang = document.querySelector<HTMLAnchorElement>('a.lang');
-    document.querySelectorAll<HTMLAnchorElement>('header a[href="/"], header a[href="/blog/"], footer a[href="/"], footer a[href="/blog/"]').forEach((a) => {
+    document.querySelectorAll<HTMLAnchorElement>('header a[href="/"], header a[href="/blog/"], header a[href="/#about"], footer a[href="/"], footer a[href="/blog/"], [data-nf-posts] a').forEach((a) => {
       a.setAttribute('href', `/de${a.getAttribute('href')}`);
     });
     if (lang) {

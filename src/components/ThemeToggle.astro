@@ -7,7 +7,7 @@ import { useTranslations } from '../i18n/ui';
 const t = useTranslations(langFromPath(Astro.url.pathname));
 ---
 
-<button id="theme-toggle" type="button" class="theme-toggle" aria-label={t('theme.toDark')} data-to-dark={t('theme.toDark')} data-to-light={t('theme.toLight')}>
+<button id="theme-toggle" type="button" class="theme-toggle" data-needs-js aria-label={t('theme.toDark')} data-to-dark={t('theme.toDark')} data-to-light={t('theme.toLight')}>
   <Glyph name="moon" class="icon icon--moon size-5" />
   <Glyph name="sun" class="icon icon--sun size-5" />
 </button>
@@ -40,21 +40,46 @@ const t = useTranslations(langFromPath(Astro.url.pathname));
   const button = document.getElementById('theme-toggle');
   const root = document.documentElement;
 
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  const saved = () => {
+    try {
+      return localStorage.getItem('theme');
+    } catch {
+      return null;
+    }
+  };
+
   const label = () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     const text = next === 'dark' ? button?.dataset.toDark : button?.dataset.toLight;
     if (text) button?.setAttribute('aria-label', text);
   };
 
+  /** The browser's own bar takes the page colour, also when it differs from the system's theme. */
+  const paintBrowserBar = () => {
+    const background = getComputedStyle(root).getPropertyValue('--bg').trim();
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', background));
+  };
+
+  const apply = (theme: 'light' | 'dark') => {
+    root.dataset.theme = theme;
+    paintBrowserBar();
+    label();
+  };
+
+  paintBrowserBar();
   label();
+  // Until the visitor chooses, the page follows the system, also while it is open.
+  system.addEventListener('change', () => {
+    if (!saved()) apply(system.matches ? 'dark' : 'light');
+  });
   button?.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = next;
+    apply(next);
     try {
       localStorage.setItem('theme', next);
     } catch {
       // Private mode: the choice lasts for this page only.
     }
-    label();
   });
 </script>

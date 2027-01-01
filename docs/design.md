@@ -1,30 +1,31 @@
 # Design
 
 A calm, editorial personal site that reads like Maik's own notes: warm paper,
-ink, one sans-serif typeface, and a monospace voice for labels. The visual
+ink, one sans-serif typeface, and monospace for code and the diagram. The visual
 signature is a real system diagram. Everything else stays quiet and familiar:
 a scrolling page, a plain menu, real subpages.
 
 ## Direction
 
-- **Navigation:** a normal site. Header links to Home and Blog; "About me" is
-  the last section of the home page,
-  plus search and the theme toggle. Every piece of content is reachable
+- **Navigation:** a normal site. Header links to Home, Blog, and About (the last
+  section of the home page; the link gives way below 420 px), plus search,
+  language, and the theme toggle. Every piece of content is reachable
   without touching the diagram.
-- **Themes:** light and dark, switchable in the header. The first visit follows
-  the system setting; a choice is saved in `localStorage` and applied in
+- **Themes:** light and dark, switchable in the header. Without a choice the
+  page follows the system setting, also while it is open; a choice is saved in `localStorage` and applied in
   `BaseHead.astro` before first paint, so there is no flash.
 - **Tokens:** all colours are CSS variables in `src/styles/global.css`
   (`--bg`, `--surface`, `--surface-2`, `--text`, `--muted`, `--border`,
-  `--dot`, `--accent`, `--accent-soft`, `--on-accent`), exposed to Tailwind
+  `--accent`, `--on-accent`), exposed to Tailwind
   as `bg-bg`, `text-muted`, `border-border` and so on. Light: paper `#f4f2ed`,
   ink `#1c1b19`. Dark: `#111214`, `#ecebe7`.
 - **Section tones:** two accent colours, `--c-blog` (blue) for sections and links, `--c-skills` (green) for the data flowing through the diagram. No third accent. Set
   `data-tone="blog"` and friends on an element; it then exposes `--tone`.
-- **Type:** Inter for text, IBM Plex Mono for labels, dates, and code.
+- **Type:** Inter for text, IBM Plex Mono for code and inside the diagram only.
   Eight size steps in `global.css` (`--text-meta`, `-note`, `-body`,
   `-prose`, `-heading`, `-feature`, `-title`, `-display`); components use
-  these, not raw rem values (SVG diagram labels excepted).
+  these, not raw rem values (SVG diagram labels and the post layout excepted:
+  posts set body 19 px, h3 22 px, h2 28 px on wide screens).
   Sections open with their heading alone, no bracketed kicker above it.
   Every section heading ends in a blue full stop (`.title-dot`), like the
   name in the hero.
@@ -32,27 +33,33 @@ a scrolling page, a plain menu, real subpages.
   (`src/components/index/AfuntoDiagram.astro`). A functional view, no
   technology: business context, then the backend's functional modules and
   who uses them, then the parts of each module (arc42 building block view).
-  Tapping a box with an ↗ opens its level; any other box shows its sentence
-  in a small card that hangs from that box (with a close button; Escape
-  closes it too). Breadcrumbs lead back. All text exists in
+  Tapping a box with an ↗ opens its level at once, and the box's sentence
+  stands above the new level. Any other box shows its sentence in a small
+  card that hangs from that box (with a close button; Escape closes it too).
+  A back button and breadcrumbs lead back, and keyboard focus returns to the
+  box that was opened. All text exists in
   English and German (`afunto-c4.de.ts`, checked by a test). The data
   lives in `src/lib/afunto-c4.ts` and is copied from Afunto's arc42 docs, so
   keep it in sync with github.com/maik-hasler/afunto rather than inventing
   boxes.
 - **Afunto preview:** two screenshots of Afunto's frontend (`pnpm dev` in
   its repo) with the API mocked by sample data, 1200 px wide:
-  `src/assets/afunto-home.png` (full home page) and
+  `src/assets/afunto-home.png` (home page, cut above the founder's note,
+  which tells an older story than the text beside it) and
   `src/assets/afunto-opportunity.png` (an opportunity page, cut above the
-  map, whose tiles can't load offline). `AfuntoPreview.astro` shows them as
+  map, whose tiles can't load offline). Below 600 px, `-phone.png` versions
+  (390 px viewport at 2x, home page cut after the opportunity cards) replace
+  them, because the desktop layout is unreadable there. `AfuntoPreview.astro` shows them as
   tabs in a browser window (tabs only, no fake window dots); only the
-  visitor scrolls it. On
+  visitor scrolls it, and at its end the page scrolls on. On
   desktop the window stands beside the story, under a note whose short
   dotted arrow (the swoop's style) points into it; on phones it follows
   the story. There is no list of lessons: the story carries that.
   From 900 px up, a toggle in its bar enlarges the window into a modal
   dialog over the page and shrinks it again (also Escape or a click on the
   backdrop); while enlarged, the rest of the page is inert. Below 900 px
-  the window already fills the column, so there is no toggle.
+  the window already fills the column, so there is no toggle, except to
+  close a window that is still enlarged.
 - **Divider:** `SectionDivider.astro`, a dotted wave ending in the name's
   blue dot, appears once on the home page, before "About me", where the
   page turns from the work to the person. Don't add it between every
@@ -71,25 +78,34 @@ a scrolling page, a plain menu, real subpages.
 - **Khaart screens:** three real phone screenshots from Maik (storage,
   search, pick list), status and navigation bars cropped, in
   `src/assets/khaart-*.png`. `ProjectScreens.astro` fans them out like
-  cards and deals them when the project scrolls in; a tap opens all three
+  cards and spreads them when the project scrolls in; a tap opens all three
   large in a dialog (side by side, or a swipeable row on phones). Khaart
   leads the section; the smaller projects follow in one row of three. Khaart's repository is
   private, so the screenshots are the only look at it; never link it.
-- **Motion:** nothing loops (WCAG 2.2.2). Data dots run three rounds along
-  the diagram's arrows and fade, the drill arrows nudge three times, then
-  the zoom between levels, scroll reveals (`src/scripts/reveal.ts`), and
-  small hover lifts. Each dot carries its own start offset inline; that
-  inline `animation-delay` must list both animations (`-Xs, 7.8s`), or
-  the fade starts at once. No typed text, no demo cursor: the hero is the name,
-  the blue dot, and one sentence. All of it stops under
-  `prefers-reduced-motion`. Without JavaScript nothing is hidden.
+- **Motion:** few animations, each with a job, and nothing loops (WCAG
+  2.2.2): the hero's entrance, data dots that run three rounds along the
+  diagram's arrows and fade, drill arrows that nudge three times, the zoom
+  between levels, and three elements drawn once in view
+  (`src/scripts/reveal.ts`): swoop, divider, phone fan. Text never fades in
+  on scroll. Hover changes a colour, it doesn't move things; the Khaart
+  phones are the exception. Each dot carries its own start offset inline;
+  that inline `animation-delay` must list both animations (`-Xs, 7.8s`), or
+  the fade starts at once. No typed text, no demo cursor. All of it stops
+  under `prefers-reduced-motion`. Without JavaScript nothing is hidden
+  except controls that need it (`data-needs-js`).
 - **Diagram on phones:** below 520 px the tech lines give way; below
   430 px the arrow labels do too and reappear on the arrows of a selected
   box. Focus shows as a ring in the text colour, also on the blue box.
-- **Print:** `@media print` in `global.css` shows every reveal at once,
-  uses light colours, and drops the header controls.
+- **Print:** `@media print` in `global.css` shows drawn elements at once,
+  uses light colours, and drops the header controls. Code wraps on paper.
+- **Posts:** code blocks (`CodeBlock.astro`) have a bar with the language and
+  a copy button. A block grows to the right, up to 50 rem, when its lines
+  need it. Code and tables that still scroll fade out at the right edge
+  until the end is reached (`src/scripts/scroll-hint.ts`). Reading time is
+  computed from the text (`src/lib/reading-time.ts`).
 - **Links and labels:** links are blue (underlined on hover), never grey
-  italics; grey italics are notes. Tags are neutral grey labels, not
+  italics; the one grey italic note stands beside the preview. ↗ marks
+  external links and ↓ downloads; other links and buttons get no arrow. Tags are neutral grey labels, not
   blue. Body paragraphs are ink, grey is for metadata and notes.
 - **Positioning:** technology-independent on purpose. The site names no
   stack as Maik's specialism; architecture fundamentals carry across

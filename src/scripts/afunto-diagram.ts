@@ -1,14 +1,16 @@
-import { VIEW_WIDTH, center, getLevel, levelsFor, renderLevel, trail, type C4Level, type LevelId } from '../lib/afunto-c4';
+import { VIEW_WIDTH, center, entryTo, getLevel, levelIntro, levelsFor, renderLevel, trail, type C4Level, type LevelId } from '../lib/afunto-c4';
 
 /**
  * Makes the server-rendered Afunto diagram explorable: tapping a box with a
- * deeper level zooms into it, any other box shows one sentence below.
+ * deeper level zooms into it and shows its sentence above the new level; any
+ * other box shows its sentence in a small card.
  */
 export function mountAfuntoDiagram(root: HTMLElement): void {
   const stage = root.querySelector<HTMLElement>('[data-c4-stage]');
   const crumbs = root.querySelector<HTMLElement>('[data-c4-crumbs]');
+  const intro = root.querySelector<HTMLElement>('[data-c4-intro]');
   const info = root.querySelector<HTMLElement>('[data-c4-info]');
-  if (!stage || !crumbs || !info) return;
+  if (!stage || !crumbs || !intro || !info) return;
 
   const lang = root.dataset.lang === 'de' ? 'de' : 'en';
   const levels = levelsFor(lang);
@@ -16,31 +18,50 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
   const closeLabel = root.dataset.closeLabel ?? 'Close';
   let selected: string | null = null;
 
+  const levelButton = (level: C4Level, label: string) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.level = level.id;
+    button.textContent = label;
+    return button;
+  };
+  const backButton = (level: C4Level) => {
+    const button = levelButton(level, '←');
+    button.setAttribute('aria-label', `${root.dataset.backLabel ?? 'Back to'} ${level.crumb}`);
+    return button;
+  };
+  const slash = () => {
+    const mark = document.createElement('i');
+    mark.setAttribute('aria-hidden', 'true');
+    mark.textContent = '/';
+    return mark;
+  };
+
+  const renderIntro = () => {
+    const text = levelIntro(current.id, levels);
+    intro.textContent = text ?? '';
+    intro.hidden = !text;
+  };
+
+  /** One clear way back first, then the path to where you are. */
   const renderCrumbs = () => {
     const path = trail(current.id, levels);
     const depth = path.length - 1;
     // The top level needs no trail; it appears once there is a way back.
     crumbs.hidden = depth === 0;
+    if (depth === 0) return crumbs.replaceChildren();
     crumbs.replaceChildren(
+      backButton(path[depth - 1]),
       ...path.flatMap((level, i) => {
         const parts: Node[] = [];
-        if (i > 0) {
-          const slash = document.createElement('i');
-          slash.setAttribute('aria-hidden', 'true');
-          slash.textContent = '/';
-          parts.push(slash);
-        }
+        if (i > 0) parts.push(slash());
         if (i === depth) {
           const here = document.createElement('span');
           here.setAttribute('aria-current', 'step');
           here.textContent = level.crumb;
           parts.push(here);
         } else {
-          const back = document.createElement('button');
-          back.type = 'button';
-          back.dataset.level = level.id;
-          back.textContent = i === depth - 1 ? `← ${level.crumb}` : level.crumb;
-          parts.push(back);
+          parts.push(levelButton(level, level.crumb));
         }
         return parts;
       }),
@@ -85,10 +106,11 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
     info.style.top = `${nodeRect.bottom - boxRect.top - 8}px`;
   };
 
-  const show = (id: LevelId, origin?: string) => {
+  const show = (id: LevelId, zoomFrom?: string) => {
     // Keyboard users keep their place: focus moves into the new level.
     const hadFocus = root.contains(document.activeElement);
     const next = getLevel(id, levels);
+    const from = current.id;
     const dir = trail(next.id, levels).length >= trail(current.id, levels).length ? 'in' : 'out';
     current = next;
     selected = null;
@@ -96,19 +118,24 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
     const old = stage.lastElementChild as HTMLElement | null;
     const layer = document.createElement('div');
     layer.className = `c4-layer is-enter-${dir}`;
-    if (origin) layer.style.transformOrigin = origin;
+    if (zoomFrom) layer.style.transformOrigin = zoomFrom;
     layer.innerHTML = renderLevel(next, lang);
     stage.style.aspectRatio = `${VIEW_WIDTH} / ${next.h}`;
     stage.append(layer);
     if (old) {
-      if (origin) old.style.transformOrigin = origin;
+      if (zoomFrom) old.style.transformOrigin = zoomFrom;
       old.classList.add(`is-leave-${dir}`);
       setTimeout(() => old.remove(), 450);
     }
     requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.remove(`is-enter-${dir}`)));
     renderCrumbs();
+    renderIntro();
     renderInfo();
-    if (hadFocus) layer.querySelector<SVGGElement>('[data-node]')?.focus({ preventScroll: true });
+    if (!hadFocus) return;
+    // On the way back up, focus returns to the box that was opened.
+    const origin = entryTo(from, next, levels);
+    const target = origin ? `[data-node="${origin.id}"]` : '[data-node]';
+    layer.querySelector<SVGGElement>(target)?.focus({ preventScroll: true });
   };
 
   const select = (id: string | null) => {
@@ -163,5 +190,6 @@ export function mountAfuntoDiagram(root: HTMLElement): void {
   });
 
   renderCrumbs();
+  renderIntro();
   renderInfo();
 }

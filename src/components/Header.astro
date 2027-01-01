@@ -12,6 +12,7 @@ const other = lang === 'en' ? 'de' : 'en';
 const links = [
   { url: localizePath('/', lang), label: t('nav.home') },
   { url: localizePath('/blog/', lang), label: t('nav.blog') },
+  { url: `${localizePath('/', lang)}#about`, label: t('nav.about') },
 ];
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const blogRoots = ['/blog/', '/de/blog/'];
@@ -38,10 +39,9 @@ const isCurrent = (url: string) => (blogRoots.includes(url) ? path.startsWith('/
 
 <style>
   .site-header {
-    background: var(--header);
+    /* Opaque: over a dark code block the grey menu text must keep its contrast. */
+    background: var(--bg);
     border-bottom: 1px solid var(--border);
-    backdrop-filter: saturate(140%) blur(14px);
-    -webkit-backdrop-filter: saturate(140%) blur(14px);
   }
   .brand {
     display: flex;
@@ -65,7 +65,8 @@ const isCurrent = (url: string) => (blogRoots.includes(url) ? path.startsWith('/
     min-width: 2.75rem;
     height: 2.75rem;
     border-radius: 999px;
-    font: 500 var(--text-meta) var(--font-mono);
+    font-size: var(--text-meta);
+    font-weight: 500;
     color: var(--muted);
     transition: color 150ms ease, background-color 150ms ease;
   }
@@ -98,6 +99,10 @@ const isCurrent = (url: string) => (blogRoots.includes(url) ? path.startsWith('/
   }
   /* Small phones: the Home link replaces the avatar, the buttons get tighter. */
   @media (max-width: 420px) {
+    /* No room left; the hero has a button to the same place. */
+    .nav-link[href$='#about'] {
+      display: none;
+    }
     .brand {
       display: none;
     }

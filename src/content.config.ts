@@ -12,11 +12,8 @@ const blog = defineCollection({
     description: z.string(),
     pubDate: z.coerce.date(),
     tags: z.array(z.string()),
-    /** Frontmatter writes "7 min read"; only the number matters in code. */
-    ttr: z
-      .string()
-      .regex(/^\d+ min read$/, 'ttr must have the form "7 min read"')
-      .transform((value) => Number.parseInt(value, 10)),
+    /** Words a reader may search for that title, summary, tags, and headings lack. */
+    keywords: z.array(z.string()).default([]),
     published: z.boolean().default(false),
   }),
 });

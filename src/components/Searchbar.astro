@@ -1,10 +1,11 @@
 ---
 import Glyph from './ui/Glyph.astro';
 import { getPublishedPosts, postUrl } from '../lib/posts';
+import { markdownHeadings, type SearchEntry } from '../lib/search';
 import { langFromPath } from '../i18n';
 import { useTranslations } from '../i18n/ui';
 
-/** Search across posts. Only the title, summary, tags, and URL ship in the page. */
+/** Search across posts. Titles, summaries, tags, headings, and keywords ship in the page, not the text. */
 interface Props {
   class?: string;
 }
@@ -14,17 +15,18 @@ const t = useTranslations(lang);
 /** Strings the client script needs; {n} is filled in there. */
 const strings = { count: t('search.count'), none: t('search.none'), noneLong: t('search.noneLong') };
 
-const posts = (await getPublishedPosts()).map((post) => ({
+const posts: SearchEntry[] = (await getPublishedPosts()).map((post) => ({
   url: postUrl(post, lang),
   title: post.data.title,
   description: post.data.description,
-  tags: post.data.tags,
+  terms: [...post.data.tags, ...post.data.keywords, ...markdownHeadings(post.body)],
 }));
 ---
 
 <button
   id="search-open"
   type="button"
+  data-needs-js
   class:list={['search-open', className]}
   aria-label={t('search.open')}
   aria-keyshortcuts="Control+K Meta+K"
@@ -40,6 +42,8 @@ const posts = (await getPublishedPosts()).map((post) => ({
   id="search-dialog"
   class="search-dialog m-auto w-[min(100%-2rem,40rem)] mt-[12vh] mb-auto rounded-card border border-border bg-bg p-0 text-text shadow-soft backdrop:bg-black/30"
   aria-label={t('search.open')}
+  data-posts={JSON.stringify(posts)}
+  data-strings={JSON.stringify(strings)}
 >
   <form method="dialog" class="flex items-center gap-3 border-b border-border px-4 py-3">
     <input
@@ -101,7 +105,7 @@ const posts = (await getPublishedPosts()).map((post) => ({
       border: 1px solid var(--border);
       border-radius: 0.375rem;
       background: var(--bg);
-      font: 500 var(--text-meta) var(--font-mono);
+      font-size: var(--text-meta);
       color: var(--muted);
     }
   }
@@ -110,45 +114,44 @@ const posts = (await getPublishedPosts()).map((post) => ({
   }
 </style>
 
-<script is:inline type="module" define:vars={{ posts, strings }}>
-  const dialog = document.getElementById('search-dialog');
-  const openButton = document.getElementById('search-open');
-  const input = document.getElementById('search-input');
-  const results = document.getElementById('search-results');
-  const status = document.getElementById('search-status');
+<script>
+  import { searchPosts, type SearchEntry } from '../lib/search';
 
-  const escapeHtml = (text) =>
-    text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const dialog = document.querySelector<HTMLDialogElement>('#search-dialog')!;
+  const openButton = document.querySelector<HTMLButtonElement>('#search-open')!;
+  const input = document.querySelector<HTMLInputElement>('#search-input')!;
+  const results = document.querySelector<HTMLUListElement>('#search-results')!;
+  const status = document.querySelector<HTMLElement>('#search-status')!;
+  const posts: SearchEntry[] = JSON.parse(dialog.dataset.posts ?? '[]');
+  const strings: Record<'count' | 'none' | 'noneLong', string> = JSON.parse(dialog.dataset.strings ?? '{}');
 
-  function search(query) {
-    const q = query.trim().toLowerCase();
-    if (!q) return posts;
-    return posts.filter(
-      (post) =>
-        post.title.toLowerCase().includes(q) ||
-        post.description.toLowerCase().includes(q) ||
-        post.tags.some((tag) => tag.toLowerCase().includes(q)),
+  const element = (tag: string, className: string, text = '') => {
+    const el = document.createElement(tag);
+    el.className = className;
+    el.textContent = text;
+    return el;
+  };
+
+  const resultItem = (post: SearchEntry) => {
+    const link = element('a', 'block rounded-xl px-3 py-3 hover:bg-surface focus-visible:bg-surface') as HTMLAnchorElement;
+    link.href = post.url;
+    link.hreflang = 'en';
+    link.lang = 'en';
+    link.append(
+      element('span', 'block font-semibold text-text', post.title),
+      element('span', 'block text-sm text-muted', post.description),
     );
-  }
+    const item = document.createElement('li');
+    item.append(link);
+    return item;
+  };
 
-  function render(query) {
-    const hits = search(query);
+  function render(query: string) {
+    const hits = searchPosts(posts, query);
     status.textContent = hits.length ? strings.count.replace('{n}', String(hits.length)) : strings.none;
-    if (hits.length === 0) {
-      results.innerHTML = `<li class="px-3 py-4 text-sm text-muted">${strings.noneLong}</li>`;
-      return;
-    }
-    results.innerHTML = hits
-      .map(
-        (post) => `
-        <li>
-          <a href="${post.url}" hreflang="en" lang="en" class="block rounded-xl px-3 py-3 hover:bg-surface focus-visible:bg-surface">
-            <span class="block font-semibold text-text">${escapeHtml(post.title)}</span>
-            <span class="block text-sm text-muted">${escapeHtml(post.description)}</span>
-          </a>
-        </li>`,
-      )
-      .join('');
+    results.replaceChildren(
+      ...(hits.length ? hits.map(resultItem) : [element('li', 'px-3 py-4 text-sm text-muted', strings.noneLong)]),
+    );
   }
 
   function open() {
@@ -173,13 +176,22 @@ const posts = (await getPublishedPosts()).map((post) => ({
     const first = results.querySelector('a');
     if (first) window.location.assign(first.href);
   });
+  dialog.addEventListener('keydown', (event) => {
+    const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+    if (!step) return;
+    // The field, then the results; the ends hold.
+    const stops = [input, ...results.querySelectorAll('a')];
+    const next = stops[stops.indexOf(document.activeElement as HTMLInputElement) + step];
+    if (!next) return;
+    event.preventDefault();
+    next.focus();
+  });
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
   });
   // Only a modifier shortcut: a single-key one would fire on speech input (WCAG 2.1.4).
   document.addEventListener('keydown', (event) => {
-    const ctrlK = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
-    if (ctrlK) {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       open();
     }

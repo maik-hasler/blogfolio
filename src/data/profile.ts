@@ -32,7 +32,7 @@ export interface Profile {
   /** "About me", one paragraph each: who I am, then what fills my days and evenings. */
   intro: string[];
   afunto: {
-    /** Why Afunto exists. Product work is paused; the repository stays a sandbox. */
+    /** Why Afunto exists: to learn. Going live was never the goal, only an option. */
     story: string[];
   };
   projects: Project[];
@@ -40,40 +40,40 @@ export interface Profile {
 
 const en: Profile = {
   intro: [
-    'I’m a software architect at VRG in Oldenburg, Germany. I work on technical strategy, cloud migration, and the long-term health of our systems, and I train the next generation of software developers.',
-    'My focus is software architecture, .NET, TypeScript, the cloud, PostgreSQL, and documentation as code with arc42. I train software development apprentices at VRG and serve as an examiner for the IHK, the chamber of commerce and industry. Off duty, it’s Magic: The Gathering, board games, and Path of Exile 2.',
+    'I’m a software architect at VRG in Oldenburg, Germany. I work on technical strategy and make sure our systems stay maintainable. Right now I’m thinking about how to move large parts of our software to the cloud and prepare it for AI assistance.',
+    'I also train our software development apprentices and examine others for the IHK, the chamber of commerce and industry. With AI around, the technology matters less to me than the fundamentals. I write documentation as code with arc42. After work it’s Magic: The Gathering and board games, or Path of Exile 2.',
   ],
   afunto: {
     story: [
-      'Afunto started as a side project: a platform that matches volunteers with local needs.',
-      'I presented it in a tech talk at VRG and then ran my first live user test, with everyone playing a role. People with other backgrounds test things I would never look at, and preparing such a session is a craft of its own.',
-      'Product development is on hold. Today Afunto is my sandbox for new tools and approaches on a real codebase.',
+      'Above all, I wanted to learn something. I also liked the idea: organizations post what they need, and volunteers sign up for a single time slot. Going live was never the goal, but I always kept that option open.',
+      'I presented it in a tech talk at VRG, back when it was still called Einsatzbereit. The question was when you would trust an AI to ship code that no human has read. After that I ran my first live user test, and every person got a role to play. They tried things I would never have looked at, and preparing such a session is real work.',
+      'I’m not building Afunto any further at the moment, but I plan to use it to try things out.',
     ],
   },
   projects: [
-    { title: 'Khaart', text: 'A scan app for Magic cards: point the phone camera at a card and Khaart recognizes it, then keeps track of my collection and which box each card is in. Listing cards on Cardmarket is built in too. I wanted to scan cards instead of typing them in.', screens: 'khaart' },
-    { title: 'Blogfolio', text: 'This site. I wanted one place for my posts and a page that shows how I think about architecture, built and maintained in the open.', url: 'https://github.com/maik-hasler/blogfolio' },
-    { title: 'SeleniumSharper', text: 'My library of Selenium helpers for C#. It grew out of bots that watched Counter-Strike skin markets, bought skins below their usual price within seconds, and resold them. The bots are gone; the helpers stayed.', url: 'https://github.com/maik-hasler/SeleniumSharper' },
-    { title: 'More on GitHub', text: 'Smaller tools, old school projects, and learning material for software development apprentices.', url: GITHUB, linkLabel: 'github.com/maik-hasler' },
+    { title: 'Khaart', text: 'A scan app for Magic cards: point the phone camera at a card, and Khaart recognizes it and remembers which box it is in. It can list cards on Cardmarket too. I wanted to scan my cards instead of typing them in.', screens: 'khaart' },
+    { title: 'Blogfolio', text: 'This site. I wanted one place for my posts, and the code is open.', url: 'https://github.com/maik-hasler/blogfolio' },
+    { title: 'SeleniumSharper', text: 'My library of Selenium helpers for C#. It grew out of bots that watched Counter-Strike skin markets, bought skins below their usual price within seconds, and resold them. The bots are gone, but I kept the library.', url: 'https://github.com/maik-hasler/SeleniumSharper' },
+    { title: 'More on GitHub', text: 'Smaller tools, projects from my school days, and learning material for software development apprentices.', url: GITHUB, linkLabel: 'github.com/maik-hasler' },
   ],
 };
 
 const de: Profile = {
   intro: [
-    'Ich bin Softwarearchitekt bei der VRG in Oldenburg. Ich kümmere mich um technische Strategie, Cloud-Migration und darum, dass unsere Systeme langfristig gesund bleiben. Außerdem bilde ich angehende Softwareentwickler aus.',
-    'Meine Schwerpunkte sind Softwarearchitektur, .NET, TypeScript, Cloud, PostgreSQL und Dokumentation als Code mit arc42. Bei der VRG bilde ich Fachinformatiker für Anwendungsentwicklung aus, und für die IHK nehme ich Prüfungen ab. Nach Feierabend: Magic: The Gathering, Brettspiele und Path of Exile 2.',
+    'Ich bin Softwarearchitekt bei der VRG in Oldenburg. Ich kümmere mich um technische Strategie und achte darauf, dass unsere Systeme wartbar bleiben. Zurzeit überlege ich, wie wir große Teile unserer Software in die Cloud bringen und auf KI-Unterstützung vorbereiten.',
+    'Außerdem bilde ich bei der VRG Fachinformatiker für Anwendungsentwicklung aus und nehme für die IHK Prüfungen ab. Im Zeitalter von KI sind mir die Grundlagen wichtiger als die Technologie. Dokumentation schreibe ich als Code mit arc42. Nach Feierabend: Magic: The Gathering und Brettspiele oder Path of Exile 2.',
   ],
   afunto: {
     story: [
-      'Afunto begann als Nebenprojekt: eine Plattform, die Ehrenamtliche mit Bedarf vor Ort zusammenbringt.',
-      'Ich habe es in einem Tech-Talk bei der VRG vorgestellt und danach mein erstes Live-User-Testing geleitet. Dabei spielte jede Person eine Rolle. Menschen mit anderem Hintergrund testen Dinge, auf die ich nie gekommen wäre, und so eine Sitzung vorzubereiten, ist ein Handwerk für sich.',
-      'Die Produktentwicklung ruht. Heute ist Afunto meine Sandbox für neue Werkzeuge und Ansätze an einer echten Codebasis.',
+      'Ich wollte vor allem etwas lernen. Die Idee fand ich außerdem charmant: Organisationen schreiben Einsätze aus, und wer helfen will, meldet sich für ein einzelnes Zeitfenster an. Live zu gehen war nie das Ziel, aber die Option habe ich mir immer offengehalten.',
+      'Vorgestellt habe ich es in einem Tech-Talk bei der VRG, damals noch unter dem Namen Einsatzbereit. Die Frage war, wann man einer KI zutraut, Code auszuliefern, den kein Mensch gelesen hat. Danach habe ich zum ersten Mal einen Live-Test mit Nutzern geleitet, und jede Person bekam eine Rolle. Sie haben Dinge ausprobiert, auf die ich nie gekommen wäre, und so einen Test vorzubereiten macht richtig Arbeit.',
+      'Derzeit entwickle ich Afunto nicht weiter, möchte daran aber noch Dinge ausprobieren.',
     ],
   },
   projects: [
-    { title: 'Khaart', text: 'Eine Scan-App für Magic-Karten: Handykamera auf die Karte halten, Khaart erkennt sie und verwaltet meine Sammlung samt der Box, in der jede Karte liegt. Karten auf Cardmarket einstellen kann sie auch. Ich wollte Karten scannen statt abtippen.', screens: 'khaart' },
-    { title: 'Blogfolio', text: 'Diese Seite. Ich wollte einen Ort für meine Artikel und eine Seite, die zeigt, wie ich über Architektur denke, offen entwickelt.', url: 'https://github.com/maik-hasler/blogfolio' },
-    { title: 'SeleniumSharper', text: 'Meine Bibliothek mit Selenium-Helfern für C#. Sie entstand aus Bots, die Märkte für Counter-Strike-Skins beobachtet, Skins unter ihrem üblichen Preis binnen Sekunden gekauft und weiterverkauft haben. Die Bots sind weg, die Helfer geblieben.', url: 'https://github.com/maik-hasler/SeleniumSharper' },
+    { title: 'Khaart', text: 'Eine Scan-App für Magic-Karten: Handykamera auf die Karte halten, Khaart erkennt sie und merkt sich, in welcher Box sie liegt. Karten auf Cardmarket einstellen kann sie auch. Ich wollte Karten scannen statt abtippen.', screens: 'khaart' },
+    { title: 'Blogfolio', text: 'Diese Seite. Ich wollte einen Ort für meine Artikel, und der Code ist offen.', url: 'https://github.com/maik-hasler/blogfolio' },
+    { title: 'SeleniumSharper', text: 'Meine Bibliothek mit Selenium-Helfern für C#. Sie stammt aus Bots, die Märkte für Counter-Strike-Skins beobachteten, günstige Skins in Sekunden kauften und weiterverkauften. Die Bots gibt es nicht mehr, die Bibliothek schon.', url: 'https://github.com/maik-hasler/SeleniumSharper' },
     { title: 'Mehr auf GitHub', text: 'Kleinere Werkzeuge, alte Schulprojekte und Lernmaterial für Fachinformatiker für Anwendungsentwicklung.', url: GITHUB, linkLabel: 'github.com/maik-hasler' },
   ],
 };

@@ -3,11 +3,18 @@ title: 'Make your unhappy code paths more expressive'
 description: 'A rejected bid is not an exception. Return a Result instead, and make expected failures part of the method signature.'
 pubDate: 'Feb 26 2026'
 tags:
+  - 'C#'
+  - Error handling
+keywords:
   - .NET
-  - Proposal
-ttr: '5 min read'
+  - Result pattern
+  - railway-oriented programming
+  - exceptions
+  - DDD
 published: true
 ---
+
+Some failures are part of the job: a bid that is too low, a form that is incomplete. In C# many of us throw an exception for them. I return a `Result`, and this post shows both versions of the same method.
 
 ## Exceptions as control flow
 
@@ -34,7 +41,7 @@ public sealed class Auction
         
         if (bidAmount <= 0 ||
             (StartingPrice is not null && bidAmount < StartingPrice) ||
-            _bids.Any() && bidAmount <= _bids.Max(b => b.Amount))
+            (_bids.Any() && bidAmount <= _bids.Max(b => b.Amount)))
         {
             throw new DomainException("Bid amount is not sufficient.");
         }
@@ -43,13 +50,11 @@ public sealed class Auction
     }
 }
 ```
-This works, but it has three problems:
+This works. What bothers me:
 
 * These failures are expected. A low bid happens all the time. Exceptions are meant for things that shouldn't happen, like the database going away.
 * The signature `void PlaceBid(...)` hides the contract. Callers can't see which failures to expect without reading the body.
 * Throwing captures a stack trace, which costs more than returning an object.
-
-A bidder offering too little is a normal case in this domain. The code should treat it like one.
 
 ## Returning a bool
 
@@ -57,11 +62,11 @@ The quick fix is a `bool`:
 ```csharp
 public bool PlaceBid(...)
 ```
-Now the caller knows that the bid failed, but not why. Too low? Auction closed? Owner bidding? The information is gone.
+Now the caller knows that the bid failed, but not whether it was too low or came from the owner.
 
 ## Returning a Result
 
-Instead, return an object that says either "success" or "failure, and here is why". Failure becomes part of the method's contract. Some people call this railway-oriented programming: one track for success, one for failure.
+Instead, return an object that says either "success" or "failure, and here is why". Failure becomes part of the method's contract. This is the basis of what Scott Wlaschin calls [railway-oriented programming](https://fsharpforfunandprofit.com/rop/): there, whole chains of such calls run on two tracks, one for success and one for failure. A single method is enough here.
 
 ### The error
 ```csharp
@@ -90,7 +95,9 @@ public class Result
 
     public static Result Success() => new(Error.None);
     
-    public static Result Failure(Error error) => new(error);
+    public static Result Failure(Error error) => error == Error.None
+        ? throw new ArgumentException("A failure needs an error.", nameof(error))
+        : new(error);
 }
 ```
 For methods that return data, a generic version:
@@ -111,11 +118,25 @@ public sealed class Result<TValue> : Result
     public static Result<TValue> Success(TValue value) =>
         new(value, Error.None);
 
-    public new static Result<TValue> Failure(Error error) =>
-        new(default, error);
+    public new static Result<TValue> Failure(Error error) => error == Error.None
+        ? throw new ArgumentException("A failure needs an error.", nameof(error))
+        : new(default, error);
 }
 ```
 ## The refactored method
+The errors get names in one place, so a caller can look up what may go wrong:
+```csharp
+public static class AuctionErrors
+{
+    public static readonly Error SameAuctioneer = new(
+        "SAME_AUCTIONEER",
+        "Can't place bids on your own auction.");
+
+    public static readonly Error InsufficientBid = new(
+        "INSUFFICIENT_BID",
+        "Bid amount is not sufficient.");
+}
+```
 ```csharp
 public Result PlaceBid(
     Auctioneer bidder,
@@ -123,18 +144,14 @@ public Result PlaceBid(
 {
     if (bidder.Id == Owner.Id)
     {
-        return Result.Failure(
-            new Error("SAME_AUCTIONEER", 
-                      "Can't place bids on your own auction."));
+        return Result.Failure(AuctionErrors.SameAuctioneer);
     }
     
     if (bidAmount <= 0 ||
         (StartingPrice is not null && bidAmount < StartingPrice) ||
-        _bids.Any() && bidAmount <= _bids.Max(b => b.Amount))
+        (_bids.Any() && bidAmount <= _bids.Max(b => b.Amount)))
     {
-        return Result.Failure(
-            new Error("INSUFFICIENT_BID", 
-                      "Bid amount is not sufficient."));
+        return Result.Failure(AuctionErrors.InsufficientBid);
     }
     
     _bids.Add(new Bid(bidder, bidAmount));
@@ -142,10 +159,10 @@ public Result PlaceBid(
     return Result.Success();
 }
 ```
-## What it buys you
+## What changes for the caller
 
 ### The contract is visible
-The signature now says that this can fail, and the error is structured data you can log or map to an HTTP response. C# won't force the caller to check it, but the return type makes ignoring it a deliberate choice instead of an accident.
+The signature now says that this can fail, and the error is structured data you can log or map to an HTTP response.
 ```csharp
 var result = auction.PlaceBid(user, amount);
 
@@ -156,18 +173,26 @@ if (result.IsFailure)
     return BadRequest(result.Error);
 }
 ```
+### Nobody has to look
+This is the price. C# lets a caller drop the return value without a word:
+```csharp
+auction.PlaceBid(user, amount); // compiles, and a rejected bid goes unnoticed
+```
+An exception would have stopped the program here. So the pattern needs a team that checks results, or an analyzer that reports ignored ones.
+
 ### Tests read more naturally
-No special syntax for expected exceptions. You call the method and check the value:
+No special syntax for expected exceptions. You call the method and check the value, here with xUnit:
 ```csharp
 // Before:
 Assert.Throws<DomainException>(() => auction.PlaceBid(owner, 100));
 
 // After:
 var result = auction.PlaceBid(owner, 100);
-result.IsFailure.Should().BeTrue();
-result.Error.Code.Should().Be("SAME_AUCTIONEER");
+Assert.Equal(AuctionErrors.SameAuctioneer, result.Error);
 ```
 
-## Where I land
+## When I still throw
 
-Exceptions aren't bad. I just see them used for things that aren't exceptional. If a failure is part of the normal flow, put it in the return type. Your unhappy paths become ordinary code you can read, test, and reason about.
+When something breaks that should not break, like the database connection. If a failure is part of the normal flow, I put it in the return type.
+
+The same auction has a second weak spot, its IDs. That is the topic of [Avoid primitive obsession using strongly typed identities](/blog/avoid-primitive-obsession-using-strongly-typed-identities/).
