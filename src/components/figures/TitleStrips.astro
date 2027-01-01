@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import strip1 from '../../assets/khaart-ocr/title-strip-1.png';
+import strip2 from '../../assets/khaart-ocr/title-strip-2.png';
+import strip3 from '../../assets/khaart-ocr/title-strip-3.png';
+import strip4 from '../../assets/khaart-ocr/title-strip-4.png';
+import Figure from './Figure.astro';
+
+/** The four title strips Khaart cuts from one photo, with its real readings (rapidocr 3.10.1, PP-OCRv6 small). */
+const READ = "Lat-Nam's Legacy";
+const STRIPS = [
+  { image: strip1, at736: '', at320: READ },
+  { image: strip2, at736: '', at320: READ },
+  { image: strip3, at736: '', at320: '' },
+  { image: strip4, at736: READ, at320: READ },
+];
+---
+
+<Figure
+  title="One title, four crops, two settings"
+  caption="Strips from the photo above, as the app hands them to the text detector, which then enlarges them. Khaart cuts four because the title sits at a different height in every frame style. The third is meant for even older cards and misses here."
+>
+  <div class="strips">
+    {STRIPS.map(({ image, at736, at320 }, index) => (
+      <div>
+        <Image src={image} alt={`Title strip ${index + 1}, enlarged and in grey`} widths={[600, image.width]} sizes="(min-width: 48rem) 40rem, 90vw" loading="lazy" />
+        <dl>
+          {[['736', at736], ['320', at320]].map(([size, text]) => (
+            <div><dt>{size}</dt><dd class:list={{ empty: !text }}>{text || 'nothing found'}</dd></div>
+          ))}
+        </dl>
+      </div>
+    ))}
+  </div>
+</Figure>
+
+<style>
+  .strips { display: grid; gap: 1.1rem; font-size: var(--text-note); }
+  .strips img { display: block; width: 100%; max-width: none; height: auto; padding: 0; border-radius: 0.25rem; background: none; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem 1rem; margin-top: 0.4rem; }
+  dl div { display: flex; flex-wrap: wrap; gap: 0 0.5rem; }
+  dt { color: var(--muted); font-variant-numeric: tabular-nums; }
+  dd { margin: 0; font-weight: 600; }
+  .empty { font-weight: 400; color: var(--muted); }
+</style>

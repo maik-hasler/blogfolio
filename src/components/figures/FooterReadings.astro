@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import mh1 from '../../assets/khaart-ocr/footer-mh1.png';
+import rix from '../../assets/khaart-ocr/footer-rix.png';
+import akh from '../../assets/khaart-ocr/footer-akh.png';
+import xln from '../../assets/khaart-ocr/footer-xln.png';
+import Figure from './Figure.astro';
+
+/**
+ * Footers from Khaart's generated scenes (real card scans, simulated camera), with what PP-OCRv6 small read at 320.
+ * `full` is the whole strip, `cut` the left third, without the artist. Only the set line counts; the number line is cropped.
+ */
+const FOOTERS = [
+  { image: mh1, printed: 'MH1 • SP Mitchell Malloy', full: 'MH1·SPMITCHELL MALLOY', cut: 'MH1·SP', lost: true },
+  { image: rix, printed: 'RIX • SP Zezhou Chen', full: 'RIX·SPZEZHOU CHEN', cut: 'RIX·SP', lost: true },
+  { image: akh, printed: 'AKH • SP John Stanko', full: 'AKH-SP JoN SANKO', cut: 'AKH-SP', lost: false },
+  { image: xln, printed: 'XLN • SP Min Yum', full: 'XLN- SP Mn YM', cut: 'XLN-SP', lost: false },
+];
+---
+
+<Figure
+  title="The sharp lines lose the language"
+  caption="Footers of four Spanish cards, from my generated test scenes: real card scans, artificial camera. They are not photos. The upper line is cut off, so only the set line counts. The empty right end is not shown."
+>
+  <div class="footers">
+    {FOOTERS.map(({ image, printed, full, cut, lost }) => (
+      <div>
+        <Image src={image} alt={`Footer strip, printed: ${printed}`} widths={[600, image.width]} sizes="(min-width: 48rem) 40rem, 90vw" loading="lazy" />
+        <dl>
+          <div><dt>Whole strip</dt><dd>{full}</dd><dd class="verdict">{lost ? 'language lost' : 'Spanish'}</dd></div>
+          <div><dt>Without the artist</dt><dd>{cut}</dd><dd class="verdict">Spanish</dd></div>
+        </dl>
+      </div>
+    ))}
+  </div>
+</Figure>
+
+<style>
+  .footers { display: grid; gap: 1.1rem; font-size: var(--text-note); }
+  .footers img { display: block; width: 100%; max-width: none; height: auto; padding: 0; border-radius: 0.25rem; background: none; }
+  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.4rem 1rem; margin-top: 0.4rem; }
+  dt, .verdict { color: var(--muted); }
+  dd { margin: 0; font-weight: 600; }
+  dd.verdict { font-weight: 400; }
+</style>

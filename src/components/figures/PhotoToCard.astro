@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import photo from '../../assets/khaart-ocr/photo.jpg';
+import card from '../../assets/khaart-ocr/lat-nams-legacy-b.jpg';
+import Figure from './Figure.astro';
+
+/** A real photo with the outline Khaart found, and the straightened card it works on. Corners in pixels of the 900 x 1200 photo. */
+const OUTLINE = '60.9,154.7 763.1,132.2 794.1,1125 90,1133.4';
+/** Khaart's crop boxes (fractions of the card) for title and artwork, on its 488 x 680 card. */
+const TITLE = { x: 0.03 * 488, y: 0.035 * 680, width: 0.82 * 488, height: 0.065 * 680 };
+const ART = { x: 0.0867 * 488, y: 0.1176 * 680, width: 0.8266 * 488, height: 0.4295 * 680 };
+---
+
+<Figure
+  title="From my photo to the card Khaart reads"
+  caption="Lat-Nam's Legacy from Alliances (1996), art by Tom Wänerstrand. Left: my photo and the outline the app found. Right: the straightened card with the areas for title and artwork."
+>
+  <div class="pair">
+    <div class="shot">
+      <Image src={photo} alt="Photo of a blue Magic card lying slightly tilted, its edge outlined" widths={[360, 720]} sizes="(min-width: 40rem) 18rem, 45vw" />
+      <svg viewBox="0 0 900 1200" aria-hidden="true"><polygon points={OUTLINE} /></svg>
+    </div>
+    <div class="shot">
+      <Image src={card} alt="The same card, straightened, with the title line and the artwork marked" widths={[360, 488]} sizes="(min-width: 40rem) 18rem, 45vw" />
+      <svg viewBox="0 0 488 680" aria-hidden="true"><rect {...TITLE} /><rect {...ART} /></svg>
+    </div>
+  </div>
+</Figure>
+
+<style>
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: center; max-width: 36rem; }
+  .shot { position: relative; }
+  .shot img { display: block; width: 100%; max-width: none; height: auto; padding: 0; border-radius: 0.4rem; background: none; }
+  .shot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  polygon, rect { fill: none; stroke: #7aa2ff; stroke-width: 3px; vector-effect: non-scaling-stroke; }
+</style>

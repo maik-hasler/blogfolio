@@ -1,0 +1,38 @@
+---
+import Figure from './Figure.astro';
+
+/** The same footer strip before detection and after upscaling, drawn to one scale. Sizes measured with rapidocr 3.10.1. */
+const FULL_WIDTH = 5120;
+const STRIPS = [
+  { label: 'The strip I cut out', width: 834, height: 120, pixels: '0.1 megapixels' },
+  { label: 'Upscaled, short side at least 320', width: 2240, height: 320, pixels: '0.7 megapixels' },
+  { label: 'Upscaled, short side at least 736 (default)', width: 5120, height: 736, pixels: '3.8 megapixels' },
+];
+---
+
+<Figure
+  title="What the text detector gets to see"
+  caption="One footer strip, drawn to scale. The detector enlarges it until the short side reaches a minimum. The strip is long and thin, so the long side grows along with it. No detail is added."
+>
+  <ul>
+    {STRIPS.map((strip) => (
+      <li>
+        <p><strong>{strip.label}</strong><br />{strip.width} × {strip.height} px, {strip.pixels}</p>
+        <span class="strip" aria-hidden="true" style={`width: ${(strip.width / FULL_WIDTH) * 100}%; aspect-ratio: ${strip.width} / ${strip.height}`} />
+      </li>
+    ))}
+  </ul>
+</Figure>
+
+<style>
+  ul { list-style: none; padding: 0; display: grid; gap: 1.1rem; font-size: var(--text-note); }
+  li { margin: 0; }
+  .strip {
+    display: block;
+    margin-top: 0.4rem;
+    border: 1.5px solid var(--c-blog);
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--c-blog) 18%, transparent);
+    print-color-adjust: exact;
+  }
+</style>

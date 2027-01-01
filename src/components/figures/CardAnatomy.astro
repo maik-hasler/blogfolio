@@ -1,0 +1,94 @@
+---
+import Figure from './Figure.astro';
+
+/**
+ * Where the scanner looks on a card. The card is made up; the marked areas use
+ * the scanner's real crop boxes (fractions of the card's width and height).
+ */
+const WIDTH = 244;
+const HEIGHT = 340;
+const AREAS = [
+  { key: 'A', box: [0.03, 0.035, 0.85, 0.1], name: 'Title', proves: 'Which card it is, and in which language.' },
+  { key: 'B', box: [0.0867, 0.1176, 0.9133, 0.5471], name: 'Artwork', proves: 'Which illustration it is. Reprints often share it.' },
+  { key: 'C', box: [0.03, 0.932, 0.32, 0.955], name: 'Number line', proves: 'Which card of the set it is.' },
+  { key: 'D', box: [0.03, 0.953, 0.4, 0.977], name: 'Set line', proves: 'Which set it is from, and the language again.' },
+].map(({ box: [x0, y0, x1, y1], ...area }) => ({
+  ...area, x: x0 * WIDTH, y: y0 * HEIGHT, width: (x1 - x0) * WIDTH, height: (y1 - y0) * HEIGHT,
+}));
+/** The footer corner, enlarged below the card. */
+const ZOOM = { x: 4, y: 312, width: 108, height: 24 };
+---
+
+<Figure
+  title="Where the app looks on a current card"
+  caption="A drawn example, not a real card. The marked areas are the ones Khaart cuts out, drawn to scale."
+>
+  <div class="anatomy">
+    <div class="anatomy__drawing" aria-hidden="true">
+      <svg viewBox={`-1 -1 ${WIDTH + 24} ${HEIGHT + 2}`} class="card">
+        <defs>
+          <g id="card-face">
+            <rect width={WIDTH} height={HEIGHT} rx="12" class="edge" />
+            <rect x="9" y="9" width="226" height="301" rx="5" class="paper" />
+            <text x="16" y="28" class="name">Lantern Keeper</text>
+            <rect x="21" y="40" width="202" height="146" class="art" />
+            <path d="M21 186 L82 108 L118 152 L156 92 L223 186 Z" class="hill" />
+            <circle cx="186" cy="72" r="14" class="moon" />
+            <text x="16" y="204" class="type">Creature</text>
+            <path d="M18 226 H220 M18 240 H206 M18 254 H214 M18 268 H150" class="rules" />
+            <text x="9.5" y="323" class="foot">030/281 U</text>
+            <text x="9.5" y="331.2" class="foot">ABC • EN</text>
+            <text x="60" y="331.2" class="foot">A. Painter</text>
+          </g>
+        </defs>
+        <use href="#card-face" />
+        {AREAS.map((area) => (
+          <>
+            <rect x={area.x} y={area.y} width={area.width} height={area.height} class="area" />
+            <text x={WIDTH + 8} y={area.key === 'C' ? 322 : area.key === 'D' ? 337 : area.y + area.height / 2 + 4} class="key">{area.key}</text>
+          </>
+        ))}
+      </svg>
+      <svg viewBox={`${ZOOM.x} ${ZOOM.y} ${ZOOM.width} ${ZOOM.height}`} class="zoom">
+        <use href="#card-face" />
+        {AREAS.slice(2).map((area) => <rect x={area.x} y={area.y} width={area.width} height={area.height} class="area area--fine" />)}
+      </svg>
+    </div>
+    <dl>
+      {AREAS.map((area) => (
+        <div>
+          <dt><span class="badge" aria-hidden="true">{area.key}</span>{area.name}</dt>
+          <dd>{area.proves}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</Figure>
+
+<style>
+  .anatomy { display: grid; gap: 1.5rem; }
+  .anatomy__drawing { max-width: 17rem; margin-inline: auto; width: 100%; }
+  @media (min-width: 40rem) {
+    .anatomy { grid-template-columns: 16rem 1fr; align-items: center; gap: 2rem; }
+  }
+  svg { display: block; width: 100%; height: auto; }
+  .zoom { margin-top: 0.75rem; border-radius: 0.4rem; }
+  /* The card is an object, not UI: it looks the same in both themes. */
+  .edge { fill: #1b1a18; stroke: var(--border); }
+  .paper { fill: #e9e3d4; }
+  .art { fill: #b9c9d6; }
+  .hill { fill: #5d7486; }
+  .moon { fill: #f4ecd2; }
+  .rules { stroke: #a79f8e; stroke-width: 2.5; }
+  text { font-family: var(--font-sans); fill: #1b1a18; }
+  .name { font-size: 13px; font-weight: 700; }
+  .type { font-size: 10px; font-weight: 600; }
+  .foot { font-family: var(--font-mono); font-size: 6px; fill: #f1ede3; }
+  .area { fill: #7aa2ff; fill-opacity: 0.22; stroke: #2f63d0; stroke-width: 2; }
+  .area--fine { stroke: #7aa2ff; stroke-width: 0.6; fill-opacity: 0.12; }
+  .key { font-size: 13px; font-weight: 700; fill: var(--accent); }
+  dl { display: grid; gap: 0.9rem; font-size: var(--text-note); }
+  dt { font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+  dd { margin: 0.2rem 0 0; }
+  .badge { color: var(--accent); min-width: 1rem; }
+</style>
