@@ -1,6 +1,6 @@
 ---
-title: 'Recognizing Magic: The Gathering cards with my phone as an OCR scanner'
-description: 'How my app Khaart reads the small print on a card, what improved the OCR, and why my own model is still switched off.'
+title: 'Recognizing Magic The Gathering cards with my phone as an OCR scanner'
+description: "I own a huge bulk of Magic The Gathering cards. Managing them? Nearly impossible without an app. Sadly, most apps didn't meet my requirements. So I built my own."
 pubDate: 'Jan 01 2027'
 tags:
   - OCR
@@ -30,21 +30,21 @@ import TitleStrips from '../../components/figures/TitleStrips.astro';
 import primalRage from '../../assets/khaart-ocr/primal-rage-en.jpg';
 import primalRageGerman from '../../assets/khaart-ocr/primal-rage-de.jpg';
 
-In one of my tests, my scan app was certain it was looking at a Plains from Dominaria, number 252. The card was a Plains from Magic 2015. Also number 252.
+My app is called Khaart. I hold my phone over a card, and it tells me exactly which card that is.
 
-Same name, same number, a similar picture. Only the set code could have told them apart, and the app hadn't been able to read it.
+The name is the easy part. But Magic has been reprinting cards for decades, often with the same picture. My index has 107,342 printings, and almost three quarters of them share their picture with another one. So the app has to find the exact printing too.
 
-The app is called Khaart. I hold my phone over a card, and Khaart works out which printing it is. Finding the name is the easy part. But Magic has been reprinting its cards for decades, often with the same picture. My index lists 107,342 printings of 52,206 illustrations, and almost three quarters of those printings share their picture with another one. On modern cards, the clearest difference is a line of print about a millimetre high, in the bottom corner.
+Once, in a test, it was sure it saw a Plains from Dominaria, number 252. The card was a Plains from Magic 2015, which also has the number 252. Only the set code could have told them apart, and the app couldn't read it.
 
-This post is about reading that print: what helped, what didn't, and what I still can't prove.
+That set code is printed in the bottom corner, about a millimetre high. This post is about reading it. I tried a lot. Some of it worked, some of it didn't.
 
-## What there is to read
+## What the app has to read
 
-First, Khaart finds the card in the photo and straightens it. Everything after that works on the flat image.
+First, Khaart finds the card in the photo and straightens it.
 
 <PhotoToCard />
 
-The artwork narrows the search to a few printings. The rest is reading. The title tells me the language, which the picture can't:
+Then it compares the artwork with its index. That leaves a few printings. The rest is reading. Take these two cards:
 
 <CardPair
   title="Same artwork, different language"
@@ -55,23 +55,35 @@ The artwork narrows the search to a few printings. The rest is reading. The titl
   ]}
 />
 
-The footer tells me the printing. Cards as old as these have neither a collector number nor a set code. Numbers arrived later in 1998, set code and language only in 2014. For older reprints, Khaart compares details such as the border and the set symbol as images. On current cards, it reads two tiny lines:
+The picture is the same, so only the title shows the language. The printing is in the footer, at least on newer cards. My two cards from 1998 have no number and no set code there. For cards like these, the app compares details such as the border and the set symbol. Since 2014, cards have both, in two tiny lines:
 
 <CardAnatomy />
 
-For the reading I use [PP-OCRv6](https://arxiv.org/abs/2606.13108) in its small version, through RapidOCR's ONNX models. It works in two steps: a **detector** finds lines of text in an image, and a **recognizer** turns each line into characters. All of this is built to run on the phone, without a connection.
+To read them, I use [PP-OCRv6](https://arxiv.org/abs/2606.13108) in its small version, with RapidOCR. It works in two steps. A **detector** finds the lines of text in an image. Then a **recognizer** turns each line into letters.
 
-Khaart only checks which of the remaining printings fits the text it read. A misread number usually fits none of them. Then the app doesn't guess. It marks the card for review and asks me. A question costs me a tap, but a wrong card that the app is sure about goes unnoticed. So every change had to keep "sure but wrong" at zero in my tests.
+If the text doesn't fit any of the printings that are left, the app asks me. That costs me one tap. A wrong card that the app is sure about is much worse, because I won't notice it. So I had one rule for every change: in my tests, no card may be sure but wrong.
 
-## The default setting was the bottleneck
+## When the card was too big
 
-At first, one card took about four seconds on my computer. I measured where the time went: 84 percent was the text detector. It ran only three times per card, but each run took about a second.
+Some of my own phone photos gave completely random results. The app suggested cards that had nothing to do with the photo.
 
-The culprit was a default. RapidOCR enlarges every image until its short side has at least 736 pixels. For a page or a street sign that makes sense. I feed it strips, long and thin.
+I often hold the phone so close that the card fills the whole width of the photo. Then the card touches the left and the right edge. My code had a rule for that: if two corners touch the edge, it's not a card but the frame of the photo. So it threw the real card away and took the next best rectangle, for example the text box.
+
+Everything after that worked on the wrong part of the image. 17 of 30 photos were affected.
+
+Now a shape has to touch at least three sides before the app ignores it. I ran the 15 photos again that had ended up in review. Before, the right card was in first place for none of them. After the change, it was for 14.
+
+So the problem wasn't the OCR at all. It just got the wrong image.
+
+## One default made it slow
+
+At first, one card took about four seconds on my computer. I measured where the time went, and 84 percent of it was the detector. It ran only three times per card, but each run took about a second.
+
+The reason was a default setting. RapidOCR enlarges every image until its short side has at least 736 pixels. That makes sense for a page or a street sign. But I give it long, thin strips.
 
 <StripSizes />
 
-The detector was searching almost four megapixels for two short lines of text. So I lowered the limit and ran the same 250 test scenes again.
+Almost four megapixels for two short lines of text. So I lowered the limit and ran the same 250 test images again:
 
 <BarChart
   title="Time per card, by minimum size of the short side"
@@ -86,40 +98,60 @@ The detector was searching almost four megapixels for two short lines of text. S
   ]}
 />
 
-The app was three times faster and was sure about slightly more cards. A second set of 200 scenes showed the same: 4.8 seconds became 1.4, and 133 sure cards became 137. I haven't measured the times on a phone yet.
+Three times faster, and the app was even sure about a few more cards. A second set of 200 images showed the same.
 
-Here is what that looks like on a real card. These are the title strips from the photo of the open book, each read once with both settings:
+Here you can see it on a real card. These are the title strips from my photo above, read with both settings:
 
 <TitleStrips />
 
-At the default size, the detector finds no text at all in two strips that I can read without effort. Over 20 of my photos with four strips each, the smaller size got the title right in 49 of 80 strips and the larger one in 43, and it was almost five times faster per strip. That is a small sample, but it points the same way as the big one.
+With the default, the detector finds nothing in the first two strips. I can read both without any trouble. I checked 20 of my photos this way, with four strips each. The small size got 49 of 80 strips right, the default 43.
 
-My guess is that letters blown up this far no longer look like the text the detector was trained on. I haven't proven that. But a default is an assumption about someone else's images, and I now check it against my own.
+I think the letters simply get too big for the detector. I haven't proven that.
 
-## The crop matters more than the filter
+## The detector that switched itself off
 
-The footer stayed the weak spot. On test images of tilted cards, the app read number, set, and language all correctly in only a third of the cases. I tried what you usually try:
+I found this one by accident, while I was comparing two versions of my app.
 
-| Idea | Everything in the footer correct | Verdict |
+Sometimes I already know that a strip has only one line. Then I don't need the detector, and I can switch it off for that call:
+
+```python
+engine = RapidOCR()
+
+engine(title)                  # detector on
+engine(number, use_det=False)  # detector off
+engine(title)                  # still off
+```
+
+RapidOCR remembers the setting. After the first call without the detector, every later call skipped it too. There was no error and no warning, so I didn't notice.
+
+What does that cost? I ran 200 test images with and without the detector: 95 sure cards with it, 89 without.
+
+Now I pass the setting with every call. I tried it again with version 3.10.1 for this post, and it still behaves like that.
+
+## Cutting helped more than filters
+
+The footer was still the hardest part. On test images of tilted cards, the app read number, set, and language correctly in only a third of the cases. So I tried the usual tricks:
+
+| Idea | Everything in the footer correct | Did it help? |
 |---|--:|---|
-| Nothing, the baseline | 34% | |
-| Local contrast boost (CLAHE) | 28% | worse |
+| Nothing, just as it was | 34% | |
+| More local contrast (CLAHE) | 28% | no, worse |
 | Enlarge 4 times instead of 3 | 32% | no clear difference |
 | Sharpen | 36% | no clear difference |
-| Black and white (Otsu) | 0% | destroys thin letters |
-| Read three times, slightly shifted | 44% | no gain in the full run |
+| Black and white (Otsu) | 0% | no, thin letters disappear |
+| Read three times, slightly shifted | 44% | yes, but not in the whole app |
 
-These are 117 generated images, so two percentage points are only two or three cards.
+These were 117 generated images, so two percentage points are only two or three cards.
 
-Two more ideas sounded obvious. I tried an English-only model (PP-OCRv5) instead of the multilingual one, and the share of correct footers fell from 33 to 20 percent. I also allowed only letters and digits that can occur. That changed nothing, because the forbidden characters were never the problem: the model confuses 0 with O and 5 with S, and all four are allowed.
+I also tried a model that only knows English. It was worse: 20 percent instead of 33. And I told the recognizer to use only letters and digits that can appear on a card. That changed nothing. It mixes up 0 and O, or 5 and S, and all of them are allowed.
 
-What helped in the end was a tighter crop. To the right of the number and the language, the card prints other things, such as the artist's name, and the recognizer dutifully tries to read those too. Sometimes that ruins a line it had read perfectly:
+What helped was cutting away more of the image. The artist's name is right next to the language, and the recognizer reads that too. Look at the first two strips:
 
 <FooterReadings />
 
-On the two sharp strips every letter is right, but the gap is gone. "SPMITCHELL" is not a language. The two blurred strips garble the artist and still give the right answer. Cut the artist off, and all four work.
+Every letter is right, but the space is gone. And "SPMITCHELL" is not a language. Without the artist, all four strips work.
 
-The same goes for the number. So I measured how narrow its strip should be.
+The same happens with the number. So I tested how much I can cut off there:
 
 <LineChart
   title="How wide should the number strip be?"
@@ -136,21 +168,21 @@ The same goes for the number. So I measured how narrow its strip should be.
   ]}
 />
 
-There is no single best width. A narrow strip gets the number right more often, but it cuts off the total. At 14 percent it cuts into the number itself. So the app reads two strips: one up to 32 percent, which keeps the total, and one up to 20 percent, which may only suggest a number and never counts as strong evidence.
+If I cut off more, the number is right more often. But then the total is gone, and I need that too. So the app now reads two strips, a wide one and a narrow one. The narrow one may only suggest a number.
 
-That brought one to four more sure cards per 250. On a single test set I couldn't tell that from chance. But all four sets gained, none had a card that was sure but wrong, and narrower strips take no extra time. So I kept it.
+That gave me one to four more sure cards per 250. Not much, but it was better in all four test sets, no card was sure but wrong, and it takes no extra time. So I kept it.
 
-## Training my own line reader
+## I trained my own model
 
-The recognizer knows 18,710 characters. A Magic footer needs about 40. So I trained a small network, with under a million parameters, that reads nothing but these two lines.
+PP-OCRv6 knows 18,710 characters. A footer needs about 40. So I trained a small model that can only read these two lines.
 
-I only tell the network what the line says, for example "030/281", and not where each character sits. The training method, [CTC](https://www.cs.toronto.edu/~graves/preprint.pdf), makes that possible: it adds up the probabilities of all the ways the characters could be spread across the image. Alex Graves and colleagues introduced it in 2006, and it is still common for reading lines of text.
+I only tell it what the line says, for example "030/281", but not where each character is. The method behind that is called [CTC](https://www.cs.toronto.edu/~graves/preprint.pdf). It has been around since 2006, and it still works well for lines of text.
 
-The labels were harder than the network. A card database knows the number, set, and language of a card, but not how they are printed. Foils have a star where regular cards have a dot. Spanish is printed as SP, not ES. The total was known for only 169 of 1,070 sets. So each line gets a small set of possible spellings, and during training any of them counts as correct.
+The model was the easy part. The hard part was knowing what is really printed on a card. Foils have a star where normal cards have a dot. Spanish is printed as SP, not ES. So for each line I allow a few spellings, and any of them counts as correct.
 
-### It memorized the set codes
+### It learned the set codes by heart
 
-I kept whole sets out of the training, not just single cards. That turned out to matter:
+I kept some sets completely out of the training. I'm glad I did:
 
 <BarChart
   title="Lines read correctly in the first training run"
@@ -164,13 +196,13 @@ I kept whole sets out of the training, not just single cards. That turned out to
   ]}
 />
 
-It read "OAFC" where the card says "AFC". It had memorized about 400 set codes instead of learning to read letters. A random split would have shown me the 74 percent, and the reader would have stumbled over every new release.
+The card says "AFC", and the model read "OAFC". It hadn't learned to read letters. It had learned about 400 set codes by heart. With new cards from known sets, it would have looked fine. Then the next Magic set comes out, and it fails.
 
-More examples don't fix that, because there are only about a thousand set codes in the world. So I put single letters together into codes that don't exist. With those, more examples, and cleaned-up labels, the final version got 99.1 percent of 1,982 lines from unknown sets right. Those lines were clean, without blur or glare. I changed all three things together, so I can't say how much each one helped.
+More examples don't help much, because there are only about a thousand set codes. So I put single letters together into codes that don't exist. I also added more examples and corrected the labels. After that, it read 99.1 percent of the lines from unknown sets correctly. Those were clean images, without blur or glare.
 
-### Better, and still switched off
+### And I don't use it
 
-Then I compared it with PP-OCRv6. The task was to pick the right printing among all reprints of a card, with images made worse step by step.
+Then I compared it with PP-OCRv6. Both had to find the right printing among all reprints of a card, with worse and worse images:
 
 <LineChart
   title="Right printing chosen, out of 300 cards"
@@ -186,24 +218,33 @@ Then I compared it with PP-OCRv6. The task was to pick the right printing among 
   ]}
 />
 
-My reader found the right printing more often at every size, and its lead grew as the text got smaller. The comparison favours it, though. It was trained for exactly these two lines, PP-OCRv6 was not. And it was the only one that picked a wrong card.
+My model found more cards at every size. To be fair, I trained it for exactly these two lines. And it picked one wrong card, PP-OCRv6 picked none.
 
-It is still switched off in the app. In the full pipeline, with artwork and title around it, the gain shrank until it could have been chance (p ≈ 0.11). Many of the lines it reads better belong to cards that the other evidence had already decided. For a second model in the app, I want a gain I can prove.
+In the whole app, there was almost nothing left of that lead. It could have been chance (p ≈ 0.11). Many of the cards it reads better were already clear from the artwork or the title. So it's in the app, but switched off.
 
-## What I can't prove yet
+## From Python to the phone
 
-A single misread digit can still turn one real card into another. In one test, the card was number 226 in Iconic Masters. The app read 224, and the same card is number 224 in Rise of the Eldrazi. Since then, a number alone no longer counts as proof. A second, independent source has to name the same printing.
+I built the recognition in Python first, on my computer. On the phone it's written in Kotlin and works offline. So I had to do everything twice, and both versions have to give the same result.
 
-Nearly all my test images are generated from card scans. They are good at finding mistakes like this one. But real photos have sleeves, lamps, and hands, so they don't tell me how often the app is wrong on real cards.
+To check that, the Python version saves what it gets after each step: the corners of the card, the text it reads, the final answer. The Kotlin tests compare their own results with that.
 
-For that I have 33 real photos of cards whose printing I knew. Khaart was sure about 17 of them, and all 17 were right. That is far too few: an error rate of 16 percent would still fit that result (95 percent confidence). To claim less than one percent, I would need 299 real cards in a row without a mistake.
+I had both versions read 360 strips, with and without the detector. 710 of 720 results were the same. The other ten were small things, like "Jnard" instead of "Snard". This comparison is also how I found the detector that switched itself off.
 
-## What I take with me
+I haven't measured yet how fast it is on a real phone. All times in this post are from my computer.
 
-- **Look at what the model gets to see.** The input size gave the biggest speedup, and a tighter crop gave a small gain for free. Both were far less work than training a model.
-- **Test on something that is new in the right way.** New cards weren't enough. It had to be new sets.
-- **Measure the whole app, not only the part.** The better reader didn't make the app measurably better.
+## What I don't know yet
 
-Next I'll test with several hundred freshly photographed cards.
+Most of my test images are generated from card scans. They're good for finding mistakes. In one of them, the app read number 224 instead of 226, and the same card really exists with the number 224 in another set. Since then, a number alone is not enough.
 
-*"Recognizing Magic: The Gathering cards with my phone as an OCR scanner" is unofficial Fan Content permitted under the [Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy). Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data comes from [Scryfall](https://scryfall.com/).*
+But they can't tell me how often the app is wrong with real cards. For that I have 33 photos of cards where I knew the printing. The app was sure about 17 of them, and all 17 were right. That's nice, but it's not much. Even if it got one in seven wrong, I could still be that lucky.
+
+To say "less than one percent wrong", I would need 299 real cards in a row without a mistake. So that's next: take a few hundred photos.
+
+## What I learned
+
+- **Look at the image the model really gets.** My biggest problems were a wrong rectangle and a wrong size, not the model.
+- **Check the defaults.** They were made for other images than mine.
+- **Test with something really new.** New cards weren't enough, it had to be new sets.
+- **Test the whole app.** My own model was better, and the app still wasn't.
+
+*"Recognizing Magic The Gathering cards with my phone as an OCR scanner" is unofficial Fan Content permitted under the [Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy). Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data comes from [Scryfall](https://scryfall.com/).*
