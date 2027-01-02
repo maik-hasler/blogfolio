@@ -5,7 +5,7 @@ Solo-maintained.
 
 ## Tech Stack
 
-Astro 6 (static output), Tailwind CSS 4, MDX. Content is an Astro content
+Astro 7 (static output), Tailwind CSS 4, MDX. Content is an Astro content
 collection at `src/content/blog` (blog posts); the surrounding UI is English
 too. Deployed to GitHub Pages on pushes to `main`
 (`.github/workflows/deploy.yaml`).
@@ -49,9 +49,8 @@ needs Playwright).
   (`.github/workflows/ci.yaml`) runs check, tests, and build, and the
   deploy runs check and tests again before it builds. Both read the Node
   version from `.nvmrc`.
-- MDX gets `gfm` and `smartypants` explicitly in `astro.config.ts`: with
-  Astro 6.4 and `@astrojs/mdx` 5 they are otherwise off, and post tables
-  render as plain text without any build error.
+- TypeScript stays on 6 until `@astrojs/check` accepts 7 as a peer
+  dependency.
 
 ## Development Setup
 
