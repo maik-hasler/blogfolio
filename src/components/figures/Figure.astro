@@ -1,0 +1,74 @@
+---
+/**
+ * Frame for a drawn figure in a post: a heading, the drawing, a caption, and
+ * optionally the plotted numbers as a table. The table is what screen readers
+ * get, so the drawing itself can stay hidden from them.
+ */
+interface Props {
+  title: string;
+  caption?: string;
+  table?: { head: string[]; rows: (string | number)[][] };
+}
+const { title, caption, table } = Astro.props;
+---
+
+<figure class="figure">
+  <p class="figure__title">{title}</p>
+  <slot />
+  {caption && <figcaption class="figure__caption">{caption}</figcaption>}
+  {table && (
+    <details class="figure__data">
+      <summary>Show the numbers</summary>
+      <div class="table-scroll" tabindex="0" role="region" aria-label={`${title}, as a table`} data-scroll-x>
+        <table>
+          <thead><tr>{table.head.map((cell) => <th scope="col">{cell}</th>)}</tr></thead>
+          <tbody>{table.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+  )}
+</figure>
+
+<style>
+  .figure {
+    margin-block: 2.25em;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    background: var(--surface);
+    line-height: 1.4;
+  }
+  .figure__title {
+    font-size: var(--text-body);
+    font-weight: 600;
+    margin-bottom: 1.1rem;
+  }
+  .figure__caption {
+    margin-top: 1.1rem;
+    font-size: var(--text-note);
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .figure__data {
+    margin-top: 0.75rem;
+    font-size: var(--text-note);
+  }
+  .figure__data summary {
+    cursor: pointer;
+    color: var(--accent);
+    padding-block: 0.25rem;
+  }
+  .figure__data .table-scroll {
+    margin-block: 0.5rem 0;
+  }
+  .figure__data table {
+    min-width: 0;
+    font-size: var(--text-note);
+  }
+  .figure__data :is(th, td):first-child {
+    min-width: 6rem;
+  }
+  @media print {
+    .figure { break-inside: avoid; }
+  }
+</style>

@@ -1,0 +1,127 @@
+---
+import Figure from './Figure.astro';
+import { position, type Axis } from '../../lib/chart-scale';
+
+/**
+ * Line chart. Only the lines are SVG and stretch with the box; points and
+ * labels are HTML, so text keeps its size on a phone.
+ */
+interface Series {
+  name: string;
+  tone: 'blue' | 'green' | 'grey';
+  values: number[];
+}
+interface Props {
+  title: string;
+  caption?: string;
+  x: Axis & { label: string; ticks: { at: number; label: string }[]; values: number[] };
+  y: Axis & { label: string; ticks: { at: number; label: string }[] };
+  series: Series[];
+  /** Header of the first table column and how to print its cells. */
+  rowHead: string;
+  rowLabel: (x: number) => string;
+  valueLabel: (y: number) => string;
+}
+const { title, caption, x, y, series, rowHead, rowLabel, valueLabel } = Astro.props;
+const left = (value: number) => position(value, x) * 100;
+const top = (value: number) => (1 - position(value, y)) * 100;
+const table = {
+  head: [rowHead, ...series.map((line) => line.name)],
+  rows: x.values.map((value, index) => [rowLabel(value), ...series.map((line) => valueLabel(line.values[index]))]),
+};
+---
+
+<Figure title={title} caption={caption} table={table}>
+  <div aria-hidden="true">
+    {series.length > 1 && (
+      <ul class="legend">
+        {series.map((line) => <li><span class={`legend__key ${line.tone}`} />{line.name}</li>)}
+      </ul>
+    )}
+    <p class="axis-label">{y.label}</p>
+    <div class="plot">
+      {y.ticks.map((tick) => (
+        <>
+          <span class="grid" style={`top: ${top(tick.at)}%`} />
+          <span class="tick tick--y" style={`top: ${top(tick.at)}%`}>{tick.label}</span>
+        </>
+      ))}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        {series.map((line) => (
+          <polyline class={line.tone} points={line.values.map((value, index) => `${left(x.values[index])},${top(value)}`).join(' ')} />
+        ))}
+      </svg>
+      {series.map((line) => line.values.map((value, index) => (
+        <span
+          class={`point ${line.tone}`}
+          style={`left: ${left(x.values[index])}%; top: ${top(value)}%`}
+          data-tip={`${rowLabel(x.values[index])}: ${valueLabel(value)}`}
+          data-side={left(x.values[index]) > 50 ? 'left' : 'right'}
+        />
+      )))}
+      {x.ticks.map((tick) => <span class="tick tick--x" style={`left: ${left(tick.at)}%`}>{tick.label}</span>)}
+    </div>
+    <p class="axis-label axis-label--x">{x.label}</p>
+  </div>
+</Figure>
+
+<style>
+  .blue { --line: var(--c-blog); }
+  .green { --line: var(--c-skills); --dash: 7 4; }
+  .grey { --line: var(--muted); --dash: 2 4; }
+  .legend {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.25rem;
+    margin-bottom: 0.9rem;
+    font-size: var(--text-note);
+  }
+  .legend li { display: flex; align-items: center; gap: 0.5rem; margin: 0; }
+  .legend__key { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--line); }
+  .axis-label { font-size: var(--text-meta); color: var(--muted); }
+  .axis-label--x { margin-top: 2rem; text-align: center; }
+  .plot {
+    position: relative;
+    height: 15rem;
+    margin: 0.75rem 1rem 0 2.75rem;
+  }
+  .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  polyline {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 2;
+    stroke-dasharray: var(--dash, none);
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .grid { position: absolute; inset-inline: 0; border-top: 1px solid var(--border); }
+  .tick { position: absolute; font-size: var(--text-meta); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tick--y { right: calc(100% + 0.6rem); transform: translateY(-50%); }
+  .tick--x { top: calc(100% + 0.5rem); transform: translateX(-50%); }
+  .point {
+    position: absolute;
+    width: 1.5rem;
+    height: 1.5rem;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, var(--line) 0 4.5px, var(--surface) 5px 6.5px, transparent 7px);
+    print-color-adjust: exact;
+  }
+  .point:hover { z-index: 1; }
+  .point:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    transform: translateY(-50%);
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.35rem;
+    background: var(--surface);
+    font-size: var(--text-meta);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .point[data-side='left']:hover::after { left: auto; right: 100%; }
+</style>

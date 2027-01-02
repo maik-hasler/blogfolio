@@ -1,0 +1,30 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Figure from './Figure.astro';
+
+/** Two straightened photos side by side, each with what tells it apart. */
+interface Props {
+  title: string;
+  caption: string;
+  cards: { image: ImageMetadata; alt: string; name: string; note: string }[];
+}
+const { title, caption, cards } = Astro.props;
+---
+
+<Figure title={title} caption={caption}>
+  <div class="cards">
+    {cards.map(({ image, alt, name, note }) => (
+      <div>
+        <Image src={image} alt={alt} widths={[360, 488]} sizes="(min-width: 40rem) 18rem, 45vw" loading="lazy" />
+        <p><strong>{name}</strong><br />{note}</p>
+      </div>
+    ))}
+  </div>
+</Figure>
+
+<style>
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 36rem; font-size: var(--text-note); }
+  .cards img { display: block; width: 100%; max-width: none; height: auto; padding: 0; border-radius: 0.4rem; background: none; }
+  p { margin-top: 0.6rem; }
+</style>

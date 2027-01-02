@@ -1,0 +1,66 @@
+---
+import Figure from './Figure.astro';
+
+/** Horizontal bars for one measure. Every bar carries its value, so it needs no axis. */
+interface Props {
+  title: string;
+  caption?: string;
+  /** Value of a full-width bar. */
+  max: number;
+  unit?: string;
+  /** Decimal places of every value. */
+  digits?: number;
+  bars: { label: string; value: number; note?: string; highlight?: boolean }[];
+}
+const { title, caption, max, unit = '', digits = 0, bars } = Astro.props;
+---
+
+<Figure title={title} caption={caption}>
+  <ul class="bars">
+    {bars.map(({ label, value, note, highlight }) => (
+      <li>
+        <span class="bars__label">{label}</span>
+        <span class="bars__track"><span class:list={['bars__bar', { 'bars__bar--on': highlight }]} style={`width: ${(value / max) * 100}%`} /></span>
+        <span class="bars__value"><strong>{value.toFixed(digits)}{unit}</strong>{note && <span class="bars__note">{note}</span>}</span>
+      </li>
+    ))}
+  </ul>
+</Figure>
+
+<style>
+  .bars {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.7rem;
+    font-size: var(--text-note);
+  }
+  .bars li {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr 7rem;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+  }
+  .bars__track {
+    border-left: 1px solid var(--muted);
+  }
+  .bars__bar {
+    display: block;
+    height: 1rem;
+    border-radius: 0 4px 4px 0;
+    background: var(--muted);
+    opacity: 0.55;
+    print-color-adjust: exact;
+  }
+  .bars__bar--on {
+    background: var(--c-blog);
+    opacity: 1;
+  }
+  .bars__value { font-variant-numeric: tabular-nums; }
+  .bars__note { display: block; color: var(--muted); }
+  @media (max-width: 30rem) {
+    .bars li { grid-template-columns: 1fr 6.5rem; gap: 0.2rem 0.75rem; }
+    .bars__label { grid-column: 1 / -1; }
+  }
+</style>

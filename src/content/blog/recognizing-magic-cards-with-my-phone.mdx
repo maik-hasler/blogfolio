@@ -1,0 +1,250 @@
+---
+title: 'Recognizing Magic The Gathering cards with my phone as an OCR scanner'
+description: "I own a huge bulk of Magic The Gathering cards. Managing them? Nearly impossible without an app. Sadly, most apps didn't meet my requirements. So I built my own."
+pubDate: 'Jan 02 2027'
+tags:
+  - OCR
+  - Machine Learning
+  - Computer Vision
+keywords:
+  - Khaart
+  - Magic the Gathering
+  - PaddleOCR
+  - PP-OCR
+  - RapidOCR
+  - ONNX
+  - CTC
+  - Android
+  - Kotlin
+published: true
+---
+
+import BarChart from '../../components/figures/BarChart.astro';
+import CardAnatomy from '../../components/figures/CardAnatomy.astro';
+import CardPair from '../../components/figures/CardPair.astro';
+import FooterReadings from '../../components/figures/FooterReadings.astro';
+import LineChart from '../../components/figures/LineChart.astro';
+import PhotoToCard from '../../components/figures/PhotoToCard.astro';
+import StripSizes from '../../components/figures/StripSizes.astro';
+import TitleStrips from '../../components/figures/TitleStrips.astro';
+import primalRage from '../../assets/khaart-ocr/primal-rage-en.jpg';
+import primalRageGerman from '../../assets/khaart-ocr/primal-rage-de.jpg';
+
+My app is called Khaart. I hold my phone over a card, and it tells me exactly which card that is.
+
+The name is the easy part. But Magic has been reprinting cards for decades, often with the same picture. My index has 107,342 printings, and almost three quarters of them share their picture with another one. So the app has to find the exact printing too.
+
+Once, in a test, it was sure it saw a Plains from Dominaria, number 252. The card was a Plains from Magic 2015, which also has the number 252. Only the set code could have told them apart, and the app couldn't read it.
+
+That set code is printed in the bottom corner, about a millimetre high. This post is about reading it. I tried a lot. Some of it worked, some of it didn't.
+
+## What the app has to read
+
+First, Khaart finds the card in the photo and straightens it.
+
+<PhotoToCard />
+
+Then it compares the artwork with its index. That leaves a few printings. The rest is reading. Take these two cards:
+
+<CardPair
+  title="Same artwork, different language"
+  caption="Two of my cards from Stronghold (1998), art by Brian Snõddy. Photos straightened by Khaart."
+  cards={[
+    { image: primalRage, alt: 'Primal Rage, a green enchantment in English', name: 'Primal Rage', note: 'English' },
+    { image: primalRageGerman, alt: 'Ursprüngliche Wut, the same card in German with the same picture', name: 'Ursprüngliche Wut', note: 'German, only the text differs' },
+  ]}
+/>
+
+The picture is the same, so only the title shows the language. The printing is in the footer, at least on newer cards. My two cards from 1998 have no number and no set code there. For cards like these, the app compares details such as the border and the set symbol. Since 2014, cards have both, in two tiny lines:
+
+<CardAnatomy />
+
+To read them, I use [PP-OCRv6](https://arxiv.org/abs/2606.13108) in its small version, with RapidOCR. It works in two steps. A **detector** finds the lines of text in an image. Then a **recognizer** turns each line into letters.
+
+If the text doesn't fit any of the printings that are left, the app asks me. That costs me one tap. A wrong card that the app is sure about is much worse, because I won't notice it. So I had one rule for every change: in my tests, no card may be sure but wrong.
+
+## When the card was too big
+
+Some of my own phone photos gave completely random results. The app suggested cards that had nothing to do with the photo.
+
+I often hold the phone so close that the card fills the whole width of the photo. Then the card touches the left and the right edge. My code had a rule for that: if two corners touch the edge, it's not a card but the frame of the photo. So it threw the real card away and took the next best rectangle, for example the text box.
+
+Everything after that worked on the wrong part of the image. 17 of 30 photos were affected.
+
+Now a shape has to touch at least three sides before the app ignores it. I ran the 15 photos again that had ended up in review. Before, the right card was in first place for none of them. After the change, it was for 14.
+
+So the problem wasn't the OCR at all. It just got the wrong image.
+
+## One default made it slow
+
+At first, one card took about four seconds on my computer. I measured where the time went, and 84 percent of it was the detector. It ran only three times per card, but each run took about a second.
+
+The reason was a default setting. RapidOCR enlarges every image until its short side has at least 736 pixels. That makes sense for a page or a street sign. But I give it long, thin strips.
+
+<StripSizes />
+
+Almost four megapixels for two short lines of text. So I lowered the limit and ran the same 250 test images again:
+
+<BarChart
+  title="Time per card, by minimum size of the short side"
+  caption="250 generated test scenes, recognition core on my computer, not on the phone. None of the three runs had a card that was sure but wrong."
+  max={3.9}
+  unit=" s"
+  digits={1}
+  bars={[
+    { label: '736 (default)', value: 3.9, note: '185 cards sure' },
+    { label: '480', value: 2.0, note: '189 cards sure' },
+    { label: '320', value: 1.2, note: '189 cards sure', highlight: true },
+  ]}
+/>
+
+Three times faster, and the app was even sure about a few more cards. A second set of 200 images showed the same.
+
+Here you can see it on a real card. These are the title strips from my photo above, read with both settings:
+
+<TitleStrips />
+
+With the default, the detector finds nothing in the first two strips. I can read both without any trouble. I checked 20 of my photos this way, with four strips each. The small size got 49 of 80 strips right, the default 43.
+
+I think the letters simply get too big for the detector. I haven't proven that.
+
+## The detector that switched itself off
+
+I found this one by accident, while I was comparing two versions of my app.
+
+Sometimes I already know that a strip has only one line. Then I don't need the detector, and I can switch it off for that call:
+
+```python
+engine = RapidOCR()
+
+engine(title)                  # detector on
+engine(number, use_det=False)  # detector off
+engine(title)                  # still off
+```
+
+RapidOCR remembers the setting. After the first call without the detector, every later call skipped it too. There was no error and no warning, so I didn't notice.
+
+What does that cost? I ran 200 test images with and without the detector: 95 sure cards with it, 89 without.
+
+Now I pass the setting with every call. I tried it again with version 3.10.1 for this post, and it still behaves like that.
+
+## Cutting helped more than filters
+
+The footer was still the hardest part. On test images of tilted cards, the app read number, set, and language correctly in only a third of the cases. So I tried the usual tricks:
+
+| Idea | Everything in the footer correct | Did it help? |
+|---|--:|---|
+| Nothing, just as it was | 34% | |
+| More local contrast (CLAHE) | 28% | no, worse |
+| Enlarge 4 times instead of 3 | 32% | no clear difference |
+| Sharpen | 36% | no clear difference |
+| Black and white (Otsu) | 0% | no, thin letters disappear |
+| Read three times, slightly shifted | 44% | yes, but not in the whole app |
+
+These were 117 generated images, so two percentage points are only two or three cards.
+
+I also tried a model that only knows English. It was worse: 20 percent instead of 33. And I told the recognizer to use only letters and digits that can appear on a card. That changed nothing. It mixes up 0 and O, or 5 and S, and all of them are allowed.
+
+What helped was cutting away more of the image. The artist's name is right next to the language, and the recognizer reads that too. Look at the first two strips:
+
+<FooterReadings />
+
+Every letter is right, but the space is gone. And "SPMITCHELL" is not a language. Without the artist, all four strips work.
+
+The same happens with the number. So I tested how much I can cut off there:
+
+<LineChart
+  title="How wide should the number strip be?"
+  caption="114 generated images of tilted cards. Further right means a narrower strip. The printed total is the 281 in 030/281. It makes a number stronger evidence, because it also hints at the set. Newer sets no longer print it."
+  rowHead="Strip ends at"
+  rowLabel={(value) => `${value}% of the width`}
+  valueLabel={(value) => `${value}%`}
+  x={{ label: 'Right edge of the strip, in percent of the card width', min: 46, max: 13, values: [45, 32, 28, 24, 20, 17, 14], ticks: [45, 32, 20, 14].map((at) => ({ at, label: `${at}%` })) }}
+  y={{ label: 'Share of cards', min: 0, max: 60, ticks: [0, 20, 40, 60].map((at) => ({ at, label: `${at}%` })) }}
+  series={[
+    { name: 'Number correct', tone: 'blue', values: [41, 47, 47, 50, 55, 56, 44] },
+    { name: 'Number read with its total', tone: 'green', values: [32, 38, 35, 37, 34, 33, 23] },
+    { name: 'Number wrong', tone: 'grey', values: [17, 11, 12, 17, 15, 14, 31] },
+  ]}
+/>
+
+If I cut off more, the number is right more often. But then the total is gone, and I need that too. So the app now reads two strips, a wide one and a narrow one. The narrow one may only suggest a number.
+
+That gave me one to four more sure cards per 250. Not much, but it was better in all four test sets, no card was sure but wrong, and it takes no extra time. So I kept it.
+
+## I trained my own model
+
+PP-OCRv6 knows 18,710 characters. A footer needs about 40. So I trained a small model that can only read these two lines.
+
+I only tell it what the line says, for example "030/281", but not where each character is. The method behind that is called [CTC](https://www.cs.toronto.edu/~graves/preprint.pdf). It has been around since 2006, and it still works well for lines of text.
+
+The model was the easy part. The hard part was knowing what is really printed on a card. Foils have a star where normal cards have a dot. Spanish is printed as SP, not ES. So for each line I allow a few spellings, and any of them counts as correct.
+
+### It learned the set codes by heart
+
+I kept some sets completely out of the training. I'm glad I did:
+
+<BarChart
+  title="Lines read correctly in the first training run"
+  digits={1}
+  caption="A small first run. Both groups are cards the network had never seen."
+  max={100}
+  unit="%"
+  bars={[
+    { label: 'From known sets', value: 73.8 },
+    { label: 'From unknown sets', value: 10.3, highlight: true },
+  ]}
+/>
+
+The card says "AFC", and the model read "OAFC". It hadn't learned to read letters. It had learned about 400 set codes by heart. With new cards from known sets, it would have looked fine. Then the next Magic set comes out, and it fails.
+
+More examples don't help much, because there are only about a thousand set codes. So I put single letters together into codes that don't exist. I also added more examples and corrected the labels. After that, it read 99.1 percent of the lines from unknown sets correctly. Those were clean images, without blur or glare.
+
+### And I don't use it
+
+Then I compared it with PP-OCRv6. Both had to find the right printing among all reprints of a card, with worse and worse images:
+
+<LineChart
+  title="Right printing chosen, out of 300 cards"
+  caption="Cards from sets the network had never seen, with simulated blur, noise, and compression. My reader chose one wrong printing at 488 and at 280 pixels, the same card both times. PP-OCRv6 chose none. The axis starts at 150."
+  rowHead="Card width"
+  rowLabel={(value) => `${value} px`}
+  valueLabel={(value) => `${value}`}
+  x={{ label: 'Width of the card in the image, in pixels', min: 780, max: 250, values: [745, 488, 360, 280], ticks: [745, 488, 360, 280].map((at) => ({ at, label: `${at}` })) }}
+  y={{ label: 'Cards', min: 150, max: 300, ticks: [150, 200, 250, 300].map((at) => ({ at, label: `${at}` })) }}
+  series={[
+    { name: 'My line reader', tone: 'blue', values: [298, 298, 290, 220] },
+    { name: 'PP-OCRv6 small', tone: 'green', values: [292, 286, 268, 186] },
+  ]}
+/>
+
+My model found more cards at every size. To be fair, I trained it for exactly these two lines. And it picked one wrong card, PP-OCRv6 picked none.
+
+In the whole app, there was almost nothing left of that lead. It could have been chance (p ≈ 0.11). Many of the cards it reads better were already clear from the artwork or the title. So it's in the app, but switched off.
+
+## From Python to the phone
+
+I built the recognition in Python first, on my computer. On the phone it's written in Kotlin and works offline. So I had to do everything twice, and both versions have to give the same result.
+
+To check that, the Python version saves what it gets after each step: the corners of the card, the text it reads, the final answer. The Kotlin tests compare their own results with that.
+
+I had both versions read 360 strips, with and without the detector. 710 of 720 results were the same. The other ten were small things, like "Jnard" instead of "Snard". This comparison is also how I found the detector that switched itself off.
+
+I haven't measured yet how fast it is on a real phone. All times in this post are from my computer.
+
+## What I don't know yet
+
+Most of my test images are generated from card scans. They're good for finding mistakes. In one of them, the app read number 224 instead of 226, and the same card really exists with the number 224 in another set. Since then, a number alone is not enough.
+
+But they can't tell me how often the app is wrong with real cards. For that I have 33 photos of cards where I knew the printing. The app was sure about 17 of them, and all 17 were right. That's nice, but it's not much. Even if it got one in seven wrong, I could still be that lucky.
+
+To say "less than one percent wrong", I would need 299 real cards in a row without a mistake. So that's next: take a few hundred photos.
+
+## What I learned
+
+- **Look at the image the model really gets.** My biggest problems were a wrong rectangle and a wrong size, not the model.
+- **Check the defaults.** They were made for other images than mine.
+- **Test with something really new.** New cards weren't enough, it had to be new sets.
+- **Test the whole app.** My own model was better, and the app still wasn't.
+
+*"Recognizing Magic The Gathering cards with my phone as an OCR scanner" is unofficial Fan Content permitted under the [Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy). Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Card data comes from [Scryfall](https://scryfall.com/).*
